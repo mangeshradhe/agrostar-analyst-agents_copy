@@ -14,7 +14,7 @@ worth pinning (e.g. how "conflict" or "acceptance" gets defined at order level).
 
 ## Data sources
 
-- `agrostar-data.llm_transcripts.lmd_call_audits` — one row per call. LLM-extracted fields:
+- `agrostar-data.prod_agroex_db_views.lmd_call_audits` — one row per call. LLM-extracted fields:
   call outcome/sentiment, farmer acknowledgement/acceptance/reorder intent, payment mode,
   amount-mismatch flags, delivery location, 10-point call-quality audit (`audit_a1`..`audit_a10`),
   conflict detection + summary, next action. 3,580 successful rows as of 2026-09-27 (up from 756 a
@@ -37,6 +37,19 @@ worth pinning (e.g. how "conflict" or "acceptance" gets defined at order level).
 | `02-sales_call_reading_plan.md` | PLAN (not yet executed): Claude reads every Mustard sales-call transcript one at a time (newest first, batches of 50), transcript-only, with a quote validator and incremental re-runs — to show what happened on the sales call per order |
 | `sql/order_rollup.sql` | Package→order join + order-level call rollup starter query |
 | `scripts/extract_lmd_data.py` | Pulls calls + full order/package + status-history data from BQ into `output/*.json`. Run this first to refresh. |
+| `03-signal_engine_goals_plan.md` | The 4 ops goals (return/cancel, hold, TAT, pickup), FC vs DVS baselines, the Sobol 600 sales-call reading plan and its FINAL WRITE-UP (counts per outcome, patterns with call IDs and quotes, proposed pre-dispatch checks) |
+| `04-cancellation_requests_oct26.md` | Oct 1–25 cancellation requests (2,210 on 1,873 orders, all partner-raised) vs the LMD call around each one: only 34% backed by a farmer saying cancel on the call; reason UUIDs decoded; partner-login table; actions |
+| `05-partner_funnel_oct26.md` | Oct 2026 LMD partner funnel: 35k FC+DVS orders, partner app actions checked against the farmer's audited call; partner groups (Mismatch risk / Low effort / Below peers / On track / Strong). Dashboard `dashboard/lmd_partner_funnel.html` (local only) |
+| `06-return_risk_prediction.md` | In progress (2026-11-20): can a return be predicted while the order is active? Committed-date field, lmd_service_v2 rules checked against data, DVS day-15 returns, daily snapshots + score (COD-only quality 0.69 Oct / 0.67 Nov; flags right ~6 in 10). Scripts: `extract_order_extras.py`, `build_return_risk_snapshots.py`, `analyze_return_risk.py` |
+| `07-data_inventory.md` | **Start here for data.** Every BigQuery table used and its traps, every local output file (size, script, as-of date, why it is not in git), the save-an-order hand-verdict summary without order IDs, and how to rebuild each dataset |
+| `dashboard/save_an_order.html` (local only) | "How to save an order": 883 returned/cancelled orders read call by call, 7 fixes, 209 lost for sure. Built by `scripts/build_save_order_dashboard.py` + `dashboard/save_order_template.html` from hand verdicts in `output/saved_orders/` and `output/later_orders/` (`verdicts.txt`, `levers.txt`). Method and results in `05-partner_funnel_oct26.md` |
+| `scripts/extract_cancel_requests.py`, `scripts/analyze_cancel_requests.py` | Pull (events, history, call log, audits, transcripts, `--recording-times`) and per-request bucketing -> `output/cancel_requests/event_table.json` |
+| `sql/hold_baseline.sql` | Per-package status timing + hold/return counts for the FC (`SI`) and DVS (`STORE_`) baselines |
+| `scripts/build_goals_data.py` | Builds `output/lmd_goals_data.json` for the dashboard Goals tab (baselines, partner Pareto, Active/Inactive + State, and merges the two files below) |
+| `scripts/draw_sobol_sample.py` | Draws the 600-call Sobol sample (6 slices x 100: FC/DVS x held/returned/clean) |
+| `scripts/sobol_show.py`, `scripts/sobol_save.py` | Show the next unread sampled sales transcripts; save one JSON read per call with a verbatim-quote check |
+| `scripts/build_sales_reads_data.py` | Turns the 599 reads into `output/lmd_sales_reads_data.json` (intent, keyword pattern tags, quote) for the Goals tab |
+| `scripts/build_targets_data.py` | Indicative targets (baseline -> realistic -> stretch) for the Goals tab; method is printed in the dashboard |
 | `scripts/render_dashboard.py` | Splices `output/*.json` into `dashboard/template.html` to produce the dashboard |
 | `dashboard/lmd_call_dashboard.html` | **Open this in a browser.** KPIs, an outcome×reason pivot (replaces the old separate outcome/reason/audit/sentiment charts), a **call-vs-digital execution-gap pivot** (did the promised action — delivered/hold/return — actually get logged the same IST day as the call?), a date filter, an "execution gap only" filter, and every order expandable into its full **Order Journey** — package status history and calls interleaved chronologically, calls carrying a clearly-labeled AI-inference block (summary/conflict/tags/audit checklist), a per-order evidence callout explaining the match/gap verdict, and a 45-minute causal-linking heuristic connecting calls to nearby status changes. Regenerate via `scripts/render_dashboard.py` — don't hand-edit the rendered file, edit `dashboard/template.html` |
 
@@ -102,3 +115,5 @@ grew proportionally:
   by the 01-overview re-run — both suggest the LMD-agent side of these calls needs its own closer look.
 - Decide whether `PRODUCT_NOT_REQUIRED` reason calls should feed the main signal-engine (demand signal
   overlap) if/when the two projects are combined.
+
+**Rebuild order for the Goals tab:** `build_sales_reads_data.py` -> `build_goals_data.py` -> `build_targets_data.py` -> `build_goals_data.py` (again, to merge targets) -> `render_dashboard.py`. The rendered `dashboard/lmd_call_dashboard.html` is now over 100 MB, so it is not committed in the PR that added the Goals tab; regenerate it locally and keep `lmd_sales_transcripts.js` beside it.

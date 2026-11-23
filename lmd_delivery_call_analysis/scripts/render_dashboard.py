@@ -17,7 +17,7 @@ import base64
 import json
 import os
 import re
-from datetime import date
+from datetime import date, datetime, timedelta
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE_PATH = os.path.join(BASE, "dashboard", "template.html")
@@ -30,7 +30,15 @@ DATA_FILES = {
     "window.__LMD_GEO__ = /*__LMD_GEO_PLACEHOLDER__*/;": "lmd_order_geo.json",
     "window.__LMD_ITEMS__ = /*__LMD_ITEMS_PLACEHOLDER__*/;": "lmd_order_items.json",
     "window.__LMD_ORDER_SRC__ = /*__LMD_ORDER_SRC_PLACEHOLDER__*/;": "lmd_order_sources.json",
+    "window.__LMD_GOALS__ = /*__LMD_GOALS_PLACEHOLDER__*/;": "lmd_goals_data.json",
 }
+# The Order Journey LIST shows only orders whose last call is in the last LIST_DAYS days (KPIs, pivots and
+# the Goals tab still use every order). To keep the file small, the card-only detail (AI summaries, call
+# recording links, sales-call text and transcripts) is dropped for the older orders, which can't be opened.
+# Orders quoted on the Goals tab ("Open the full order") are pinned: their detail is always kept.
+LIST_DAYS = 7
+CARD_ONLY_CALL_FIELDS = ("ai_delivery_summary", "ai_conflict_summary", "meta_data_recording_url")
+ALWAYS_KEEP_CALL_FIELDS = ("order_id", "package_id", "call_id")
 DATE_PLACEHOLDER = "__SNAP_DATE_PLACEHOLDER__"
 EXTRACTED_PLACEHOLDER = "__EXTRACTED_AT_PLACEHOLDER__"
 
@@ -49,6 +57,27 @@ def main():
     with open(TEMPLATE_PATH, encoding="utf-8") as f:
         rendered = f.read()
 
+    # ---- which orders are "recent" (list window) and which are pinned by the Goals tab ----
+    with open(os.path.join(BASE, "output", "lmd_calls_data.json"), encoding="utf-8") as f:
+        _calls = json.load(f)
+    last_call = {}
+    for r in _calls:
+        o, t = r.get("order_id"), str(r.get("created_at") or "")
+        if o and t > last_call.get(o, ""):
+            last_call[o] = t
+    max_day = datetime.fromisoformat(max(last_call.values())[:10])
+    list_from = (max_day - timedelta(days=LIST_DAYS - 1)).strftime("%Y-%m-%dT00:00:00.000+00:00")
+    with open(os.path.join(BASE, "output", "lmd_goals_data.json"), encoding="utf-8") as f:
+        pinned = sorted({r["order_id"] for r in (json.load(f).get("sales") or {}).get("reads", []) if r.get("order_id")})
+    keep_detail = {o for o, t in last_call.items() if t >= list_from} | set(pinned)
+    old_orders = set(last_call) - keep_detail
+    used_keys = {k for k in _calls[0] if k in rendered} | set(ALWAYS_KEEP_CALL_FIELDS)  # columns the page reads
+    del _calls
+    for ph, val in (("__LIST_FROM_PLACEHOLDER__", list_from), ("/*__PINNED_PLACEHOLDER__*/[]", json.dumps(pinned))):
+        if ph not in rendered:
+            raise SystemExit(f"Placeholder not found in {TEMPLATE_PATH}: {ph}")
+        rendered = rendered.replace(ph, val)
+
     counts = {}
     for placeholder, filename in DATA_FILES.items():
         if placeholder not in rendered:
@@ -61,6 +90,11 @@ def main():
             for r in data:
                 for k in CALL_NUMBER_FIELDS:
                     r.pop(k, None)
+                for k in [k for k in r if k not in used_keys]:
+                    r.pop(k)
+                if r.get("order_id") in old_orders:
+                    for k in CARD_ONLY_CALL_FIELDS:
+                        r.pop(k, None)
                 for k, v in r.items():
                     r[k] = mask_text(v)
         blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
@@ -101,6 +135,10 @@ def main():
             r["g"] = {k: v for k, v in g.items() if v}
     for r in sales:
         path = r.pop("recording_path", None)
+        if r["order_id"] in old_orders:
+            path = None
+            r["ai_summary"] = None
+            r["transcript"] = None
         if path:   # file name carries the farmer's number -> obfuscated token, decoded only on Play
             r["rp"] = base64.b64encode(path[::-1].encode()).decode()
         # Genesys call type is kept (short keys d1/d2) for the sales-call-type pivot/filter; the rest are dropped.
@@ -110,6 +148,8 @@ def main():
         r["ai_summary"] = mask_text(r.get("ai_summary"))
         r["transcript"] = [[who, mask_text(t)] for who, t in (r.get("transcript") or [])] or None
     transcripts = {r["call_id"]: r.pop("transcript") for r in sales if r.get("transcript")}
+    print(f"List window from {list_from[:10]} ({LIST_DAYS} days): {len(keep_detail):,} orders keep full detail "
+          f"({len(pinned)} pinned by Goals tab), {len(old_orders):,} older orders trimmed; {len(transcripts):,} transcripts")
     rendered = rendered.replace(sales_ph, "window.__LMD_SALES__ = " + json.dumps(sales, separators=(",", ":"), ensure_ascii=False) + ";", 1)
     tr_path = os.path.join(BASE, "dashboard", "lmd_sales_transcripts.js")
     with open(tr_path, "w", encoding="utf-8") as f:

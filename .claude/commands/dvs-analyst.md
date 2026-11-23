@@ -2547,3 +2547,54 @@ Orders that will realistically never deliver, ruled as returns in the "Adjusted"
 | `CURRENT_DATE` in query breaks BQ result cache | Probable-return age check uses `CURRENT_DATE('Asia/Kolkata')` → every run re-bills full scan (~2.6 GB). Pin a literal date if re-running repeatedly. |
 | GROUPING SETS | `GROUP BY GROUPING SETS ((month, seg), (state, seg))` gives month-wise + state-wise in one scan. |
 | Grain query for the artifact | month × state × segment with orders/returned/probable/delivered counts and the four GMV sums — aggregate client-side in the artifact JS for all views + filters. |
+
+---
+
+## Section 14: LMD Call Analysis — partner↔farmer calls (added Nov 2026)
+
+Use this section when a question is about **what was said on LMD delivery calls**, or links calls to holds, returns,
+cancel requests or partner behaviour. It covers **both FC and DVS** orders, because LMD partners deliver both.
+Full docs, scripts, SQL and dashboard templates: `lmd_delivery_call_analysis/`. Read `CLAUDE.md` there first for
+the rules, then `07-data_inventory.md` for every table, local file and caveat.
+
+### Tables
+
+| Need | Table | Key rule |
+|---|---|---|
+| One row per audited call (outcome, reason, sentiment, 10-point audit, conflict, summary) | `prod_agroex_db_views.lmd_call_audits` | `processing_status='success'`. `package_id = delivery_shippingpackage.code`. LLM output, not ground truth. |
+| Call transcript | `llm_transcripts.lmd_transcription_data` | ~95–98% coverage. **Not** the `prod_agroex_db_views` copy (almost empty). |
+| Call log incl. unanswered | `prod_agroex_db_views.intelliphone_calls_insights` | ~2 weeks behind, lands in batches: check `MAX(createdOn)`. Numbers masked. Link to audits by package + `duration` within 2 s of `meta_data_call_duration` (96%). |
+| Partner app actions | `delivery_shippingpackagestatushistory` with `platform='APP'` | FC partners use `return_requested`; DVS partners use `cancellation_requested`. |
+| Reason text for status UUIDs | `prod_agroex_db_views.delivery_localisedstring` on `string_id_id` | Works for hold/cancel/return reasons. |
+| DVS post-dispatch cancel requests | `delivery_cancellationrequest` (+`history`) | Read the decision from **history**; `request_status` can be stale. |
+| Committed delivery date | `order_management_ordermetadata.order_delivery_date` | Epoch ms at IST midnight. Join `order_id = sales_order_id`. |
+
+### Rules that bite
+
+- **Grain is the order.** Roll calls and packages up to `order_id`, and pull all packages on the order.
+- **Timestamps on audits and package history are IST wall-clock stored as UTC.** Do not add 5:30 again.
+- `order_id` = 4-digit YYMM prefix + `sales_order_id`, and split orders end `_1`/`_2`. Use
+  `REGEXP_EXTRACT(order_id, r'^[0-9]{4}([0-9]+)')`.
+- Audit fields: `UPPER()` sentiment and `delivery_state`. YES/NO/NOT_OBSERVED are strings, and NOT_OBSERVED means
+  "not discussed". `to_saathi` is a JSON boolean. The audit's own geography is ~95% empty, so use `csr_shippingaddress`.
+- FC vs DVS: DVS = `order_type='STORE-ORDER'` or a `STORE_` package; FC = `SI` package that is not a store order.
+  Keep them separate and never blend the baselines.
+- A conflict (`ai_conflict_detected='YES'`) is not the same as a cancellation. Most cancels are calm.
+- To find a farmer's sales call, resolve to `farmer_id` and search **all** of `csr_farmer.mobile_1/2/3`.
+- Say "LMD partner", never just "partner".
+- Recording audio and transcripts are farmer PII: never commit them or publish them as an artifact.
+
+### Findings so far (with dates — re-check before quoting)
+
+| Date | Finding | Doc |
+|---|---|---|
+| 2026-09-27 | Repeat calls come from timing and farmer-unavailable reasons, not low audit scores. Conflicts are 1.4% of calls; delivery-delay anger is the top conflict theme. | `01-call_landscape_overview.md` |
+| 2026-10-06 | FC vs DVS baselines for hold, return, TAT and pickup. 600 sales calls (Sobol sample) read: patterns on the sales call that lead to a hold or return. | `03-signal_engine_goals_plan.md` |
+| 2026-10-27 | Oct 1–25: 2,210 cancel requests, all raised by the LMD partner in the app. Only 34% had a farmer saying "cancel" on a call. | `04-cancellation_requests_oct26.md` |
+| 2026-11-17/20 | Oct partner funnel (35k FC+DVS orders) with partner groups. 928 returned/cancelled orders hand-read: **207 lost for sure** (118 farmer said yes and the partner cancelled anyway; 89 returned before the date the farmer asked for). Fix: the farmer's own confirmation before a partner cancel/return. | `05-partner_funnel_oct26.md`, `07-data_inventory.md` |
+| 2026-11-20 | Return-risk score for active orders (first pass): COD-only quality 0.69 Oct / 0.67 Nov, flags right about 6 in 10. | `06-return_risk_prediction.md` |
+
+### Rebuilding data
+
+The scripts in `lmd_delivery_call_analysis/scripts/` write to `output/`, which is gitignored and holds PII. Run any
+`--dry`/`--dry-run` first: some pulls scan 7–18 GB. The run order for each dataset is in `07-data_inventory.md`, section 4.

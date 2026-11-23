@@ -7,7 +7,7 @@ lmd_call_audits table grows continuously -- see CLAUDE.md).
 
 Pulls three datasets, in order (each depends on the previous):
 
-1. Calls -- every successful row in llm_transcripts.lmd_call_audits.
+1. Calls -- every successful row in prod_agroex_db_views.lmd_call_audits.
    -> output/lmd_calls_data.json
 
 2. Packages -- every package (not just called ones) on every order reachable from
@@ -32,9 +32,8 @@ Pulls three datasets, in order (each depends on the previous):
 Requires: google-cloud-bigquery (pip install google-cloud-bigquery)
 Auth: Application Default Credentials (gcloud auth application-default login)
 
-IMPORTANT: use /usr/bin/python3, not a bare `python3` -- see reference_
-python3_bigquery_interpreter.md in the main signal-engine project memory; the
-Homebrew python3 on this machine does not have google-cloud-bigquery installed.
+Use any python3 that has google-cloud-bigquery installed. On a Mac where the
+Homebrew python3 lacks it, use /usr/bin/python3 (as in the usage line below).
 
 Usage:
   /usr/bin/python3 scripts/extract_lmd_data.py
@@ -55,7 +54,7 @@ CALLS_QUERY = """
 -- lmd_call_audits itself has no order_id column; attach it via the package join
 -- (same key as sql/order_rollup.sql) so the dashboard can group calls by order.
 SELECT a.*, p.order_id AS order_id
-FROM `agrostar-data.llm_transcripts.lmd_call_audits` a
+FROM `agrostar-data.prod_agroex_db_views.lmd_call_audits` a
 LEFT JOIN `agrostar-data.prod_db_views.delivery_shippingpackage` p
   ON a.package_id = p.code
 WHERE a.processing_status = 'success'
@@ -66,7 +65,7 @@ WHERE a.processing_status = 'success'
 PACKAGES_QUERY = """
 WITH called_orders AS (
   SELECT DISTINCT p.order_id
-  FROM `agrostar-data.llm_transcripts.lmd_call_audits` a
+  FROM `agrostar-data.prod_agroex_db_views.lmd_call_audits` a
   JOIN `agrostar-data.prod_db_views.delivery_shippingpackage` p
     ON a.package_id = p.code
   WHERE a.processing_status = 'success'
@@ -86,7 +85,7 @@ JOIN called_orders co ON p.order_id = co.order_id
 STATUS_HISTORY_QUERY = """
 WITH called_orders AS (
   SELECT DISTINCT p.order_id
-  FROM `agrostar-data.llm_transcripts.lmd_call_audits` a
+  FROM `agrostar-data.prod_agroex_db_views.lmd_call_audits` a
   JOIN `agrostar-data.prod_db_views.delivery_shippingpackage` p
     ON a.package_id = p.code
   WHERE a.processing_status = 'success'
@@ -119,7 +118,7 @@ ORDER BY h.package_id, h.created_on
 ORDER_GEO_QUERY = """
 WITH called_orders AS (
   SELECT DISTINCT p.order_id
-  FROM `agrostar-data.llm_transcripts.lmd_call_audits` a
+  FROM `agrostar-data.prod_agroex_db_views.lmd_call_audits` a
   JOIN `agrostar-data.prod_db_views.delivery_shippingpackage` p
     ON a.package_id = p.code
   WHERE a.processing_status = 'success'
@@ -143,7 +142,7 @@ LEFT JOIN `agrostar-data.prod_db_views.csr_shippingaddress` s
 ORDER_ITEMS_QUERY = """
 WITH called_orders AS (
   SELECT DISTINCT p.order_id
-  FROM `agrostar-data.llm_transcripts.lmd_call_audits` a
+  FROM `agrostar-data.prod_agroex_db_views.lmd_call_audits` a
   JOIN `agrostar-data.prod_db_views.delivery_shippingpackage` p
     ON a.package_id = p.code
   WHERE a.processing_status = 'success'
@@ -181,7 +180,7 @@ LEFT JOIN `agrostar-data.pristine_wms_prod_db.sub_sub_product_group_mst` g
 SALES_CANDIDATES_QUERY = """
 WITH called_orders AS (
   SELECT DISTINCT p.order_id
-  FROM `agrostar-data.llm_transcripts.lmd_call_audits` a
+  FROM `agrostar-data.prod_agroex_db_views.lmd_call_audits` a
   JOIN `agrostar-data.prod_db_views.delivery_shippingpackage` p
     ON a.package_id = p.code
   WHERE a.processing_status = 'success'
@@ -220,7 +219,7 @@ JOIN `agrostar-data.genesys_db_views.disposition_data` d
 ORDER_SOURCE_QUERY = """
 WITH called_orders AS (
   SELECT DISTINCT p.order_id
-  FROM `agrostar-data.llm_transcripts.lmd_call_audits` a
+  FROM `agrostar-data.prod_agroex_db_views.lmd_call_audits` a
   JOIN `agrostar-data.prod_db_views.delivery_shippingpackage` p
     ON a.package_id = p.code
   WHERE a.processing_status = 'success'

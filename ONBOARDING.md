@@ -15,7 +15,7 @@ These are pre-built specialist agents for specific domains — each knows its ow
 | Command | Scope |
 |---|---|
 | `/sales-analyst` | Order-to-invoice lifecycle, B2B/B2C sales performance. Golden rule: sales = invoiced value, not order GMV. |
-| `/dvs-analyst` | DVS (Direct from Village Store) — online orders fulfilled from Saathi stores via LMD partner delivery. |
+| `/dvs-analyst` | DVS (Direct from Village Store) — online orders fulfilled from Saathi stores via LMD partner delivery. Also LMD partner↔farmer delivery calls for FC and DVS orders (audits, transcripts, cancel requests, partner funnel, return risk) — see `lmd_delivery_call_analysis/`. |
 | `/wms-analyst` | Warehouse Management System — inbound, storage, picking, packing, dispatch, returns inside Fulfillment Centres. |
 | `/rf-analyst` | Retailer Financing — invoice discounting program (Agrostar + NBFC lenders) providing working capital to Saathi partners. |
 | `/under-writing` | Saathi partner onboarding & underwriting — funnel, AIDR document reading, BRE credit decisions. |
@@ -43,3 +43,4 @@ New commands get added over time — run `/capabilities` for the live list with 
 - "Which state has the highest return rate?"
 - "Show me daily GMV trend for the last 30 days"
 - "What's the B2B call sentiment and key products discussed in the last week?" (routes to `/call-insights`)
+- "On LMD delivery calls last week, how often did the farmer say yes but the order was still returned?" (routes to `/dvs-analyst`, Section 14)

@@ -49,6 +49,9 @@ a { color: var(--accent); }
 
 /* ---- Findings ---- */
 .findings { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 22px; box-shadow: var(--shadow); }
+.findings.how ol { margin: 8px 0 0; padding-left: 20px; }
+.findings.how li { margin-bottom: 7px; font-size: 13.5px; }
+.findings.how li:last-child { margin-bottom: 0; }
 .findings ul { margin: 0; padding-left: 18px; }
 .findings li { margin-bottom: 7px; font-size: 13.5px; }
 .findings li:last-child { margin-bottom: 0; }
@@ -199,6 +202,53 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
 .pg-btn:disabled { opacity: .4; cursor: default; }
 .pg-gap { color: var(--text-muted); }
 .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 13.5px; }
+
+/* ---- Tabs + Goals tab ---- */
+.tabbar { display:flex; gap:6px; margin:0 0 20px; border-bottom:1px solid var(--border); }
+.tabbtn { border:0; background:transparent; font:inherit; font-weight:600; padding:10px 16px; cursor:pointer; color:var(--text-muted); border-bottom:3px solid transparent; margin-bottom:-1px; }
+.tabbtn.on { color:var(--brand); border-bottom-color:var(--brand); }
+.seg-toggle { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin:0 0 16px; }
+.seg-toggle button { border:0; background:var(--surface); font:inherit; padding:7px 18px; cursor:pointer; }
+.seg-toggle button.on { background:var(--brand); color:#fff; }
+.g-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:22px; box-shadow:var(--shadow); }
+.g-card h2 { font-size:17px; }
+.g-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:10px 0 14px; }
+.g-kpi { background:var(--surface-2); border-radius:10px; padding:10px 12px; }
+.g-kpi .l { font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+.g-kpi .v { font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:600; }
+.g-kpi .n { font-size:11.5px; color:var(--text-muted); }
+.g-actions { background:var(--gold-soft); border-radius:10px; padding:12px 16px; margin:12px 0; }
+.g-actions h3 { margin:0 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--gold); }
+.g-actions ol { margin:0; padding-left:20px; font-size:13.5px; }
+.g-actions li { margin-bottom:6px; }
+.g-sig { font-size:13.5px; margin:6px 0; }
+table.g-tbl { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; }
+table.g-tbl th { text-align:left; background:var(--surface-2); padding:6px 8px; font-size:11.5px; white-space:nowrap; }
+table.g-tbl td { padding:6px 8px; border-bottom:1px solid var(--border); }
+table.g-tbl td.num, table.g-tbl th.num { text-align:right; font-family:'IBM Plex Mono',monospace; }
+.g-note { font-size:12px; color:var(--text-muted); margin-top:6px; }
+.bar { display:inline-block; height:8px; background:var(--brand); border-radius:3px; vertical-align:middle; }
+
+.g-two { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:16px; margin-bottom:22px; }
+.g-two .g-card { margin-bottom:0; }
+.g-card.sales { border-top:4px solid var(--brand); }
+.g-card.lmd { border-top:4px solid var(--gold); }
+.g-tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:2px 8px; border-radius:6px; background:var(--surface-2); color:var(--text-muted); margin-bottom:6px; }
+.ibar { display:flex; height:22px; border-radius:6px; overflow:hidden; margin:3px 0; min-width:260px; }
+.ibar span { display:block; height:100%; }
+.ib-strong { background:#2e7d32; } .ib-moderate { background:#9ab59b; } .ib-weak { background:#c62828; } .ib-unclear { background:#bdbdbd; }
+.irow { display:flex; align-items:center; gap:10px; font-size:12.5px; }
+.irow .lab { width:70px; font-weight:600; }
+.ilegend span { display:inline-block; font-size:11.5px; margin-right:12px; }
+.ilegend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+details.g-pat { border-bottom:1px solid var(--border); padding:4px 0; }
+details.g-pat summary { cursor:pointer; display:grid; grid-template-columns:minmax(220px,2.2fr) repeat(3,70px) 80px; gap:8px; align-items:center; font-size:12.5px; padding:4px 0; }
+details.g-pat summary .num { text-align:right; font-family:'IBM Plex Mono',monospace; }
+.g-quote { font-size:12.5px; margin:5px 0 5px 14px; padding:6px 10px; background:var(--surface-2); border-radius:8px; }
+.g-quote .q { font-style:italic; }
+.g-quote button { margin-left:8px; font:inherit; font-size:11.5px; padding:1px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); cursor:pointer; }
+.pill-s { font-size:10.5px; padding:1px 6px; border-radius:5px; margin-right:6px; font-weight:700; }
+.pill-s.clean { background:#e3f1e4; color:#1b5e20; } .pill-s.held { background:#fff3d6; color:#7a5a00; } .pill-s.returned { background:#fbe0e0; color:#8e1b1b; }
 @media (max-width: 640px) {
   .order-head .meta { display: none; }
   table.pivot { min-width: 560px; }
@@ -213,6 +263,8 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
     </div>
   </div>
 
+  <div class="tabbar"><button class="tabbtn on" data-tab="Journey">Order Journey</button><button class="tabbtn" data-tab="Goals">Goals: Holds, Returns, TAT &amp; Pickup</button></div>
+  <div id="tabJourney">
   <div class="filter-wrap">
   <div class="filter-bar">
     <input type="text" id="fSearch" placeholder="Search order ID, package ID, village, call summary…">
@@ -243,6 +295,7 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
       <button data-days="0">Today</button>
       <button data-days="3">3 days</button>
       <button data-days="7">7 days</button>
+      <button data-days="9" title="Last 10 calendar days, counting the latest call day">10 days</button>
       <button data-days="-1" class="active">All</button>
     </div>
     <select id="fSort">
@@ -256,10 +309,29 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
 
   <div class="kpi-row" id="kpiRow"></div>
 
+  <div class="findings how">
+    <h2>How we got these signals</h2>
+    <ol>
+      <li><b>Started from the delivery calls.</b> Every LMD partner-to-farmer call in the call audit table, kept only when the audit finished successfully.</li>
+      <li><b>Rolled calls up to the order.</b> Each call is linked to its package, then to its order, so one order with many calls is counted once.</li>
+      <li><b>Checked the call against what actually happened.</b> The package status history (held, in transit, delivered, returned) shows whether the promised action really took place.</li>
+      <li><b>Claude read the sales calls.</b> A sample of the original sales-call transcripts was read one by one to see what the farmer was told before delivery. Delivery fields come from the audit model, so treat them as a guide, not ground truth.</li>
+      <li><b>Turned it into four goals.</b> Returns and cancels, holds, delivery time and pickup time, with FC and DVS packages always kept separate.</li>
+    </ol>
+  </div>
+
+
   <div class="findings">
     <h2>Key findings</h2>
     <div class="filter-note" data-fnote></div>
     <ul id="findingsList"></ul>
+  </div>
+
+  <div class="chart-card">
+    <h2>Current status of every order</h2>
+    <div class="filter-note" data-fnote></div>
+    <div class="pivot-wrap" id="statusWrap"></div>
+    <div class="note-inline">Order-level. Each order is placed by its package status as of the snapshot (<b id="statusAsOf">—</b>). If an order has an archived (retired) package and a replacement, the replacement's status is used. An order whose live packages are in different states is counted once, under “Mixed”. Covers every order in view, not just the last 7 days listed below.</div>
   </div>
 
   <div class="chart-card">
@@ -285,6 +357,8 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
 
 
   <div id="orderList"></div>
+  </div>
+  <div id="tabGoals" hidden></div>
 </div>
 
 <script>window.__LMD_CALLS__ = /*__LMD_CALLS_PLACEHOLDER__*/;</script>
@@ -295,6 +369,8 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
 <script>window.__LMD_ORDER_SRC__ = /*__LMD_ORDER_SRC_PLACEHOLDER__*/;</script>
 <script src="lmd_sales_transcripts.js"></script>
 <script>window.__LMD_ITEMS__ = /*__LMD_ITEMS_PLACEHOLDER__*/;</script>
+<script>window.__LMD_GOALS__ = /*__LMD_GOALS_PLACEHOLDER__*/;</script>
+<script>window.__LMD_LIST_FROM__ = "__LIST_FROM_PLACEHOLDER__"; window.__LMD_PINNED__ = /*__PINNED_PLACEHOLDER__*/[];</script>
 <script>window.__LMD_EXTRACTED_AT__ = "__EXTRACTED_AT_PLACEHOLDER__";</script>
 <script>
 (function(){
@@ -757,6 +833,81 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
     document.getElementById('pivotWrap').innerHTML = '<table class="pivot"><thead>'+thead+'</thead><tbody>'+body+'</tbody><tfoot>'+tfoot+'</tfoot></table>';
   })();
 
+  // ---- Current status of every order (package status now; mixed-package orders counted once under "Mixed") ----
+  (function(){
+    var GROUPS = [
+      ["Delivered", ["delivered"]],
+      ["Verified / in transit (not yet delivered)", ["verified", "created", "to_be_created", "in_transit"]],
+      ["On hold", ["hold", "hold_by_saathi"]],
+      ["Return in progress", ["cancellation_requested", "return_requested", "process_for_return", "return_in_transit", "return_manifest_created"]],
+      ["Returned", ["returned", "returned_by_lmd"]],
+      ["Archived", ["archive"]],
+      ["Missing / lost", ["missing", "missing_in_returns", "misplaced_in_returns_by_lp", "missing_in_transit"]]
+    ];
+    var groupOf = {};
+    GROUPS.forEach(function(g){ g[1].forEach(function(st){ groupOf[st] = g[0]; }); });
+    var byStatus = {}, byGroup = {}, mixed = 0, mixedCombos = {};
+    orders.forEach(function(o){
+      var sts = Object.keys(o.statusCounts);
+      // An archived package is the retired original; its replacement package is the live one, so ignore it when the order has another package.
+      var live = sts.filter(function(st){ return st !== "archive"; });
+      if (live.length) sts = live;
+      if (sts.length > 1){ mixed++; var key = sts.slice().sort().map(niceLabel).join(' + '); mixedCombos[key] = (mixedCombos[key] || 0) + 1; return; }
+      var st = sts[0] || "unknown", g = groupOf[st] || "Other";
+      byStatus[st] = (byStatus[st] || 0) + 1;
+      byGroup[g] = (byGroup[g] || 0) + 1;
+    });
+    var total = orders.length || 1;
+    function bar(n){ return '<span class="bar" style="width:' + Math.max(1, Math.round(n / total * 160)) + 'px"></span>'; }
+    // Group rows with detail underneath are collapsed by default; click to expand (open state survives filter re-draws).
+    var open = (window.__statusOpen = window.__statusOpen || {});
+    var gi = 0;
+    function row(label, n, cls, attrs, hidden){
+      return '<tr' + (cls ? ' class="' + cls + '"' : '') + (attrs || '') + (hidden ? ' hidden' : '') + '><td style="text-align:left">' + label + '</td><td>' + n.toLocaleString("en-IN") + '</td><td>' + pct(n, total) + '</td><td style="text-align:left">' + bar(n) + '</td></tr>';
+    }
+    function group(name, labelHtml, n, kids){   // kids: [[label, n], ...]
+      var key = 'g' + (gi++), isOpen = !!open[key] && kids.length;
+      var chev = kids.length ? '<span class="chev-s" style="display:inline-block;width:14px;color:var(--text-muted)">' + (isOpen ? '▼' : '▶') + '</span>' : '<span style="display:inline-block;width:14px"></span>';
+      var h = row(chev + labelHtml + (kids.length ? ' <span style="color:var(--text-muted);font-weight:400;font-size:11px">(' + kids.length + ')</span>' : ''), n, 'grp' + (kids.length ? ' tog' : ''), ' data-g="' + key + '"' + (kids.length ? ' style="cursor:pointer"' : ''));
+      kids.forEach(function(k){ h += row('<span style="margin-left:32px;color:var(--text-muted)">' + esc(k[0]) + '</span>', k[1], 'kid', ' data-p="' + key + '"', !isOpen); });
+      return h;
+    }
+    var body = '';
+    GROUPS.concat([["Other", []]]).forEach(function(g){
+      if (!byGroup[g[0]]) return;
+      var sts = Object.keys(byStatus).filter(function(st){ return (groupOf[st] || "Other") === g[0]; }).sort(function(a,b){ return byStatus[b] - byStatus[a]; });
+      var showKids = sts.length > 1 || (sts.length === 1 && niceLabel(sts[0]).toLowerCase() !== g[0].toLowerCase());
+      body += group(g[0], '<b>' + esc(g[0]) + '</b>', byGroup[g[0]], showKids ? sts.map(function(st){ return [niceLabel(st), byStatus[st]]; }) : []);
+    });
+    if (mixed) body += group("Mixed", '<b>Mixed</b> <span style="color:var(--text-muted)">— packages in different states</span>', mixed,
+      Object.keys(mixedCombos).sort(function(a,b){ return mixedCombos[b] - mixedCombos[a] || (a < b ? -1 : 1); }).map(function(k){ return [k, mixedCombos[k]]; }));
+    var wrap = document.getElementById('statusWrap');
+    wrap.innerHTML = '<div style="margin:0 0 8px"><button type="button" class="pg-btn" id="statusToggleAll">Expand all</button></div>' +
+      '<table class="pivot"><thead><tr><th style="text-align:left">Status</th><th>Orders</th><th>% of orders</th><th></th></tr></thead><tbody>' + body +
+      '</tbody><tfoot><tr><td style="text-align:left">Total</td><td>' + orders.length.toLocaleString("en-IN") + '</td><td>100%</td><td></td></tr></tfoot></table>';
+    function setGroup(tr, on){
+      var key = tr.getAttribute('data-g');
+      open[key] = on;
+      tr.querySelector('.chev-s').textContent = on ? '▼' : '▶';
+      Array.prototype.forEach.call(wrap.querySelectorAll('tr[data-p="' + key + '"]'), function(k){ k.hidden = !on; });
+    }
+    wrap.onclick = function(e){
+      var all = e.target.closest('#statusToggleAll');
+      var trs = wrap.querySelectorAll('tr.tog');
+      if (all){
+        var anyClosed = Array.prototype.some.call(trs, function(t){ return !open[t.getAttribute('data-g')]; });
+        Array.prototype.forEach.call(trs, function(t){ setGroup(t, anyClosed); });
+        all.textContent = anyClosed ? 'Collapse all' : 'Expand all';
+        return;
+      }
+      var tr = e.target.closest('tr.tog');
+      if (tr) setGroup(tr, !open[tr.getAttribute('data-g')]);
+    };
+    (function(){ var anyClosed = Array.prototype.some.call(wrap.querySelectorAll('tr.tog'), function(t){ return !open[t.getAttribute('data-g')]; });
+      wrap.querySelector('#statusToggleAll').textContent = anyClosed ? 'Expand all' : 'Collapse all'; })();
+    document.getElementById('statusAsOf').textContent = new Date(SNAPSHOT_TS).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
+  })();
+
   // ---- Pivot: call vs digital evidence (order level) ----
   (function(){
     var OUTCOMES = ["DELIVERY_CONFIRMED", "DELIVERY_ON_HOLD", "DELIVERY_CANCELLED"];
@@ -985,10 +1136,17 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
     var fn = activeFiltersText(filtered.length);
     document.querySelectorAll('[data-fnote]').forEach(function(el){ el.className = 'filter-note ' + fn.cls; el.innerHTML = fn.html; });
     renderSummary(filtered, fCalls);
-    render(filtered);
+    // The order LIST only shows orders whose last call is inside the list window (KPIs / pivots above use every
+    // filtered order). Orders quoted on the Goals tab stay findable by search so "Open the full order" works.
+    var listed = filtered.filter(function(o){ return o.last_ts >= LIST_FROM_TS || (q && PINNED[o.order_id]); });
+    render(listed, filtered.length);
   }
 
-  var PAGE_SIZE = 50, curPage = 1, keepPage = false, curList = [];
+  var PAGE_SIZE = 50, curPage = 1, keepPage = false, curList = [], curListTotal = 0;
+  var LIST_DAYS_LABEL = 7;
+  var LIST_FROM_TS = parseTs(window.__LMD_LIST_FROM__);
+  var PINNED = {}; (window.__LMD_PINNED__ || []).forEach(function(id){ PINNED[id] = 1; });
+  var LIST_WINDOW_ORDERS = orders.filter(function(o){ return o.last_ts >= LIST_FROM_TS; }).length;
 
   function pagerHtml(total, pages){
     if (pages <= 1) return '';
@@ -1002,16 +1160,27 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
       btns += '<button class="pg-btn' + (n === curPage ? ' on' : '') + '" data-page="' + n + '">' + n + '</button>';
       prev = n;
     });
-    return '<div class="pager"><span class="pg-info">Orders ' + from.toLocaleString("en-IN") + '–' + to.toLocaleString("en-IN") + ' of ' + total.toLocaleString("en-IN") + '</span>' +
+    return '<div class="pager"><span class="pg-info">Orders ' + from.toLocaleString("en-IN") + '–' + to.toLocaleString("en-IN") + ' of ' + total.toLocaleString("en-IN") + ' <span style="color:var(--text-muted)">· only orders of the last ' + LIST_DAYS_LABEL + ' days (' + listPeriodText() + ') are visible here</span></span>' +
       '<button class="pg-btn" data-page="' + (curPage - 1) + '"' + (curPage === 1 ? ' disabled' : '') + '>‹ Prev</button>' + btns +
       '<button class="pg-btn" data-page="' + (curPage + 1) + '"' + (curPage === pages ? ' disabled' : '') + '>Next ›</button></div>';
   }
 
-  function render(list){
-    curList = list;
-    document.getElementById('resultCount').textContent = list.length.toLocaleString("en-IN") + " of " + orders.length.toLocaleString("en-IN") + " orders";
+  // Time period of the orders in the list, e.g. "5 Oct 2026 – 14 Oct 2026".
+  function fmtDay(ts){ return new Date(ts + IST_OFFSET_MS).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"}); }
+  function listPeriodText(){
+    var maxTs = calls.reduce(function(m,c){ return Math.max(m, c._ts); }, 0);
+    return fmtDay(LIST_FROM_TS) + ' – ' + fmtDay(maxTs);
+  }
+
+  function render(list, nFiltered){
+    curList = list; curListTotal = nFiltered;
+    var older = nFiltered - list.length;
+    document.getElementById('resultCount').innerHTML = '<b>Order list: last ' + LIST_DAYS_LABEL + ' days of orders (by last call date), ' + listPeriodText() + '</b> · ' +
+      list.length.toLocaleString("en-IN") + ' of ' + LIST_WINDOW_ORDERS.toLocaleString("en-IN") + ' orders in this window' +
+      (older > 0 ? ' · ' + older.toLocaleString("en-IN") + ' older matching orders are not listed' : '') +
+      ' · KPIs and tables count all ' + orders.length.toLocaleString("en-IN") + ' orders';
     if (!list.length){
-      document.getElementById('orderList').innerHTML = '<div class="empty-state">No orders match these filters.</div>';
+      document.getElementById('orderList').innerHTML = '<div class="empty-state">No orders in the last ' + LIST_DAYS_LABEL + ' days match these filters.' + (nFiltered ? ' ' + nFiltered.toLocaleString("en-IN") + ' older orders match, but the list only shows the last ' + LIST_DAYS_LABEL + ' days (they are still counted in the KPIs and tables).' : '') + '</div>';
       return;
     }
     var pages = Math.ceil(list.length / PAGE_SIZE);
@@ -1376,7 +1545,7 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
     if (!b || b.disabled) return;
     curPage = +b.getAttribute('data-page');
     keepPage = true;
-    render(curList);
+    render(curList, curListTotal);
     document.getElementById('resultCount').scrollIntoView({block: 'start'});
   });
   document.getElementById('fSearch').addEventListener('input', function(e){ state.search = e.target.value; applyFilters(); });
@@ -1407,7 +1576,250 @@ table.pivot tfoot td { font-weight: 600; border-top: 2px solid var(--border); bo
     setQuickpick(Number(btn.dataset.days));
   });
 
-  applyFilters();
+  setQuickpick(-1);  // default view: all orders; "10 days" button narrows to the latest 10 days
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var G = window.__LMD_GOALS__;
+  var root = document.getElementById('tabGoals');
+  if (!G || !root) return;
+  var seg = 'FC';
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function n(v){ return v==null?'–':Number(v).toLocaleString('en-IN'); }
+  function p(v){ return v==null?'–':v+'%'; }
+  function hh(v){ return v==null?'–':(v>=48? (v/24).toFixed(1)+' d' : v+' h'); }
+  function pretty(r){ return r?String(r).toLowerCase().replace(/_/g,' '):'–'; }
+  function share(list, keys, tot){ var t=tot||0,k=0; list.forEach(function(x){ if(!tot)t+=x[1]; if(keys.indexOf(x[0])>=0)k+=x[1];}); return t?Math.round(100*k/t):0; }
+  function cnt(list,key){ for(var i=0;i<list.length;i++) if(list[i][0]===key) return list[i][1]; return 0; }
+  function kpi(l,v,note){ return '<div class="g-kpi"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="n">'+(note||'')+'</div></div>'; }
+  function acts(items){ return '<div class="g-actions"><h3>Action items</h3><ol>'+items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol></div>'; }
+  function tbl(cols, rows){
+    return '<div class="pivot-wrap"><table class="g-tbl"><thead><tr>'+cols.map(function(c){return '<th class="'+(c.num?'num':'')+'">'+c.h+'</th>';}).join('')+'</tr></thead><tbody>'+
+      rows.map(function(r){return '<tr>'+cols.map(function(c){return '<td class="'+(c.num?'num':'')+'">'+c.f(r)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';
+  }
+  var nameCol = {h:'Partner (franchise id)', f:function(r){return esc(r.name)+' <span style="color:var(--text-muted)">#'+r.id+'</span>';}};
+
+  var statusCol = {h:'LMD status', f:function(r){return r.active?'<span class="pill good">Active</span>':'<span class="pill bad">Inactive</span>';}};
+  var stateCol = {h:'State', f:function(r){return r.state?esc(r.state)+(r.state_from_orders?' <span style="color:var(--text-muted)" title="Taken from the partner\'s address district or where its orders were shipped">*</span>':''):'<span style="color:var(--text-muted)">–</span>';}};
+  function statusNote(){ return '<div class="g-note" style="font-size:11.5px;opacity:.75">Active / Inactive status is as of '+esc(G.active_as_of||'')+'. State for active partners is from the list; * = inactive partner, state taken from the address district of the partner (or, if missing, where most of its orders were shipped).</div>'; }
+
+  var INTENTS=['strong','moderate','weak','unclear'];
+  function pcts(a,b){ return b? Math.round(100*a/b):0; }
+  function intentRow(label, rs){
+    var c={strong:0,moderate:0,weak:0,unclear:0}; rs.forEach(function(r){c[r.intent]++;});
+    var t=rs.length||1;
+    return '<div class="irow"><span class="lab">'+label+'</span><div class="ibar" style="width:340px">'+INTENTS.map(function(k){return '<span class="ib-'+k+'" style="width:'+(100*c[k]/t)+'%" title="'+k+' '+c[k]+' ('+pcts(c[k],t)+'%)"></span>';}).join('')+'</div><span><b>'+pcts(c.weak,t)+'% weak</b> · '+pcts(c.strong,t)+'% strong · n='+rs.length+'</span></div>';
+  }
+  function patShare(rs, pid){ var m=0; rs.forEach(function(r){ if(r.tags.indexOf(pid)>=0) m++; }); return {n:m,t:rs.length,p:pcts(m,rs.length)}; }
+  function quotesFor(rs, pid, k){
+    // up to k calls: two from returned/held (returned first) plus one clean call for contrast, so people can compare
+    var tagged = rs.filter(function(r){ return r.tags.indexOf(pid)>=0 && r.quote; });
+    var ret = tagged.filter(function(r){return r.slice==='returned';}), hel = tagged.filter(function(r){return r.slice==='held';}), cle = tagged.filter(function(r){return r.slice==='clean';});
+    var pick = ret.slice(0,2).concat(hel.slice(0, Math.max(0, 2-Math.min(2,ret.length)))).concat(cle.slice(0,1));
+    var rest = ret.slice(2).concat(hel).concat(cle.slice(1)).filter(function(r){return pick.indexOf(r)<0;});
+    while(pick.length<k && rest.length) pick.push(rest.shift());
+    return pick.slice(0,k);
+  }
+  function quoteHtml(r){
+    var tr = (window.__LMD_SALES_TR__ || {})[r.id];
+    return '<div class="g-quote"><span class="pill-s '+r.slice+'">'+r.slice+'</span><span style="font-weight:600">Farmer intent: '+esc(r.intent)+'</span> <span style="color:var(--text-muted)">call '+esc(r.id)+' · '+esc(r.seg)+' · '+esc(r.state||'')+' · '+esc(r.product||'')+' · Rs'+n(r.value)+'</span>'+
+      '<div style="margin-top:3px"><span class="q">"'+esc(r.quote)+'"</span></div>'+
+      '<div class="g-note" style="margin-top:3px"><b>Why it is here:</b> '+esc(r.note||'')+'</div>'+
+      '<div class="sales-box" style="margin-top:6px">'+
+        '<div class="rec" data-oid="'+esc(r.order_id)+'"><button type="button" class="rec-btn">▶ Play call</button><audio controls controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" hidden preload="none" data-host="0"></audio><span class="rec-note"></span></div>'+
+        (tr&&tr.length? '<button type="button" class="tr-btn" data-n="'+tr.length+'">Show transcript ('+tr.length+' turns)</button><div class="sales-tr" hidden>'+tr.map(function(u){var a=u[0]==="owner";return '<p><span class="spk '+(a?'agent':'farmer')+'">'+(a?'AGENT':'FARMER')+'</span>'+esc(u[1])+'</p>';}).join('')+'</div>' : '<div class="g-note">No transcript for this call.</div>')+
+      '</div>'+
+      '<button class="g-open" data-order="'+esc(r.order_id)+'" style="margin:6px 0 0 0">Open the full order and delivery calls</button></div>';
+  }
+  function callsBlock(rs, pid, k, label){
+    var qs=quotesFor(rs,pid,k);
+    if(!qs.length) return '';
+    return '<details class="g-pat" style="margin:6px 0"><summary style="display:block"><b>'+(label||'Listen to example calls')+'</b> ('+qs.length+' calls: '+qs.filter(function(r){return r.slice!=='clean';}).length+' held/returned, '+qs.filter(function(r){return r.slice==='clean';}).length+' clean for contrast)</summary>'+qs.map(quoteHtml).join('')+'</details>';
+  }
+  function coachItem(title, pid, rs, text){
+    var a=patShare(rs.filter(function(r){return r.slice==='clean';}),pid), b=patShare(rs.filter(function(r){return r.slice==='held';}),pid), c=patShare(rs.filter(function(r){return r.slice==='returned';}),pid);
+    return '<li><b>'+title+'</b> '+text+'<div class="g-note">Seen in '+a.p+'% of clean, '+b.p+'% of held and '+c.p+'% of returned orders</div>'+callsBlock(rs,pid,3)+'</li>';
+  }
+  function targetsBlock(seg){
+    var T=G.targets; if(!T||!T.seg[seg]) return '';
+    var X=T.seg[seg];
+    function f(v,u){ return u==='h'? v+' h' : v.toFixed(1)+'%'; }
+    function rng(r){ var a=r.real_lo,b=r.real_hi; return a===b? f(a,r.unit) : f(a,r.unit)+' – '+f(b,r.unit); }
+    var h='<div class="g-card"><h2>Indicative targets: where the coaching could take these numbers</h2>';
+    h+='<div class="g-note">Showing <b>'+seg+'</b>. An estimate from the sales-call reads and partner data, not a promise. Realistic = Sales coaching catches '+Math.round(100*T.catch[0])+'-'+Math.round(100*T.catch[1])+'% of weak-intent orders and the worst quarter of partners reach the 75th-percentile partner. Stretch = Sales catches '+Math.round(100*T.catch[1])+'% and the worst half of partners reach the median partner.</div>';
+    h+=tbl([{h:'Metric',f:function(r){return r.label;}},{h:'Baseline',num:1,f:function(r){return f(r.base,r.unit);}},{h:'Realistic',num:1,f:function(r){return '<b>'+rng(r)+'</b>';}},{h:'Stretch',num:1,f:function(r){return f(r.stretch,r.unit);}},{h:'What moves it',f:function(r){return esc(r.lever);}}], X.rows);
+    h+='<div class="g-sig"><b>What it says:</b> Sales coaching helps <b>returns</b> (about '+X.sales_rel_ret[0]+'-'+X.sales_rel_ret[1]+'% fewer, relative) and barely moves <b>holds</b> (about '+X.sales_rel_hold[0]+'-'+X.sales_rel_hold[1]+'%). Holds have to come down on the LMD side. Pickup time is the weakest lever.</div>';
+    h+='<details class="g-pat"><summary style="display:block"><b>How this was estimated</b> (click)</summary><div class="g-note" style="font-size:12.5px;margin-left:14px">'+
+      '<ol style="padding-left:18px">'+
+      '<li><b>Sales lever.</b> Claude read '+n(G.sales?G.sales.n:0)+' sales calls and rated farmer intent from the transcript. The sample was balanced by outcome, so I weighted it back to the real mix of the '+n(X.orders_with_call)+' '+seg+' orders that have a sales call. After weighting, <b>'+X.weak_share+'%</b> of orders are weak-intent. Weak-intent orders ended returned <b>'+X.ret_weak+'%</b> against <b>'+X.ret_other+'%</b> for the rest, and were held <b>'+X.hold_weak+'%</b> against <b>'+X.hold_other+'%</b>.</li>'+
+      '<li><b>What Sales coaching does in the model.</b> Orders with weak intent that are caught are held for a call-back and then behave like other orders. The effect is scaled by the '+Math.round(100*T.cover)+'% of orders that have a sales call, then taken as a relative cut of the baseline.</li>'+
+      '<li><b>Partner lever.</b> For each partner with 30+ packages, I took its own rate for held-after-pickup, return and pickup time. Realistic: the '+X.partners_lifted_p75_hold+' of '+X.partners_considered+' partners above the 75th-percentile partner ('+X.hold_p75+'% held) come down to it. Stretch: the '+X.partners_lifted_med_hold+' above the median partner ('+X.hold_med+'%) come down to it.</li>'+
+      '<li><b>Combining.</b> New value = baseline x (1 - Sales effect) x (1 - partner effect). Returns use the same partner effect for "ended returned" and "return activity".</li>'+
+      '</ol></div></details>';
+    h+='<div class="g-note"><b>Caveats.</b> This is correlation. "Weak-intent farmers return more" is not the same as "coaching removes the returns". Small partners have noisy rates, so the stretch column is a ceiling. Holds before pickup (DVS) are not modelled. Prove it with a pilot: coach half the sales agents and half the partner groups for four to six weeks and compare with the rest.</div></div>';
+    return h;
+  }
+  function salesBlocks(seg, S, ph, pr, slow, lmdPct){
+    var Z = G.sales; if(!Z) return '';
+    var rs = Z.reads.filter(function(r){return r.seg===seg;});
+    var cl = rs.filter(function(r){return r.slice==='clean';}), he = rs.filter(function(r){return r.slice==='held';}), re_ = rs.filter(function(r){return r.slice==='returned';});
+    var h = '';
+    // evidence card
+    h += '<div class="g-card"><h2>What farmers said on the sales call</h2><div class="g-note">Claude read '+n(Z.n)+' sales-call transcripts (Sobol sample, ~100 per outcome per segment). Showing <b>'+seg+'</b>: '+n(rs.length)+' reads. Intent is a judgement from the transcript only; tags are keyword tags on the read notes (directional). Quotes are in the language of the call, written in Roman letters.</div>';
+    h += '<div class="g-note" style="font-size:12.5px">Each bar is one outcome group. It shows how the sales calls in that group split by <b>farmer intent</b> (how much the farmer seemed to want the order). "% weak" = share of the calls in that group where the farmer sounded unwilling. n = number of sales calls read.</div>';
+    h += '<div style="margin:10px 0">'+intentRow('Clean',cl)+intentRow('Held',he)+intentRow('Returned',re_)+'</div>';
+    h += '<div class="ilegend"><span><i class="ib-strong"></i>strong</span><span><i class="ib-moderate"></i>moderate</span><span><i class="ib-weak"></i>weak</span><span><i class="ib-unclear"></i>unclear</span></div>';
+    h += '<div class="g-sig"><b>Main result:</b> weak farmer intent on the sales call is '+pcts(cl.filter(function(r){return r.intent==="weak";}).length,cl.length)+'% in clean orders, '+pcts(he.filter(function(r){return r.intent==="weak";}).length,he.length)+'% in held and '+pcts(re_.filter(function(r){return r.intent==="weak";}).length,re_.length)+'% in returned.</div>';
+    var rowsP = Z.patterns.filter(function(x){return x.signal;}).map(function(x){ return {x:x,a:patShare(cl,x.id),b:patShare(he,x.id),c:patShare(re_,x.id)}; });
+    rowsP.sort(function(u,v){ return (v.c.p-v.a.p)-(u.c.p-u.a.p); });
+    var nC=cl.length, nH=he.length, nR=re_.length;
+    h += '<h3 style="margin:14px 0 4px;font-size:14px">Patterns that separate clean from held/returned (click a row for quotes)</h3>';
+    var top0 = rowsP[0];
+    h += '<div class="g-note" style="font-size:12.5px">Each percentage is the <b>share of the sales calls read in that outcome group</b> where the pattern showed up. Example: "'+esc(top0.x.label)+'" appeared in <b>'+top0.c.p+'%</b> of the '+nR+' '+seg+' sales calls whose order ended <b>returned</b> ('+top0.c.n+' calls), against <b>'+top0.a.p+'%</b> of the '+nC+' calls whose order was delivered <b>clean</b> ('+top0.a.n+' calls). The last column is the gap in percentage points (returned minus clean). A bigger gap means the pattern is more tied to returns. The same call can show several patterns, so the rows do not add up to 100%.</div>';
+    h += '<details class="g-pat"><summary style="font-weight:700;cursor:default;align-items:end"><span>Pattern seen on the sales call</span><span class="num">% of clean orders<br><span style="font-weight:400">(n='+nC+')</span></span><span class="num">% of held orders<br><span style="font-weight:400">(n='+nH+')</span></span><span class="num">% of returned orders<br><span style="font-weight:400">(n='+nR+')</span></span><span class="num">Gap: returned minus clean</span></summary></details>';
+    rowsP.forEach(function(o){
+      var d=o.c.p-o.a.p;
+      h += '<details class="g-pat"><summary><span>'+esc(o.x.label)+'</span><span class="num">'+o.a.p+'%</span><span class="num">'+o.b.p+'%</span><span class="num">'+o.c.p+'%</span><span class="num" style="color:'+(d>=5?'#c62828':'inherit')+'">'+(d>0?'+':'')+d+' pts</span></summary>'+
+        '<div class="g-note" style="margin-left:14px">Seen in '+o.a.n+' of '+nC+' clean, '+o.b.n+' of '+nH+' held, '+o.c.n+' of '+nR+' returned calls. Play the calls or open the transcript to check it yourself:</div>'+quotesFor(rs,o.x.id,3).map(quoteHtml).join('')+'</details>';
+    });
+    var flat = Z.patterns.filter(function(x){return !x.signal;});
+    h += '<details class="g-pat"><summary style="display:block"><b>Not signals</b>: patterns that look common but are the same in clean, held and returned orders (click to see)</summary>'+
+      '<div class="g-note" style="margin-left:14px">'+flat.map(function(x){var a=patShare(cl,x.id),b=patShare(he,x.id),c=patShare(re_,x.id); return esc(x.label)+': clean '+a.p+'%, held '+b.p+'%, returned '+c.p+'%';}).join('<br>')+'</div></details>';
+    h += '<div class="g-note">Caveats: '+n(Z.n)+' calls, one reader, no second opinion on intent; only orders that had a transcript; a "pts" gap under 5 is within noise.</div></div>';
+
+    // coaching: two separate blocks
+    var s1 = coachItem('Do not confirm when the farmer says "not now".', 'wait', rs, 'If the farmer says he will decide later, will ask his family, or is not ready to sow, hold the order for a call-back instead of booking it.')
+      + coachItem('Do not book when there is no cash.', 'cash', rs, 'Do not send an order to a farmer who has no money until a set date. Agree a date he can pay, then book.')
+      + coachItem('Do not grow the order past the farmer ask.', 'grew', rs, 'Do not add products or kilos only to reach a minimum, a lucky-draw line or to use wallet points. Orders that grew were held or returned more.')
+      + coachItem('Do not push after a refusal or a hesitation.', 'book', rs, 'If the farmer said no or "do not finalise", do not place the order anyway.')
+      + coachItem('Fix the earlier order first.', 'late', rs, 'If the farmer earlier order was late, lost or wrong, solve that on this call before selling anything new.')
+      + coachItem('Check the village is served before you book.', 'far', rs, 'Tell the farmer at the call where he will collect, how far it is, and that he must pay there. Do not book to a drop point he cannot reach.');
+    h += '<div class="g-two">';
+    h += '<div class="g-card sales"><span class="g-tag">For the sales team</span><h2>Coaching signals for Sales</h2><div class="g-note">From the '+n(rs.length)+' sales-call reads (<b>'+seg+'</b>). These are about what the agent says and books on the sales call, before the parcel leaves.</div><ol class="g-coach" style="padding-left:20px;font-size:13.5px">'+s1+'</ol></div>';
+
+    var lm = ph.top.slice(0,5), sl5 = slow.slice(0,5), r5 = pr.top.slice(0,5);
+    var partnerLine = function(r, extra){ return '<li>'+esc(r.name)+' <span style="color:var(--text-muted)">#'+r.id+(r.state?' · '+esc(r.state):'')+'</span> · '+extra+'</li>'; };
+    var lmdFric = coachItem('Answer the phone and call once.', 'lmd', rs, 'Farmers describe the partner not answering, calling many times a day, or calling late. Set a standard: one call the day before, one on arrival.');
+    var farLmd = coachItem('Close coverage gaps.', 'far', rs, 'Drop points 10-80 km from the farmer are a partner-network gap, not a sales mistake. Ask for a nearer pickup point or a delivery slot for these villages.');
+    h += '<div class="g-card lmd"><span class="g-tag">For LMD partners and ops</span><h2>Coaching signals for LMD</h2><div class="g-note">From delivery calls and package history for <b>'+seg+'</b> (goals 1-4), plus what farmers said about delivery in the sales-call reads.</div><ol class="g-coach" style="padding-left:20px;font-size:13.5px">'+
+      '<li><b>Stop starting holds.</b> '+lmdPct+'% of hold calls are started by the LMD partner. Review the top partners by hold events weekly.<ul style="margin:4px 0">'+lm.map(function(r){return partnerLine(r, n(r.hold_ev)+' hold events, '+n(r.lmd_hold_calls)+' hold calls from LMD');}).join('')+'</ul></li>'+
+      '<li><b>Cut pickup wait.</b> The slowest partners (30+ packages) take longest to scan pickup, and packages left waiting get returned.<ul style="margin:4px 0">'+sl5.map(function(r){return partnerLine(r, 'pickup median '+hh(r.pick_med_h)+', return '+p(r.ret_pct));}).join('')+'</ul></li>'+
+      '<li><b>Work the return list.</b> Same-day re-attempt and a pre-call to the farmer for partners with most returns.<ul style="margin:4px 0">'+r5.map(function(r){return partnerLine(r, n(r.ret_n)+' returned, '+p(r.ret_pct));}).join('')+'</ul></li>'+
+      lmdFric+farLmd+'</ol></div>';
+    h += '</div>';
+    return h;
+  }
+  function render(){
+    var S = G.seg[seg], K = S.kpi, C = S.calls;
+    var h = '';
+    h += '<div class="g-card"><h2>Baseline: FC vs DVS (kept separate)</h2><div class="g-note">Packages updated since 1 Aug 2026 · as of '+esc(G.as_of.slice(0,16).replace('T',' '))+' UTC · FC = package code starts <b>SI</b> (dispatched from FC) · DVS = starts <b>STORE_</b> · excluded from both: <b>U…</b> (B2B orders), <b>CI…</b> (COCO orders), RP, RR · the call analysis covers '+n(G.seg.FC.calls.n)+' FC calls and '+n(G.seg.DVS.calls.n)+' DVS calls.</div>';
+    var rows = [
+      ['Packages', 'pkgs', n], ['Reach "verified" (pickup)', 'reach_verified', p], ['Held BEFORE pickup', 'pre_hold', p],
+      ['Held AFTER pickup (of picked up)', 'post_hold', p], ['Return activity', 'ret_activity', p], ['Cancel requested', 'cancel_req', p],
+      ['Ended delivered', 'delivered', p], ['Ended returned', 'returned', p],
+      ['Pickup time (in-transit → verified), median', 'pick_med', hh], ['Pickup time, p90', 'pick_p90', hh],
+      ['Delivery TAT (created → delivered), median', 'tat_med', hh], ['Delivery TAT, p90', 'tat_p90', hh]
+    ];
+    h += tbl([{h:'Metric',f:function(r){return r[0];}},{h:'FC',num:1,f:function(r){return r[2](G.seg.FC.kpi[r[1]]);}},{h:'DVS',num:1,f:function(r){return r[2](G.seg.DVS.kpi[r[1]]);}}], rows);
+    h += '<div class="g-note">Packages that got a call look worse than those that did not (calls happen when something is wrong), so the true hold baseline is the not-called figure: FC '+p(G.seg.FC.kpi.post_hold_uncalled)+', DVS '+p(G.seg.DVS.kpi.post_hold_uncalled)+' vs called FC '+p(G.seg.FC.kpi.post_hold_called)+', DVS '+p(G.seg.DVS.kpi.post_hold_called)+'. Calls are used only to explain <i>why</i>.</div></div>';
+
+    h += '<div class="seg-toggle"><button data-seg="FC" class="'+(seg==='FC'?'on':'')+'">FC packages</button><button data-seg="DVS" class="'+(seg==='DVS'?'on':'')+'">DVS packages</button></div>';
+    h += '<div class="g-note" style="margin:-6px 0 14px">Showing <b>'+seg+'</b>: '+n(K.pkgs)+' packages, '+n(C.n)+' calls on '+n(C.pkgs_called)+' packages ('+n(C.orders_called)+' orders).</div>';
+
+
+    // ---- Sales-call reading (599 calls) + coaching signals
+    h += targetsBlock(seg);
+    h += salesBlocks(seg, S, S.pareto_hold, S.pareto_ret, S.slow_pickup, C.hold.n? Math.round(100*cnt(C.hold.by,'LMD_AGENT')/C.hold.n):0);
+
+    // ---- Goal 2: holds
+    var hr = C.hold.reasons, hn = C.hold.n, lmdBy = cnt(C.hold.by,'LMD_AGENT');
+    var timing = share(hr,['DELIVERY_TIMING_ISSUE'],hn), unavail = share(hr,['FARMER_UNAVAILABLE','FARMER_UNREACHABLE_PRIOR_ATTEMPTS'],hn), lmdPct = hn?Math.round(100*lmdBy/hn):0;
+    var ph = S.pareto_hold;
+    h += '<div class="g-card"><h2>2 · Reduce HOLD %</h2><div class="g-grid">'+
+      kpi('Held before pickup', p(K.pre_hold), seg==='FC'?'FC holds only start after pickup':'before "verified"')+
+      kpi('Held after pickup', p(K.post_hold), 'of picked-up packages · not-called baseline '+p(K.post_hold_uncalled))+
+      kpi('Hold calls', n(hn), 'timing '+timing+'% · farmer unavailable '+unavail+'%')+
+      kpi('Started by LMD partner', lmdPct+'%', n(lmdBy)+' of '+n(hn)+' hold calls')+
+      kpi('Concentration', 'top '+ph.k80, 'of '+n(ph.partners)+' partners cause 80% of hold events ('+Math.round(100*ph.k80/ph.partners)+'%)')+'</div>';
+    h += '<div class="g-sig"><b>What the calls say:</b> '+hr.slice(0,4).map(function(x){return pretty(x[0])+' '+Math.round(100*x[1]/hn)+'%';}).join(' · ')+'.</div>';
+    h += acts([
+      '<b>Fix the timing before dispatch.</b> Delivery-timing + farmer-unavailable explain '+(timing+unavail)+'% of hold calls. Capture "who will receive, which day/time" on the sales call, and have the LMD partner confirm that slot on the first call (audit step A5/A9). Orders with no agreed slot get a pre-dispatch confirm call.',
+      '<b>Coach partners who start holds themselves.</b> '+lmdPct+'% of hold calls are started by the LMD partner, not the farmer. Those are controllable. The "LMD-started" column shows who. Start with the top 10 below.',
+      '<b>Work the Pareto, not the whole list.</b> Top '+ph.k50+' partners give 50% of hold events, top '+ph.k80+' give 80%. One weekly call-quality + hold-reason review with just these partners.',
+      '<b>Read the sales calls for repeat-hold orders</b> (Sobol sample, see plan 03) to find what the sales call promised vs what the partner could deliver.'
+    ]);
+    h += tbl([nameCol,statusCol,stateCol,{h:'Packages',num:1,f:function(r){return n(r.pkgs);}},{h:'Hold events',num:1,f:function(r){return n(r.hold_ev);}},{h:'Holds / pkg',num:1,f:function(r){return r.hold_per_pkg;}},{h:'% pkgs held',num:1,f:function(r){return p(r.hold_pct);}},{h:'Return %',num:1,f:function(r){return p(r.ret_pct);}},{h:'Calls',num:1,f:function(r){return n(r.calls);}},{h:'LMD-started hold calls',num:1,f:function(r){return n(r.lmd_hold_calls);}},{h:'Top call reason',f:function(r){return pretty(r.top_reason);}}], ph.top.slice(0,15));
+    h += statusNote();
+    h += '<div class="g-note">Top 15 by hold events. A partner can be high because of volume; compare "Holds / pkg" and "% pkgs held".</div></div>';
+
+    // ---- Goal 1: return / cancel
+    var cr = C.cancel.reasons, cn = C.cancel.n, pr = S.pareto_ret;
+    var notNeed = share(cr,['PRODUCT_NOT_REQUIRED','FARMER_DENIES_ORDERING'],cn), late = share(cr,['LATE_DELIVERY'],cn);
+    var slow = S.slow_pickup, slowRet = slow.length? Math.round(slow.reduce(function(a,x){return a+(x.ret_pct||0);},0)/slow.length):0;
+    h += '<div class="g-card"><h2>1 · Reduce return / cancel %</h2><div class="g-grid">'+
+      kpi('Return activity', p(K.ret_activity), 'packages with any return step')+
+      kpi('Ended returned', p(K.returned), 'vs delivered '+p(K.delivered))+
+      kpi('Cancel requested', p(K.cancel_req), 'cancellation_requested status')+
+      kpi('Cancel calls', n(cn), 'farmer did not want it '+notNeed+'% · late delivery '+late+'%')+
+      kpi('Concentration', 'top '+pr.k80, 'of '+n(pr.partners)+' partners = 80% of returned packages')+'</div>';
+    h += '<div class="g-sig"><b>What the calls say (cancel calls):</b> '+cr.slice(0,4).map(function(x){return pretty(x[0])+' '+Math.round(100*x[1]/cn)+'%';}).join(' · ')+'. '+Math.round(100*cnt(C.cancel.by,'FARMER')/cn)+'% are started by the farmer.</div>';
+    h += acts([
+      '<b>Catch weak-intent orders before dispatch.</b> "Product not required" + "farmer denies ordering" = '+notNeed+'% of cancel calls: the farmer did not want it by delivery. Use the sampled sales transcripts to learn what weak intent sounds like, then flag those orders for a confirm call before packing.',
+      '<b>Stop late-delivery cancels.</b> '+late+'% of cancel calls blame late delivery. Cutting holds and TAT (goals 2 and 3) removes these directly.',
+      '<b>Escalate packages stuck before pickup.</b> The 25 slowest-pickup partners (30+ packages) average a <b>'+slowRet+'%</b> return rate. Packages left waiting get returned. Alert ops when a package sits in transit beyond the p90 ('+hh(K.pick_p90)+').',
+      '<b>Target the return Pareto.</b> Top '+pr.k80+' partners hold 80% of returns. Ask them for same-day re-attempt and a pre-call to the farmer.'
+    ]);
+    h += tbl([nameCol,statusCol,stateCol,{h:'Packages',num:1,f:function(r){return n(r.pkgs);}},{h:'Packages returned',num:1,f:function(r){return n(r.ret_n);}},{h:'Return %',num:1,f:function(r){return p(r.ret_pct);}},{h:'% pkgs held',num:1,f:function(r){return p(r.hold_pct);}},{h:'Pickup median',num:1,f:function(r){return hh(r.pick_med_h);}},{h:'Calls',num:1,f:function(r){return n(r.calls);}},{h:'Top call reason',f:function(r){return pretty(r.top_reason);}}], pr.top.slice(0,15));
+    h += statusNote();
+    h += '</div>';
+
+    // ---- Goal 3: TAT
+    var extra = (K.tat_held_med!=null&&K.tat_clean_med!=null)? K.tat_held_med-K.tat_clean_med : null;
+    h += '<div class="g-card"><h2>3 · Reduce delivery TAT (delivered packages)</h2><div class="g-grid">'+
+      kpi('TAT median', hh(K.tat_med), 'created → delivered')+kpi('TAT p90', hh(K.tat_p90), 'slowest 10%')+
+      kpi('Pickup → delivered', hh(K.v2d_med), 'median')+
+      kpi('With a hold', hh(K.tat_held_med), n(K.tat_held_n)+' delivered packages')+kpi('Without a hold', hh(K.tat_clean_med), n(K.tat_clean_n)+' delivered packages')+
+      kpi('Delivered after a hold', p(K.deliv_held_pct), 'of delivered packages')+'</div>';
+    h += '<div class="g-sig"><b>Key finding:</b> a package that gets held takes about <b>'+hh(extra)+' longer</b> to deliver (median '+hh(K.tat_held_med)+' vs '+hh(K.tat_clean_med)+'). Holds are the biggest controllable cause of slow TAT.</div>';
+    h += acts([
+      'Every hold avoided saves about '+hh(extra)+' on that package. Goal 2 is also the TAT plan.',
+      'Use the call field "next action / delivery date" to see which packages are waiting on a farmer date and re-contact them the day before.',
+      'Track TAT by partner group and state next (not yet cut here), then push the slowest groups.',
+      'Pickup wait ('+hh(K.pick_med)+' median) is the other large chunk of TAT. See goal 4.'
+    ]);
+    h += '<div class="g-note">TAT uses status-history timestamps; the stored clock is IST labelled as UTC, which does not affect durations.</div></div>';
+
+    // ---- Goal 4: pickup
+    var tot = S.pickup_bands.reduce(function(a,x){return a+x[1];},0), mx = Math.max.apply(null,S.pickup_bands.map(function(x){return x[1];}));
+    h += '<div class="g-card"><h2>4 · Reduce pickup time (in-transit → verified)</h2><div class="g-grid">'+
+      kpi('Median', hh(K.pick_med), 'FC vs DVS: '+hh(G.seg.FC.kpi.pick_med)+' / '+hh(G.seg.DVS.kpi.pick_med))+kpi('p90', hh(K.pick_p90), 'slowest 10%')+
+      kpi('Reach verified', p(K.reach_verified), 'packages that get a pickup scan')+'</div>';
+    h += '<div style="margin:8px 0">'+S.pickup_bands.map(function(b){return '<div style="display:flex;align-items:center;gap:10px;font-size:12.5px;margin:3px 0"><span style="width:70px">'+b[0]+'</span><span class="bar" style="width:'+Math.round(280*b[1]/mx)+'px"></span><span class="mono">'+n(b[1])+' ('+Math.round(100*b[1]/tot)+'%)</span></div>';}).join('')+'</div>';
+    h += '<div class="g-sig"><b>Honest limit:</b> the median is almost the same in FC and DVS, so this looks like a queue/process delay, not a farmer issue. LMD calls start after pickup and cannot see it directly.</div>';
+    h += acts([
+      '<b>Use the signal engine as an alarm, not a fix:</b> a package sitting past '+hh(K.pick_p90)+' should trigger an ops alert and a proactive call to the farmer so it does not turn into a late-delivery cancel.',
+      '<b>Fix the slowest partners first</b> (table below, 30+ packages each). Ops should ask what blocks the pickup scan for them.',
+      'Check whether slow pickup lines up with the partner hold rate (a partner slow at pickup may be slow at everything).'
+    ]);
+    h += tbl([nameCol,statusCol,stateCol,{h:'Packages',num:1,f:function(r){return n(r.pkgs);}},{h:'Pickup median',num:1,f:function(r){return hh(r.pick_med_h);}},{h:'Return %',num:1,f:function(r){return p(r.ret_pct);}},{h:'% pkgs held',num:1,f:function(r){return p(r.hold_pct);}}], slow.slice(0,15));
+    h += statusNote();
+    h += '<div class="g-note">Partner names come from the delivery franchise table and are people. Keep this file internal (ops team only).</div></div>';
+    root.innerHTML = h;
+    root.onclick = function(e){ var b = e.target.closest ? e.target.closest('.g-open') : null; if(!b) return;
+      var s = document.getElementById('fSearch'); if(s){ s.value = b.getAttribute('data-order'); s.dispatchEvent(new Event('input',{bubbles:true})); }
+      var tb = document.querySelector('.tabbtn[data-tab="Journey"]'); if(tb) tb.onclick(); window.scrollTo(0,0); };
+    Array.prototype.forEach.call(root.querySelectorAll('.seg-toggle button'),function(b){b.onclick=function(){seg=b.getAttribute('data-seg');render();};});
+  }
+  render();
+  var btns = document.querySelectorAll('.tabbtn');
+  Array.prototype.forEach.call(btns,function(b){ b.onclick=function(){
+    var t=b.getAttribute('data-tab');
+    Array.prototype.forEach.call(btns,function(x){x.classList.toggle('on',x===b);});
+    document.getElementById('tabJourney').hidden = t!=='Journey';
+    root.hidden = t!=='Goals';
+  };});
 })();
 </script>
 </body></html>

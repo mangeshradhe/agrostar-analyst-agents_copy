@@ -12,3 +12,11 @@ returns_investigation_data/
 zone_fix_validation/villages_*.csv
 zone_fix_validation/results_*.csv
 __pycache__/
+
+# LMD call analysis: extracted data + rendered dashboards hold farmer PII, transcripts, recordings, order data.
+# Rebuild locally with the scripts (see lmd_delivery_call_analysis/07-data_inventory.md). Never commit.
+lmd_delivery_call_analysis/output/
+lmd_delivery_call_analysis/dashboard/lmd_call_dashboard.html
+lmd_delivery_call_analysis/dashboard/lmd_sales_transcripts.js
+lmd_delivery_call_analysis/dashboard/lmd_partner_funnel.html
+lmd_delivery_call_analysis/dashboard/save_an_order.html

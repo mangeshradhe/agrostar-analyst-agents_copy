@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Save an Order</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4; --surface: #fcfcfb; --surface-2: #f0efec; --line: #e2e1dc;
+  --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #807f7a;
+  --accent: #2a78d6; --crit: #d03b3b; --warn: #b07800; --good: #0c8a0c;
+  --l1: #d03b3b; --l2: #eb6834; --l3: #6250d6; --l4: #eda100; --l5: #1baf7a; --l6: #c2417a; --l7: #2a78d6; --no: #c9c8c2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #33332f;
+    --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e86; --accent: #3987e5;
+    --crit: #e66767; --warn: #fab219; --good: #3fbf3f;
+    --l1: #e66767; --l2: #d95926; --l3: #9085e9; --l4: #c98500; --l5: #199e70; --l6: #d55181; --l7: #3987e5; --no: #45443f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #33332f;
+  --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e86; --accent: #3987e5;
+  --crit: #e66767; --warn: #fab219; --good: #3fbf3f;
+  --l1: #e66767; --l2: #d95926; --l3: #9085e9; --l4: #c98500; --l5: #199e70; --l6: #d55181; --l7: #3987e5; --no: #45443f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+header { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; }
+h3 { font-size: 14px; margin: 16px 0 6px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.sub { color: var(--ink-2); margin: 0; }
+.muted { color: var(--ink-3); }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 7px 14px; border-radius: 8px; font: inherit; cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+.rule { font-size: 20px; font-weight: 650; line-height: 1.35; margin: 0 0 6px; }
+.rule em { font-style: normal; color: var(--crit); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 16px 0; }
+.tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); border-top: 4px solid var(--c); }
+.tile .n { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.tile .l { color: var(--ink-2); font-size: 13px; }
+.stack { display: flex; height: 30px; border-radius: 8px; overflow: hidden; gap: 2px; margin: 8px 0 6px; }
+.stack div { background: var(--c); min-width: 3px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+.stack div.no { color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
+.lever { border-left: 5px solid var(--c); }
+.lv-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
+.lv-num { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 700; align-items: center; justify-content: center; margin-right: 10px; font-size: 14px; }
+.lv-count { font-size: 30px; font-weight: 700; color: var(--c); }
+.lv-count small { font-size: 13px; color: var(--ink-3); font-weight: 400; margin-left: 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid2 > div, .card, .box { min-width: 0; }
+.bars > span:first-child, .bars span:nth-child(3n+1) { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .card { padding: 14px; }
+  .tl li { grid-template-columns: 1fr; gap: 2px; }
+  h1 { font-size: 22px; } .rule { font-size: 17px; }
+  .lv-count { font-size: 24px; }
+}
+.box { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; }
+.box p { margin: 0 0 6px; }
+.box p:last-child { margin-bottom: 0; }
+.k { font-weight: 650; }
+.fix { background: color-mix(in srgb, var(--c) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); }
+.bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 5px 10px; align-items: center; font-size: 13px; }
+.bars .b { height: 12px; border-radius: 3px; background: var(--c); }
+.ex { border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+.ex-head { font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+.tl { list-style: none; margin: 0; padding: 0; }
+.tl li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.tl li:first-child { border-top: 0; }
+.tl .t { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.tl .req { font-weight: 650; color: var(--crit); }
+.tag { display: inline-block; font-size: 11px; font-weight: 650; padding: 1px 7px; border-radius: 99px; margin-right: 6px; background: var(--surface-2); color: var(--ink-2); }
+.tag.yes { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.tag.no { background: color-mix(in srgb, var(--crit) 15%, transparent); color: var(--crit); }
+.tag.hold { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+audio { height: 30px; width: 100%; max-width: 360px; margin-top: 4px; display: block; }
+details.all { margin-top: 14px; }
+details.all > summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.tw { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink-3); font-weight: 600; font-size: 12px; white-space: nowrap; }
+tr.o { cursor: pointer; }
+tr.o:hover td { background: var(--surface-2); }
+tr.open td { background: var(--surface-2); }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.calls td { background: var(--surface-2); padding: 4px 14px 12px; }
+.nos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.foot { color: var(--ink-3); font-size: 13px; }
+.foot li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>How to save an order</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="seg" id="seg">
+      <button data-t="ALL" class="on">FC + DVS</button><button data-t="FC">FC</button><button data-t="DVS">DVS</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <p class="rule">The rule: an order closes as cancelled or returned <em>only when the farmer says so</em>.</p>
+    <p class="sub" id="ruleLead"></p>
+    <div class="tiles" id="tiles"></div>
+    <div class="stack" id="stack"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="card" id="dvsFlow"></section>
+
+  <div id="levers"></div>
+
+  <section class="card" id="noSave">
+    <h2>Left out: not something a rule could save</h2>
+    <p class="sub" id="noLead" style="margin-top:6px"></p>
+    <div class="nos" id="nos" style="margin-top:12px"></div>
+    <div id="noTables"></div>
+  </section>
+
+  <section class="card foot">
+    <h2 style="color:var(--ink)">How this was built</h2>
+    <ul id="method"></ul>
+  </section>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+const LEVERS = [
+  { id: "cancel_after_yes", n: 1, c: "--l1", save: "sure",
+    title: "LMD partner cancels right after the farmer says “deliver”",
+    fix: "The LMD partner app should not accept a cancel or return unless the farmer confirms it: an OTP sent to the farmer, or a connected call where the farmer says “cancel”.",
+    who: "LMD product (app change) and LMD ops (rollout and LMD partner briefing).",
+    example: "261013799930" },
+  { id: "before_date", n: 2, c: "--l6", save: "sure",
+    title: "Farmer asks for a later date, LMD partner returns it before that date",
+    fix: "A return can’t be raised while the farmer has a date on the order. When the farmer asks for a date, the LMD partner puts it on hold for that date in the app, and the app blocks a return until the date has passed and the farmer has been called again.",
+    who: "LMD product (hold-with-date in the app) and LMD ops.",
+    example: "261013798268" },
+  { id: "not_reached", n: 3, c: "--l7", save: "maybe",
+    title: "LMD partner returns it without ever talking to the farmer",
+    fix: "A “not reached” return needs at least one connected call with the farmer himself, including the other number the family gave. A return reason like “does not want product” can’t be picked when nobody spoke to the farmer.",
+    who: "LMD product (block the reason without a farmer call) and LMD ops (call the other number).",
+    example: "261013784615" },
+  { id: "at_door", n: 4, c: "--l2", save: "maybe",
+    title: "Agent is at the door, the order is cancelled minutes later",
+    fix: "A refusal at the door needs proof from the farmer: an OTP-based refusal or a call from the spot. Until then, LMD QA should listen to these recordings and chase the LMD partners where the farmer did not refuse.",
+    who: "LMD ops QA (listen now), LMD product (doorstep-refusal OTP).",
+    example: "261013781028" },
+  { id: "wrong_area", n: 5, c: "--l3", save: "maybe",
+    title: "LMD partner says “parcel of another area” after the farmer confirms",
+    fix: "“Another area” or “route issue” should send the order back to be given to the right LMD partner, not cancel it. Fix the pincode-to-LMD-partner mapping for the villages that keep coming up.",
+    who: "LMD ops / routing team.",
+    example: "261013792206" },
+  { id: "cant_take_today", n: 6, c: "--l4", save: "maybe",
+    title: "Farmer can’t take it today (money, postponing, LMD partner’s delay)",
+    fix: "Put the order on hold with a fixed date and send a pay-online link, instead of a return. The LMD partner keeps the date they promised; an LMD partner’s delay is never a reason to return.",
+    who: "LMD ops (hold policy and LMD partner follow-up).",
+    example: "261013846416" },
+  { id: "has_parcel", n: 7, c: "--l5", save: "recover",
+    title: "Marked returned, but the farmer already has the parcel or paid",
+    fix: "Check the stock and the money on each of these orders. Where the farmer paid online and the order shows returned, find out where the parcel and the payment went.",
+    who: "Finance and LMD ops (stock and payment check).",
+    example: "261013792181" },
+];
+const NO = [
+  { id: "farmer_said_no", c: "--no", title: "Farmer said cancel on some call", why: "On at least one call the farmer said cancel, changed their mind, or refused part of the order. The order was not lost against their wishes." },
+  { id: "not_saveable", c: "--no", title: "Product, payment or number problem", why: "Damaged, wrong or duplicate product, a price or quantity dispute, money owed on another order, a wrong number, or no stock." },
+  { id: "not_clear", c: "--no", title: "Not clear from the calls", why: "Wrong person on the line, the agent got lost, the parcel was handed to someone else. The calls don’t show who decided." },
+];
+
+let TYPE = "ALL";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt = iso => { const d = new Date(iso); return `${d.getDate()} ${MON[d.getMonth()]} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+const ago = m => m == null ? "–" : m < 60 ? `${m} min` : m < 1440 ? `${(m/60).toFixed(m < 600 ? 1 : 0)} h` : `${(m/1440).toFixed(1)} days`;
+const median = a => { const s = a.filter(x => x != null).sort((x,y) => x-y); if (!s.length) return null; const h = s.length >> 1; return s.length % 2 ? s[h] : Math.round((s[h-1]+s[h])/2); };
+const pct = (a, b) => b ? (100*a/b).toFixed(1) + "%" : "–";
+const orders = () => DATA.orders.filter(o => TYPE === "ALL" || o.type === TYPE);
+const byLever = id => orders().filter(o => o.lever === id);
+const split = rows => TYPE === "ALL" ? `FC ${rows.filter(o=>o.type==="FC").length} · DVS ${rows.filter(o=>o.type==="DVS").length}` : TYPE;
+const count = (rows, f) => { const m = new Map(); rows.forEach(r => { const k = f(r); m.set(k, (m.get(k)||0)+1); }); return [...m.entries()].sort((a,b) => b[1]-a[1]); };
+const returnedBase = () => TYPE === "ALL" ? (DATA.returned.FC||0) + (DATA.returned.DVS||0) : (DATA.returned[TYPE]||0);
+const tagFor = o => o === "DELIVERY_CONFIRMED" ? ["yes","Said deliver"] : o === "DELIVERY_CANCELLED" ? ["no","Said cancel"] : o === "DELIVERY_ON_HOLD" ? ["hold","Hold / later"] : ["","No answer"];
+
+function timeline(o) {
+  const items = o.calls.map(c => ({ at: c.at, html:
+    `<span class="tag ${tagFor(c.outcome)[0]}">${tagFor(c.outcome)[1]}</span>${esc(c.summary)} <span class="muted">(${c.dur}s call)</span>` +
+    (c.rec ? `<audio controls preload="none" src="${esc(c.rec)}"></audio>` : "") }));
+  items.push({ at: o.req_at, html: `<span class="req">LMD partner raised ${o.req_kind.toLowerCase()}: “${esc(o.req_reason)}”</span> <span class="muted">in the app · last status: ${esc(o.final)}</span>` });
+  items.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
+  return `<ul class="tl">${items.map(i => `<li><span class="t">${fmt(i.at)}</span><div>${i.html}</div></li>`).join("")}</ul>`;
+}
+
+function bars(rows, c) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return `<div class="bars" style="--c:var(${c})">${rows.map(([k, v]) =>
+    `<span>${esc(k)}</span><div class="b" style="width:${Math.max(2, 100*v/max)}%"></div><span class="num">${v}</span>`).join("")}</div>`;
+}
+
+function table(rows, id) {
+  rows = [...rows].sort((a, b) => a.req_at < b.req_at ? -1 : 1);
+  return `<details class="all"><summary>See all ${rows.length} orders (click a row to read every call and play the recordings)</summary>
+  <div class="tw"><table data-tbl="${id}"><thead><tr><th>Order</th><th>Type</th><th>Found by</th><th>LMD partner</th><th>Request</th><th>Reason LMD partner picked</th><th>Gap after last call</th><th>Calls: deliver / cancel / all</th><th>What the calls show</th></tr></thead><tbody>
+  ${rows.map(o => `<tr class="o" data-o="${o.order}"><td class="num">${o.order}</td><td>${o.type}</td><td>${esc(o.cohort)}</td><td>${esc(o.partner)}<div class="muted">${esc(o.partner_name)}${o.group === "Mismatch risk" ? " · Mismatch risk" : ""}</div></td>
+    <td class="num">${o.req_kind}<div class="muted">${fmt(o.req_at)}</div></td><td>${esc(o.req_reason)}</td><td class="num">${ago(o.gap_call_min)}</td>
+    <td class="num">${o.n_yes} / ${o.n_no} / ${o.calls.length}</td><td>${esc(o.note)}</td></tr>`).join("")}
+  </tbody></table></div></details>`;
+}
+
+function leverStats(L, rows) {
+  const reasons = count(rows, o => o.req_reason).slice(0, 4);
+  const reasonHtml = `<h3>Reason the LMD partner picked</h3>${bars(reasons, L.c)}`;
+  if (L.id === "cancel_after_yes") {
+    const g = rows.map(o => o.gap_yes_min).filter(x => x != null);
+    const b = [["Within 5 min", g.filter(x => x <= 5).length], ["5–60 min", g.filter(x => x > 5 && x <= 60).length],
+               ["1–3 hours", g.filter(x => x > 60 && x <= 180).length], ["3–6 hours", g.filter(x => x > 180 && x <= 360).length],
+               ["Over 6 hours", g.filter(x => x > 360).length]];
+    const parts = count(rows, o => o.partner);
+    const mm = rows.filter(o => o.group === "Mismatch risk").length;
+    const after = rows.length - g.length;
+    return {
+      what: `The farmer said “deliver” on the calls around the request and never said cancel. The LMD partner still raised a ${TYPE === "FC" ? "return" : TYPE === "DVS" ? "cancel" : "cancel or return"}. Median gap after the farmer’s last “deliver”: <b>${ago(median(g))}</b>; ${b[0][1] + b[1][1]} of ${g.length} came within an hour${after ? ` (in ${after} more, the farmer’s “deliver” call came after the request)` : ""}.`,
+      evidence: `This is ${pct(rows.length, returnedBase())} of all returned/cancelled orders. It is spread across <b>${parts.length} LMD partners</b>, at most ${parts[0] ? parts[0][1] : 0} each, and only ${mm} from “Mismatch risk” LMD partners, so it is a process gap, not a few bad LMD partners. A rule in the app fixes it everywhere.`,
+      side: `<h3>Time from farmer’s last “deliver” to the request</h3>${bars(b, L.c)}${reasonHtml}` };
+  }
+  if (L.id === "before_date") {
+    const g = rows.map(o => o.gap_call_min).filter(x => x != null);
+    const b = [["Within 5 min", g.filter(x => x <= 5).length], ["5–60 min", g.filter(x => x > 5 && x <= 60).length],
+               ["1–6 hours", g.filter(x => x > 60 && x <= 360).length], ["Over 6 hours", g.filter(x => x > 360).length]];
+    const agreed = rows.filter(o => /agreed|agent agreed|will collect|will take|asked not|refused cancel|don.t cancel|not to cancel/i.test(o.note)).length;
+    return {
+      what: `The farmer asked for a later date (“deliver on the 20th”, “I’m out of town, come in 2 days”) and never said cancel. The LMD partner raised the ${TYPE === "FC" ? "return" : TYPE === "DVS" ? "cancel" : "cancel or return"} before that date, a median <b>${ago(median(g))}</b> after the call; ${b[0][1]} within 5 minutes. In ${agreed} of ${rows.length} the agent had agreed to the date, or the farmer had asked not to cancel.`,
+      evidence: `This is ${pct(rows.length, returnedBase())} of all returned/cancelled orders, and it adds to fix 1: the farmer wanted the order. The reason picked is mostly “does not want product” or “does not have money”, which the call does not support.`,
+      side: `<h3>Time from the farmer’s call to the request</h3>${bars(b, L.c)}${reasonHtml}` };
+  }
+  if (L.id === "not_reached") {
+    const g = rows.map(o => o.gap_call_min);
+    const dw = rows.filter(o => /does not want/i.test(o.req_reason)).length;
+    return {
+      what: `The farmer never came on the line. A son, brother, neighbour or someone else answered, usually gave another number or said “call later”, and the LMD partner raised the ${TYPE === "FC" ? "return" : TYPE === "DVS" ? "cancel" : "cancel or return"} a median <b>${ago(median(g))}</b> after that call.`,
+      evidence: `In <b>${dw} of ${rows.length}</b> the LMD partner picked “Customer does not want product”, although nobody spoke to the farmer. Some farmers may not have wanted it, so these count as “could be saved”, not “lost for sure”.`,
+      side: reasonHtml };
+  }
+  if (L.id === "at_door") {
+    const g = rows.map(o => o.gap_call_min);
+    return {
+      what: `The last call shows the agent at the farmer’s house or meeting point, or a few minutes away. The ${TYPE === "FC" ? "return" : TYPE === "DVS" ? "cancel" : "cancel or return"} came a median <b>${ago(median(g))}</b> after that call. The farmer may have refused at the door, or the LMD partner may have given up. No call shows which.`,
+      evidence: `We did not count these as lost. Listening to these ${rows.length} recordings is the quickest way to settle each one.`,
+      side: reasonHtml };
+  }
+  if (L.id === "wrong_area") {
+    const conf = rows.filter(o => o.n_yes > 0).length;
+    return {
+      what: `The LMD partner said the village is outside their area, the route is not served, or the address is wrong. In ${conf} of ${rows.length} the farmer had confirmed on a call that they were ready to take it.`,
+      evidence: `The farmer wanted these orders, but the cause is that the order went to the wrong LMD partner. An OTP rule would not save them; better routing would.`,
+      side: reasonHtml };
+  }
+  if (L.id === "cant_take_today") {
+    const sub = count(rows, o => o.sub);
+    return {
+      what: `The farmer wanted the order but could not take it that day. ${sub.map(([k, v]) => `${k}: <b>${v}</b>`).join(" · ")}. The LMD partner returned it instead of holding it.`,
+      evidence: `Some of these are real refusals, so they count as “could be saved”, not “lost for sure”. A hold with a date keeps the order alive; a return ends it.`,
+      side: `<h3>What happened</h3>${bars(sub, L.c)}${reasonHtml}` };
+  }
+  if (L.id === "has_parcel") {
+    const paid = rows.filter(o => /paid/i.test(o.note)).length;
+    return {
+      what: `A call says the farmer already received the parcel, paid for it, or it was handed to someone else, yet the order closed as ${rows.length ? "returned or cancelled" : "–"}. ${paid ? `In ${paid} of them the farmer paid online.` : ""}`,
+      evidence: `This is not a lost sale; it is a stock and money question. Each order is listed below with what the call said.`,
+      side: reasonHtml };
+  }
+}
+
+function renderTop() {
+  const all = orders();
+  const g = id => all.filter(o => o.lever === id).length;
+  const sure = g("cancel_after_yes") + g("before_date"), maybe = g("not_reached") + g("at_door") + g("wrong_area") + g("cant_take_today"), rec = g("has_parcel");
+  const no = all.length - sure - maybe - rec;
+  $("sub").textContent = `LMD · ${TYPE === "ALL" ? "FC and DVS" : TYPE} orders, October 2026 · ${all.length} orders read call by call (${all.reduce((s, o) => s + o.calls.length, 0)} calls) · built ${DATA.built}`;
+  const nc = lab => all.filter(o => o.cohort === lab).length;
+  $("ruleLead").innerHTML = `These ${all.length} orders ended returned or cancelled although the farmer’s last call before the LMD partner’s request did not say cancel: in ${nc(DATA.cohorts[0])} it said “deliver”, in ${nc(DATA.cohorts[1])} the farmer asked for a later date${nc(DATA.cohorts[2]) ? `, and ${nc(DATA.cohorts[2])} more are DVS orders found through the DVS cancel-request table (the LMD call said “deliver” or “later”)` : ""}. After reading every call on each order, they fall into seven fixes. In fixes 1 and 2 the transcripts show the farmer wanted the order (${DATA.tx_check.sure_weaker} of them less clearly, ${DATA.tx_check.sure_family} on a family member’s word); fixes 3 to 6 would save part of their orders; fix 7 is money and stock already out of the door. Status on 20 Nov: ${DATA.tx_check.not_lost_now} of the ${all.length} were not lost after all (delivered or back in transit) and ${DATA.tx_check.still_open_now} were still open; each is marked in its note.`;
+  $("tiles").innerHTML = [
+    ["--l1", sure, "lost for sure: farmer wanted it, LMD partner returned it", `fixes 1–2 · ${pct(sure, returnedBase())} of all returned/cancelled orders`],
+    ["--l7", maybe, "could be saved with fixes 3–6", "not reached · at the door · wrong area · can’t take today"],
+    ["--l5", rec, "to recover: farmer already had it or paid", "stock and payment check"],
+    ["--no", no, "left out: farmer said no, or not saveable", "see the bottom of the page"],
+  ].map(([c, n, l, s]) => `<div class="tile" style="--c:var(${c})"><div class="n">${n}</div><div class="l">${l}</div><div class="muted" style="font-size:12px">${s}</div></div>`).join("");
+  const segs = [...LEVERS.map(L => [L, g(L.id)]), [{ n: "", c: "--no", title: "Left out", id: "noSave" }, no]];
+  $("stack").innerHTML = segs.filter(s => s[1]).map(([L, v]) =>
+    `<div class="${L.c === "--no" ? "no" : ""}" style="--c:var(${L.c});flex:${v}" title="${esc(L.title)}: ${v}" data-go="${L.id === "noSave" ? "noSave" : "lv-" + L.id}">${v}</div>`).join("");
+  $("legend").innerHTML = segs.map(([L, v]) => `<span style="--c:var(${L.c})">${L.n ? L.n + ". " : ""}${esc(L.title)} (${v})</span>`).join("");
+}
+
+function renderLevers() {
+  $("levers").innerHTML = LEVERS.map(L => {
+    const rows = byLever(L.id);
+    if (!rows.length) return "";
+    const s = leverStats(L, rows);
+    const ex = rows.find(o => o.order === L.example) || rows[0];
+    const label = L.save === "sure" ? "Lost for sure" : L.save === "maybe" ? "Could be saved" : "To recover";
+    return `<section class="card lever" id="lv-${L.id}" style="--c:var(${L.c})">
+      <div class="lv-head"><h2><span class="lv-num">${L.n}</span>${esc(L.title)}</h2>
+        <div class="lv-count">${rows.length}<small>${label} · ${split(rows)}</small></div></div>
+      <div class="grid2" style="margin-top:14px">
+        <div>
+          <div class="box"><p><span class="k">What happens.</span> ${s.what}</p><p class="muted">${s.evidence}</p></div>
+          <div class="box fix" style="margin-top:10px"><p><span class="k">The fix.</span> ${esc(L.fix)}</p><p><span class="k">Who acts.</span> ${esc(L.who)}</p></div>
+        </div>
+        <div>${s.side}</div>
+      </div>
+      <div class="ex"><div class="ex-head"><b>Example · order ${ex.order}</b> (${ex.type}, LMD partner ${esc(ex.partner)}${ex.district ? ", " + esc(ex.district) : ""}) · ${esc(ex.note)}</div>${timeline(ex)}</div>
+      ${table(rows, L.id)}
+    </section>`;
+  }).join("");
+}
+
+function renderNo() {
+  const all = orders();
+  const rows = NO.map(N => [N, byLever(N.id)]);
+  const total = rows.reduce((s, r) => s + r[1].length, 0);
+  $("noLead").textContent = `${total} of the ${all.length} flagged orders. The first check looked only at the last call before the request, so it flagged these. Reading every call shows the farmer said no, or nothing a rule could fix.`;
+  $("nos").innerHTML = rows.map(([N, r]) => `<div class="box"><p><span class="k" style="font-size:22px">${r.length}</span> <span class="k">${esc(N.title)}</span></p><p class="muted">${esc(N.why)}</p><p class="muted">${split(r)}</p></div>`).join("");
+  $("noTables").innerHTML = rows.filter(r => r[1].length).map(([N, r]) => `<div><h3>${esc(N.title)}</h3>${table(r, N.id)}</div>`).join("");
+}
+
+function renderMethod() {
+  const all = DATA.orders;
+  $("method").innerHTML = [
+    `Start: October partner-funnel orders that ended returned or cancelled after an LMD partner cancel/return request, where the farmer’s last audited call in the 12 hours before the request did not say cancel. ${DATA.cohorts.map(l => `“${l}”: ${all.filter(o => o.cohort === l).length} orders`).join("; ")}. Total ${all.length} (FC ${all.filter(o => o.type === "FC").length}, DVS ${all.filter(o => o.type === "DVS").length}); the 11 orders in both of the first two sets are counted once, under the first. DVS cancels live in a separate request table, not the package status history; “${DATA.cohorts[2]}” adds the DVS orders from that table where the LMD call said “deliver” or “later” and that were not already in the first two sets.`,
+    `Every audited call on each order was read, before and after the request (${DATA.n_calls} calls), not just the last one. Each order was put in one group by hand. If the farmer said cancel on any call, the order is left out, even if they said “deliver” later. The audit tag “hold, asked by farmer” is often a family member answering. Where that person only gave another number or said “call later”, or was not the person who ordered, the order is in fix 3. Where a family member or middleman clearly said “deliver” or gave a date for the household, it stays in fixes 1–2 (${DATA.tx_check.sure_family} orders, marked in their notes).`,
+    `“Lost for sure” is the floor, not the ceiling. Some of the at-the-door and not-reached orders are likely LMD partners giving up; only the recordings can tell.`,
+    `Every order first put in fixes 1–2 was re-checked against the full call transcripts, not just the audit summaries: ${DATA.tx_check.confirms + DATA.tx_check.weaker + DATA.tx_check.contradicts} orders. ${DATA.tx_check.contradicts} contradicted the first reading and ${DATA.tx_check.weaker} were weaker (the farmer also floated cancelling, or someone else was deciding); those that broke the page’s own rules were moved out. ${DATA.tx_check.sure_weaker} weaker ones remain in fixes 1–2, and ${DATA.tx_check.sure_unseen_call} have an unaudited connected call just before the request that no one has heard. A random ${DATA.tx_check.sample} orders from the other groups were also checked against transcripts; ${DATA.tx_check.sample_moved} were misgrouped and moved into fixes 1–2. Each order’s note says what the transcript showed.`,
+    `Transcripts and call summaries are machine-made from the recordings. Play the recording on any row to check it.`,
+    `Times are India time. “Gap after last call” is the time from the last call before the request to the request.`,
+    `Rebuild: <code>python3 scripts/build_save_order_dashboard.py</code>. Groups live in <code>verdicts.txt</code> and <code>levers.txt</code> under <code>output/saved_orders/</code>, <code>output/later_orders/</code> and <code>output/dvs_archived/</code>. This page has call recordings and farmer details: keep it local, don’t share it as a Claude artifact.`,
+  ].map(s => `<li>${s}</li>`).join("");
+}
+
+function renderDvs() {
+  const f = DATA.dvs_flow, el = $("dvsFlow");
+  if (!f || TYPE === "FC") { el.style.display = "none"; return; }
+  el.style.display = "";
+  el.innerHTML = `<h2>How a DVS cancel request closes</h2>
+    <p class="sub" style="margin-top:6px">All ${f.total.toLocaleString()} October DVS orders that were archived after dispatch with a cancel request. The LMD partner raises the request in the app; it closes one of two ways.</p>
+    <div class="grid2" style="margin-top:12px">
+      <div class="box"><p><span class="k">Call-centre ticket: ${f.ticket.toLocaleString()} orders.</span> A call-centre agent accepts or rejects the cancel. Every accepted request was archived in the same minute it was accepted (${f.accepted_same_min.toLocaleString()} of ${f.accepted.toLocaleString()} accepted, both routes), a median <b>${f.accept_median_h} hours</b> after the LMD partner raised it. <b>${f.accepted_not_reached}</b> were accepted with “customer not available / contactable”: the cancel was approved without reaching the farmer.</p>
+        <p class="muted">The fix: “not available” should put the order on hold for another attempt, not approve the cancel.</p></div>
+      <div class="box"><p><span class="k">Rejected, then archived anyway: ${f.rejected} orders.</span> The call centre rejected the cancel (${f.rejected_deliver} “reject and deliver”, the rest “reject and hold”), and the order was still archived, by the LMD partner in ${f.rejected_by_lmd} of them. ${f.rejected_within_1h} were archived within an hour of the rejection; the median gap is ${f.rejected_median_h} hours.</p>
+        <p class="muted">The fix: once the call centre rejects a cancel, the LMD partner should not be able to archive the order.</p></div>
+    </div>
+    <p class="muted" style="margin-top:10px">Farmer OTP: ${f.otp} orders. In ${f.otp_none_same_min} the order was archived in the same minute the request was raised, with no accept or reject row. ${f.otp_none} OTP orders have no accept or reject row at all. In ${(f.otp_code_cancel||0)+(f.otp_code_delivery||0)+(f.otp_code_unspecified||0)} of these ${f.otp_none}, an audited call in the 30 minutes before has the farmer giving a code: the call summary calls it a cancel code in ${f.otp_code_cancel||0} and a <b>delivery</b> code in ${f.otp_code_delivery||0} (a farmer may have cancelled his own order thinking he was confirming delivery). ${f.otp_no_call||0} have no audited call near the archive, so the code was given in person or on a call we can’t see. Decisions here are read from the request history; the request table’s own status often still says “requested” after a decision, so don’t use it.</p>
+    </div>`;
+}
+
+function renderAll() { renderTop(); renderDvs(); renderLevers(); renderNo(); renderMethod(); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("#seg button");
+  if (b) { TYPE = b.dataset.t; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b)); renderAll(); return; }
+  const go = e.target.closest("[data-go]");
+  if (go) { const t = $(go.dataset.go); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const tr = e.target.closest("tr.o");
+  if (tr && !e.target.closest("audio")) {
+    const nx = tr.nextElementSibling;
+    if (nx && nx.classList.contains("calls")) { nx.remove(); tr.classList.remove("open"); return; }
+    const o = DATA.orders.find(x => x.order === tr.dataset.o);
+    const row = document.createElement("tr"); row.className = "calls";
+    row.innerHTML = `<td colspan="9">${timeline(o)}</td>`;
+    tr.after(row); tr.classList.add("open");
+  }
+});
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMD Partner Funnel</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4; --surface: #fcfcfb; --surface-2: #f0efec; --line: #e2e1dc;
+  --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #807f7a;
+  --accent: #2a78d6;
+  --f1: #86b6ef; --f2: #5598e7; --f3: #2a78d6; --f4: #1c5cab;
+  --c-blue: #2a78d6; --c-orange: #eb6834; --c-aqua: #1baf7a; --c-yellow: #eda100;
+  --c-magenta: #e87ba4; --c-violet: #6250d6; --c-red: #e34948; --c-gray: #b9b8b2; --c-gray-2: #dcdbd6;
+  --crit: #d03b3b; --good: #0ca30c; --warn: #b07800;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #33332f;
+    --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e86; --accent: #3987e5;
+    --f1: #184f95; --f2: #1c5cab; --f3: #2a78d6; --f4: #3987e5;
+    --c-blue: #3987e5; --c-orange: #d95926; --c-aqua: #199e70; --c-yellow: #c98500;
+    --c-magenta: #d55181; --c-violet: #9085e9; --c-red: #e66767; --c-gray: #6b6a64; --c-gray-2: #45443f;
+    --warn: #fab219;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #33332f;
+  --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e86; --accent: #3987e5;
+  --f1: #184f95; --f2: #1c5cab; --f3: #2a78d6; --f4: #3987e5;
+  --c-blue: #3987e5; --c-orange: #d95926; --c-aqua: #199e70; --c-yellow: #c98500;
+  --c-magenta: #d55181; --c-violet: #9085e9; --c-red: #e66767; --c-gray: #6b6a64; --c-gray-2: #45443f;
+  --warn: #fab219;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+header { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+h3 { font-size: 15px; margin: 18px 0 8px; }
+.sub { color: var(--ink-2); margin: 0; }
+.muted { color: var(--ink-3); }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 7px 14px; border-radius: 8px; font: inherit; cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+.card > p.lead { margin: 0 0 14px; color: var(--ink-2); max-width: 820px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.tile .v { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; }
+.tile .l { color: var(--ink-2); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.chip.on { border-color: var(--accent); color: var(--ink); background: var(--surface-2); font-weight: 600; }
+/* funnel */
+.fn-row { display: grid; grid-template-columns: 210px 1fr 150px; gap: 12px; align-items: center; margin: 6px 0; }
+.fn-label { font-weight: 600; }
+.fn-track { height: 30px; position: relative; }
+.fn-bar { height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.fn-num { text-align: right; font-variant-numeric: tabular-nums; }
+.fn-num b { font-size: 15px; }
+.fn-drop { grid-column: 2 / 4; color: var(--ink-3); font-size: 12.5px; margin: -2px 0 4px; }
+/* stacked bars */
+.sb-row { display: grid; grid-template-columns: 210px 1fr 90px; gap: 12px; align-items: center; margin: 8px 0; }
+.sb { display: flex; height: 26px; gap: 2px; }
+.sb span { display: block; height: 100%; min-width: 2px; }
+.sb span:first-child { border-radius: 4px 0 0 4px; }
+.sb span:last-child { border-radius: 0 4px 4px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; color: var(--ink-2); font-size: 13px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.callout { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; margin-top: 14px; color: var(--ink); }
+.callout b { font-weight: 650; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } .fn-row, .sb-row { grid-template-columns: 120px 1fr 90px; } }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align: left; }
+th { color: var(--ink-2); font-weight: 600; font-size: 12px; position: sticky; top: 0; background: var(--surface); z-index: 2; }
+th.sort { cursor: pointer; }
+th.sort:hover { color: var(--ink); }
+tbody tr:hover { background: var(--surface-2); }
+.tbl-wrap { overflow-x: auto; max-height: 640px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+.vd { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; }
+/* groups */
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.grp { border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; background: var(--surface); }
+.grp:hover { border-color: var(--ink-3); }
+.grp.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.grp .gn { font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.grp .gv { font-size: 22px; font-weight: 650; margin: 2px 0; }
+.grp .gd { color: var(--ink-2); font-size: 12.5px; }
+.grp .ga { font-size: 12.5px; margin-top: 6px; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+input[type=search], select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.detail td { white-space: normal; text-align: left; background: var(--surface-2); }
+.detail td > .dwrap { position: sticky; left: 8px; max-width: min(1080px, calc(100vw - 110px)); z-index: 1; }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 18px; margin: 6px 0 10px; }
+.dgrid div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding: 3px 0; }
+.ex { margin: 6px 0; padding: 8px 10px; border-left: 3px solid var(--c-red); background: var(--surface); border-radius: 0 8px 8px 0; }
+.ex.mp { border-left-color: var(--c-orange); }
+.ex .meta { color: var(--ink-3); font-size: 12px; }
+.qrow { display: grid; grid-template-columns: 260px 1fr 60px; gap: 10px; align-items: center; margin: 5px 0; }
+.qtrack { background: var(--surface-2); height: 14px; border-radius: 4px; }
+.qbar { height: 100%; background: var(--c-blue); border-radius: 0 4px 4px 0; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); padding: 6px 9px; border-radius: 8px; font-size: 12.5px; max-width: 320px; opacity: 0; transition: opacity .08s; z-index: 10; }
+ul.notes { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); }
+ul.notes li { margin: 4px 0; }
+.neg { color: var(--crit); font-weight: 600; }
+.pos { color: var(--good); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>LMD partner funnel · October 2026</h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+    <div class="seg" id="typeSeg">
+      <button data-t="FC" class="on">FC orders</button>
+      <button data-t="DVS">DVS orders</button>
+    </div>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card" id="savedCard">
+    <h2 id="savedTitle"></h2>
+    <p class="lead" id="savedLead"></p>
+    <div class="tiles" id="savedTiles"></div>
+    <div class="two">
+      <div><h3>How long after the farmer said "deliver" was the request raised?</h3><div id="savedGaps"></div></div>
+      <div><h3>Reason the partner picked in the app</h3><div id="savedReasons"></div></div>
+    </div>
+    <div class="callout" id="savedSo"></div>
+    <h3 id="savedTblTitle"></h3>
+    <div class="tbl-wrap" style="max-height:520px"><table id="savedTable"></table></div>
+    <div class="callout" id="savedHadIt"></div>
+  </section>
+
+  <section class="card">
+    <h2>1 · The funnel: from dispatch to a real answer from the farmer</h2>
+    <p class="lead">Every October order sent to an LMD partner, and how far the partner got with the farmer on the phone. "Called" means at least one dial or audited call on the order. "Clear answer" means the farmer said yes, later, or cancel on an audited call.</p>
+    <div class="chips" id="weekChips"></div>
+    <div id="funnel"></div>
+    <h3>What happened to the orders, by how much the partner talked to the farmer</h3>
+    <div id="outcomeBars"></div>
+    <div class="legend" id="outcomeLegend"></div>
+    <div class="callout" id="funnelNote"></div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Partner actions vs what the farmer said on the call</h2>
+    <p class="lead">Every hold, cancel request and return request the partner raised in the app, checked against the calls in the 12 hours before it. "Against call" means the farmer said something different from what the partner did.</p>
+    <div class="two">
+      <div><h3 id="crTitle"></h3><div id="crBar"></div><div id="crTable"></div></div>
+      <div><h3 id="hdTitle"></h3><div id="hdBar"></div><div id="hdTable"></div></div>
+    </div>
+    <h3>By the reason the partner picked</h3>
+    <div class="chips" id="reasonChips"></div>
+    <div class="tbl-wrap" style="max-height:none"><table id="reasonTable"></table></div>
+    <div class="callout" id="actionsNote"></div>
+  </section>
+
+  <section class="card">
+    <h2>3 · Partner groups</h2>
+    <p class="lead">Each partner with at least <span id="minOrders"></span> orders gets one group: the first rule below that fits. Click a group to filter the table. Click a partner row to see the numbers and example calls behind it.</p>
+    <div class="groups" id="groups"></div>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search partner or login">
+      <select id="stateSel"></select>
+      <span class="muted" id="countNote"></span>
+    </div>
+    <div class="tbl-wrap"><table id="ptable"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>4 · Call quality on audited calls</h2>
+    <p class="lead">Share of audited partner-to-farmer calls where each checklist step was done (audit by the LLM).</p>
+    <div id="quality"></div>
+  </section>
+
+  <section class="card">
+    <h2>How these numbers are made</h2>
+    <ul class="notes" id="notes"></ul>
+  </section>
+</div>
+<div id="tip"></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-IN");
+const pc = (n, d) => d ? (100 * n / d) : 0;
+const p1 = x => x == null ? "–" : (Math.round(x * 10) / 10).toFixed(1) + "%";
+const p0 = x => x == null ? "–" : Math.round(x) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+let TYPE = "FC", WEEK = "All", GROUP = null, REASON_KIND = "cancel_return", SORT = {k: "orders", d: -1}, OPEN = null;
+
+const OUTCOMES = [
+  ["Delivered", "--c-blue"], ["Partly delivered", "--c-aqua"], ["Still open", "--c-gray"],
+  ["Returned / cancelled", "--c-orange"], ["Lost / missing", "--c-red"]];
+const VERDICTS = [
+  ["Backed: farmer asked to cancel/return", "--c-blue", "backed"],
+  ["Backed: farmer asked to wait", "--c-blue", "backed"],
+  ["Backed: dialled, not reached", "--c-aqua", "backed"],
+  ["Partner decided on the call", "--c-violet", "partner"],
+  ["Partner-side reason (no farmer call needed)", "--c-gray", "partnerside"],
+  ["Talked, no clear answer", "--c-gray-2", "unclear"],
+  ["No conversation: dialled, not reached", "--c-yellow", "noconv"],
+  ["No conversation seen (after 1 Nov)", "--c-gray-2", "unknown"],
+  ["Farmer was ready, partner held", "--c-orange", "missed"],
+  ["No conversation: no dial at all", "--c-magenta", "nodial"],
+  ["Against call: farmer wanted delivery", "--c-red", "against"],
+  ["Against call: farmer did not say cancel", "--c-red", "against"],
+  ["Against call: 'not contactable' but they talked", "--c-red", "against"]];
+const VCOL = Object.fromEntries(VERDICTS.map(v => [v[0], v[1]]));
+const VFAM = Object.fromEntries(VERDICTS.map(v => [v[0], v[2]]));
+const GROUPS = [
+  {g: "Mismatch risk", col: "--crit", rule: "8+ actions, and 15%+ of all their holds and cancel/return requests, went against the call or had no dial at all.",
+   who: "Ops / LMD lead: review these partners' requests this week; a connected call should come before any cancel/return."},
+  {g: "Low effort", col: "--c-orange", rule: "40%+ of cancel/return requests raised without reaching the farmer (5+), or 15+ holds per 100 orders right after the farmer said 'deliver now'.",
+   who: "LMD team lead: coach on reaching the farmer and keeping the promised delivery day."},
+  {g: "Below peers", col: "--c-yellow", rule: "No flags above, but delivered 10+ points below other partners in the same states.",
+   who: "Area ops: check route, stock and farmer mix first. Support, don't punish."},
+  {g: "On track", col: "--c-gray", rule: "No flags; delivery within 10 points below to 5 points above peers.", who: "No action."},
+  {g: "Strong", col: "--good", rule: "No flags, and delivered 5+ points above peers.", who: "Ops: learn from these partners and share their way of working."},
+  {g: "Too few orders", col: "--ink-3", rule: "Fewer than the minimum orders in October: not grouped.", who: "Watch next month."}];
+const GCOL = Object.fromEntries(GROUPS.map(g => [g.g, g.col]));
+const QLAB = {a1: "Greeting done", a2: "Farmer identity confirmed", a3: "Order confirmed", a4: "Availability checked",
+  a5: "Delivery time confirmed", a6: "Delivery location confirmed", a7: "Farmer's questions answered",
+  a8: "Polite and professional", a9: "Delivery commitment taken", a10: "Proper call closing"};
+
+// tooltip
+const tip = $("tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.opacity = 1;
+  const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px";
+});
+const cv = v => `var(${v})`;
+
+function T() { return DATA.types[TYPE]; }
+
+function renderHeader() {
+  const m = DATA.meta, f = T().funnel;
+  const asOf = new Date(m.extracted_at_utc).toLocaleString("en-IN", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata"});
+  const parts = T().partners.length;
+  $("subtitle").innerHTML = `${fmt(f.n)} ${TYPE} orders dispatched to ${fmt(parts)} LMD partners between 1 and 31 Oct · data as of ${esc(asOf)} IST`;
+  const o = f.outcomes, n = f.n;
+  const cr = T().actions.cancel_return;
+  const crBacked = Object.entries(cr.verdicts).filter(([k]) => VFAM[k] === "backed").reduce((a, [, v]) => a + v, 0);
+  const crAgainst = Object.entries(cr.verdicts).filter(([k]) => VFAM[k] === "against" || VFAM[k] === "nodial").reduce((a, [, v]) => a + v, 0);
+  const mm = T().partners.filter(p => p.group === "Mismatch risk");
+  const tiles = [
+    [fmt(n), "orders dispatched"],
+    [p1(pc((o["Delivered"] || 0) + (o["Partly delivered"] || 0), n)), "delivered (fully or partly)"],
+    [p1(pc(o["Returned / cancelled"] || 0, n)), "returned or cancelled"],
+    [p1(pc(f.steps[1][1], n)), "orders where the partner called the farmer"],
+    [p1(pc(crBacked, cr.n)), "cancel/return requests backed by the farmer on a call"],
+    [p1(pc(crAgainst, cr.n)), "cancel/return requests against the call or with no dial"],
+    [`${mm.length}`, `partners in Mismatch risk (${fmt(mm.reduce((a, p) => a + p.orders, 0))} orders)`]];
+  $("tiles").innerHTML = tiles.map(([v, l]) => `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+
+function renderFunnel() {
+  const weeks = ["All", ...Object.keys(T().weeks)];
+  $("weekChips").innerHTML = `<span class="muted" style="align-self:center;margin-right:4px">Dispatched in:</span>` +
+    weeks.map(w => `<button class="chip ${w === WEEK ? "on" : ""}" data-w="${w}">${w === "All" ? "All October" : w}</button>`).join("");
+  $("weekChips").querySelectorAll("button").forEach(b => b.onclick = () => { WEEK = b.dataset.w; renderFunnel(); });
+  const f = WEEK === "All" ? T().funnel : T().weeks[WEEK];
+  const cols = ["--f1", "--f2", "--f3", "--f4"];
+  const drops = ["", "got no call we can see", "were dialled but never connected", "connected, but gave no clear answer on an audited call"];
+  let h = "";
+  f.steps.forEach(([lab, v], i) => {
+    const w = pc(v, f.n);
+    h += `<div class="fn-row"><div class="fn-label">${lab}</div>
+      <div class="fn-track"><div class="fn-bar" style="width:${w}%;background:${cv(cols[i])}" data-tip="<b>${lab}</b><br>${fmt(v)} orders · ${p1(w)} of dispatched"></div></div>
+      <div class="fn-num"><b>${fmt(v)}</b> <span class="muted">${p0(w)}</span></div></div>`;
+    if (i < f.steps.length - 1) {
+      const lost = v - f.steps[i + 1][1];
+      h += `<div class="fn-row" style="margin:0"><div></div><div class="fn-drop">↓ ${fmt(lost)} orders (${p1(pc(lost, v))}) ${drops[i + 1]}</div></div>`;
+    }
+  });
+  h += `<p class="muted" style="margin:10px 0 0">Picked up by the partner (marked 'verified'): ${fmt(f.picked)} of ${fmt(f.n)} (${p1(pc(f.picked, f.n))}).` +
+    (TYPE === "DVS" ? " DVS partners often call the farmer before pickup, and many DVS orders are cancelled before pickup, so pickup is shown here rather than as a funnel step." : "") + `</p>`;
+  if (WEEK === "22-31 Oct") h += `<p class="muted" style="margin:4px 0 0">The call log ends on 1 Nov, so dials after that are not visible. Late-October orders look less called than they were. Audited calls are still counted.</p>`;
+  $("funnel").innerHTML = h;
+
+  const oc = T().outcome_by_contact;
+  $("outcomeBars").innerHTML = Object.entries(oc).map(([lab, v]) => {
+    const segs = OUTCOMES.map(([o, c]) => [o, c, v.outcomes[o] || 0]).filter(s => s[2] > 0);
+    return `<div class="sb-row"><div><b>${lab}</b><div class="muted" style="font-size:12px">${fmt(v.n)} orders</div></div>
+      <div class="sb">${segs.map(([o, c, n]) => `<span style="flex:${n};background:${cv(c)}" data-tip="<b>${lab}</b><br>${o}: ${fmt(n)} (${p1(pc(n, v.n))})"></span>`).join("")}</div>
+      <div class="fn-num"><b>${p0(pc((v.outcomes["Delivered"] || 0) + (v.outcomes["Partly delivered"] || 0), v.n))}</b> <span class="muted">delivered</span></div></div>`;
+  }).join("");
+  $("outcomeLegend").innerHTML = OUTCOMES.map(([o, c]) => `<span><i style="background:${cv(c)}"></i>${o}</span>`).join("");
+  const t = oc["Talked to farmer"], nc = oc["No call seen"], cn = oc["Called, never talked"];
+  const d = v => pc((v.outcomes["Delivered"] || 0) + (v.outcomes["Partly delivered"] || 0), v.n);
+  const r = v => pc(v.outcomes["Returned / cancelled"] || 0, v.n);
+  $("funnelNote").innerHTML = `<b>Reading this:</b> ${fmt(nc.n)} orders (${p1(pc(nc.n, T().funnel.n))}) had no call we can see, and ${p0(d(nc))} of them were still delivered. ` +
+    `So many partners deliver without calling through the platform (likely their own phone, or the farmer comes to them). ` +
+    `Returned or cancelled: ${p0(r(t))} where they talked, ${p0(r(cn))} where they dialled but never connected, ${p0(r(nc))} with no call. ` +
+    `Partners call more when something is wrong, so this does not mean calling causes returns.`;
+}
+
+function verdictBlock(kind, barId, tblId, titleId, title) {
+  const a = T().actions[kind];
+  $(titleId).innerHTML = `${title} <span class="muted" style="font-weight:400">· ${fmt(a.n)} on ${fmt(a.orders)} orders</span>`;
+  const rows = VERDICTS.filter(v => a.verdicts[v[0]]).map(v => [v[0], a.verdicts[v[0]]]);
+  $(barId).innerHTML = `<div class="sb" style="height:22px;margin:4px 0 10px">${rows.map(([k, n]) =>
+    `<span style="flex:${n};background:${cv(VCOL[k])}" data-tip="<b>${esc(k)}</b><br>${fmt(n)} (${p1(pc(n, a.n))})"></span>`).join("")}</div>`;
+  $(tblId).innerHTML = `<table><thead><tr><th>What the call shows</th><th>Actions</th><th>Share</th></tr></thead><tbody>${rows.map(([k, n]) =>
+    `<tr><td class="l"><span class="vd" style="background:${cv(VCOL[k])}"></span>${esc(k)}</td><td>${fmt(n)}</td><td>${p1(pc(n, a.n))}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function renderActions() {
+  verdictBlock("cancel_return", "crBar", "crTable", "crTitle", TYPE === "FC" ? "Return requests" : "Cancel + return requests");
+  verdictBlock("hold", "hdBar", "hdTable", "hdTitle", "Holds");
+  $("reasonChips").innerHTML = [["cancel_return", TYPE === "FC" ? "Return requests" : "Cancel + return requests"], ["hold", "Holds"]]
+    .map(([k, l]) => `<button class="chip ${k === REASON_KIND ? "on" : ""}" data-k="${k}">${l}</button>`).join("");
+  $("reasonChips").querySelectorAll("button").forEach(b => b.onclick = () => { REASON_KIND = b.dataset.k; renderActions(); });
+  const fams = [["backed", "Backed by the farmer"], ["partner", "Partner decided on call"], ["partnerside", "Partner-side reason"],
+    ["unclear", "Talked, unclear"], ["noconv", "Dialled, not reached"], ["unknown", "After 1 Nov, unknown"],
+    ["missed", "Farmer ready, held"], ["nodial", "No dial at all"], ["against", "Against call"]];
+  const R = T().actions[REASON_KIND].reasons;
+  const used = fams.filter(([f]) => Object.values(R).some(r => Object.entries(r.verdicts).some(([k, v]) => VFAM[k] === f && v)));
+  const famColor = f => cv(VERDICTS.find(v => v[2] === f)[1]);
+  $("reasonTable").innerHTML = `<thead><tr><th>Reason the partner picked</th><th>Actions</th>${used.map(([f, l]) =>
+    `<th><span class="vd" style="background:${famColor(f)}"></span>${l}</th>`).join("")}</tr></thead><tbody>` +
+    Object.entries(R).map(([reason, r]) => `<tr><td class="l">${esc(reason)}</td><td>${fmt(r.n)}</td>${used.map(([f]) => {
+      const n = Object.entries(r.verdicts).filter(([k]) => VFAM[k] === f).reduce((a, [, v]) => a + v, 0);
+      const s = pc(n, r.n);
+      return `<td${f === "against" && s >= 20 ? ' class="neg"' : ""}>${n ? p0(s) : "–"}</td>`;
+    }).join("")}</tr>`).join("") + `</tbody>`;
+  const cr = T().actions.cancel_return, hd = T().actions.hold;
+  const sumF = (a, fs) => Object.entries(a.verdicts).filter(([k]) => fs.includes(VFAM[k])).reduce((x, [, v]) => x + v, 0);
+  const crB = sumF(cr, ["backed"]), crA = sumF(cr, ["against"]), crN = sumF(cr, ["nodial", "noconv"]);
+  const hdNC = hd.verdicts["Against call: 'not contactable' but they talked"] || 0, hdM = hd.verdicts["Farmer was ready, partner held"] || 0;
+  $("actionsNote").innerHTML = `<b>Reading this:</b> only ${p0(pc(crB, cr.n))} of ${TYPE === "FC" ? "return" : "cancel/return"} requests are backed by the farmer asking for it on a call. ` +
+    `${p0(pc(crA, cr.n))} go against what the farmer said, and ${p0(pc(crN, cr.n))} were raised without any conversation. ` +
+    `On holds, ${fmt(hdNC)} say "not contactable" right after a call where the farmer gave a clear answer, and ${fmt(hdM)} came after the farmer said "deliver now" (a missed promise, usually an end-of-day hold).`;
+}
+
+function renderGroups() {
+  $("minOrders").textContent = DATA.meta.min_orders;
+  const P = T().partners;
+  $("groups").innerHTML = GROUPS.map(g => {
+    const ps = P.filter(p => p.group === g.g), o = ps.reduce((a, p) => a + p.orders, 0);
+    return `<div class="grp ${GROUP === g.g ? "on" : ""}" data-g="${g.g}">
+      <div class="gn"><span class="vd" style="background:${cv(g.col)}"></span>${g.g}</div>
+      <div class="gv">${ps.length} <span class="muted" style="font-size:13px;font-weight:400">partners · ${fmt(o)} orders</span></div>
+      <div class="gd">${g.rule}</div><div class="ga"><b>Who acts:</b> ${g.who}</div></div>`;
+  }).join("");
+  $("groups").querySelectorAll(".grp").forEach(d => d.onclick = () => { GROUP = GROUP === d.dataset.g ? null : d.dataset.g; OPEN = null; renderGroups(); renderTable(); });
+  const states = [...new Set(P.map(p => p.state))].sort();
+  const cur = $("stateSel").value;
+  $("stateSel").innerHTML = `<option value="">All states</option>` + states.map(s => `<option ${s === cur ? "selected" : ""}>${esc(s)}</option>`).join("");
+}
+
+const COLS = [
+  {k: "group", l: "Group", c: "l"}, {k: "name", l: "Partner", c: "l"}, {k: "state", l: "Main state", c: "l"},
+  {k: "orders", l: "Orders"}, {k: "delivered_pct", l: "Delivered", f: p0}, {k: "vs_peer", l: "vs peers", f: x => (x > 0 ? "+" : "") + Math.round(x)},
+  {k: "cr_n", l: "Cancel/return req."}, {k: "mismatch", l: "Against call / no dial"}, {k: "mismatch_pct", l: "% of actions", f: p0},
+  {k: "missed_promise", l: "Held after 'deliver now'"}, {k: "called_pct", l: "Orders called", f: p0},
+  {k: "dials_per_order", l: "Dials / order", f: x => x == null ? "–" : x.toFixed(1)}, {k: "reach_pct", l: "Dials connected", f: p0},
+  {k: "a9", l: "Commitment taken", f: p0}];
+
+function renderTable() {
+  const q = $("q").value.trim().toLowerCase(), st = $("stateSel").value;
+  let P = T().partners.filter(p => (!GROUP || p.group === GROUP) && (!st || p.state === st) &&
+    (!q || p.name.toLowerCase().includes(q) || String(p.login || "").toLowerCase().includes(q)));
+  const gi = g => GROUPS.findIndex(x => x.g === g);
+  P.sort((a, b) => {
+    let x = a[SORT.k], y = b[SORT.k];
+    if (SORT.k === "group") { x = gi(x); y = gi(y); }
+    if (x == null) return 1; if (y == null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * SORT.d;
+  });
+  $("countNote").textContent = `${P.length} partners · ${fmt(P.reduce((a, p) => a + p.orders, 0))} orders`;
+  const head = `<thead><tr>${COLS.map(c => `<th class="sort ${c.c || ""}" data-k="${c.k}">${c.l}${SORT.k === c.k ? (SORT.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>`;
+  const body = P.map(p => {
+    const row = `<tr data-id="${p.id}" style="cursor:pointer">${COLS.map(c => {
+      let v = p[c.k];
+      if (c.k === "group") return `<td class="l"><span class="vd" style="background:${cv(GCOL[v])}"></span>${v}</td>`;
+      if (c.k === "name") return `<td class="l"><b>${esc(v)}</b> <span class="muted">${esc(p.login || "")}</span></td>`;
+      const cls = c.k === "vs_peer" ? (v <= -10 ? ' class="neg"' : v >= 5 ? ' class="pos"' : "") : "";
+      return `<td${cls}${c.c ? ` class="${c.c}"` : ""}>${c.f ? c.f(v) : (typeof v === "number" ? fmt(v) : esc(v))}</td>`;
+    }).join("")}</tr>`;
+    return row + (OPEN === p.id ? detailRow(p) : "");
+  }).join("");
+  $("ptable").innerHTML = head + `<tbody>${body}</tbody>`;
+  $("ptable").querySelectorAll("th.sort").forEach(th => th.onclick = () => {
+    const k = th.dataset.k; SORT = {k, d: SORT.k === k ? -SORT.d : (["name", "state", "group"].includes(k) ? 1 : -1)}; renderTable(); });
+  $("ptable").querySelectorAll("tbody tr[data-id]").forEach(tr => tr.onclick = () => {
+    const id = +tr.dataset.id; OPEN = OPEN === id ? null : id; renderTable(); });
+}
+
+function detailRow(p) {
+  const h = x => x == null ? "–" : `${Math.round(x)} h`;
+  const items = [
+    ["Orders", fmt(p.orders)], ["Delivered", p1(p.delivered_pct)], ["Expected for its states", p1(p.peer_delivered_pct)],
+    ["Returned / cancelled", p1(p.returned_pct)], ["Still open", p1(p.open_pct)], ["Picked up", p1(p.picked_pct)],
+    ["Dispatch → pickup (median)", h(p.pickup_h)], ["Pickup → delivered (median)", h(p.deliver_h)], ["Pickup → first call (median)", p.first_call_h == null ? "–" : p.first_call_h < 0 ? `${Math.round(-p.first_call_h)} h before pickup` : `${Math.round(p.first_call_h)} h after`],
+    ["Orders with no call seen", p1(p.no_call_orders_pct)], ["Orders where they talked", p1(p.talked_pct)], ["Dials per order", p.dials_per_order ?? "–"],
+    ["Cancel/return requests", fmt(p.cr_n)], ["… backed by the farmer", fmt(p.cr_backed)], ["… against the call", fmt(p.cr_against)],
+    ["… no dial at all", fmt(p.cr_nodial)], ["… farmer not reached (before 1 Nov)", `${fmt(p.cr_noreach)} of ${fmt(p.cr_vis)}`], ["Holds", fmt(p.holds)],
+    ["Holds with no dial", fmt(p.hold_nodial)], ["'Not contactable' holds after a real talk", fmt(p.hold_not_contactable_talked)], ["Held after 'deliver now'", fmt(p.missed_promise)],
+    ["Audited calls", fmt(p.audits)], ["Location confirmed (A6)", p1(p.a6)], ["Commitment taken (A9)", p1(p.a9)],
+    ["Conflict calls", fmt(p.conflicts)], ["Active in system", p.active ? "Yes" : "No"]];
+  const ex = p.examples.length ? p.examples.map(e => `<div class="ex ${e.verdict.startsWith("Farmer was ready") ? "mp" : ""}">
+      <div class="meta">${esc(e.at)} · ${esc(e.status.replace(/_/g, " "))} · partner's reason: "${esc(e.reason)}" · <b>${esc(e.verdict)}</b> · order ${esc(e.order)}</div>
+      <div>${esc(e.summary)}</div></div>`).join("") : `<p class="muted">No flagged actions with an audited call.</p>`;
+  return `<tr class="detail"><td colspan="${COLS.length}"><div class="dwrap">
+    <div><span class="badge" style="color:${cv(GCOL[p.group])}">${p.group}</span> &nbsp;${p.why.map(esc).join("; ")}</div>
+    <div class="dgrid">${items.map(([k, v]) => `<div><span class="muted">${k}</span><b>${v}</b></div>`).join("")}</div>
+    <div><b>Example calls behind the flags</b> <span class="muted">(LLM summary of the last audited call before the action)</span></div>${ex}</div></td></tr>`;
+}
+
+function renderQuality() {
+  const a = T().audit_pass;
+  $("quality").innerHTML = `<p class="muted" style="margin:0 0 8px">${fmt(T().audit_n)} audited calls on ${TYPE} orders</p>` +
+    Object.entries(a).sort((x, y) => y[1] - x[1]).map(([k, v]) => `<div class="qrow"><div>${QLAB[k]}</div>
+    <div class="qtrack"><div class="qbar" style="width:${v}%" data-tip="${QLAB[k]}: ${p1(v)}"></div></div><div class="fn-num">${p0(v)}</div></div>`).join("");
+}
+
+function renderNotes() {
+  const m = DATA.meta;
+  const notes = [
+    `<b>Orders in scope:</b> FC and DVS orders whose package was first dispatched to the LMD partner (status 'in_transit') between 1 and 31 Oct 2026. DVS = order type STORE-ORDER (this includes some CI packages) or a STORE_ package. B2B (UI), COCO and return packages are left out. FC and DVS are never mixed.`,
+    `<b>Partner:</b> the package's assigned LMD partner (to_franchise_id). Only partner app actions count as partner actions; ops actions on the web and Saathi holds are left out.`,
+    `<b>Dials:</b> the Airtel call log has every dial on the package, answered or not. It ends on ${esc(m.log_end.slice(0, 10))} (01:15 IST). After that only audited calls are visible, so unanswered dials in November are missing.`,
+    `<b>What the farmer said:</b> from the LLM call audit of the last audited call in the 12 hours before the partner's action. Each audit is linked to its exact call time through the call log (package + call length), or through the recording upload time for November calls. That method was checked on 200 calls: 186 within 5 minutes.`,
+    `<b>Saathi calls set aside:</b> ${fmt(m.saathi_calls_set_aside)} audited calls went to a Saathi partner's number instead of the farmer (${fmt(m.saathi_contact_orders)} orders). They are not counted as farmer conversations.`,
+    `<b>Partner-side reasons</b> (no stock at store, store closed, partner issue, parcel of another area, bill missing) don't need a farmer call, so they are never counted as "no dial" or "against call".`,
+    `<b>How sure are the labels?</b> 24 call summaries were read by hand on 17 Nov. "Farmer wanted delivery" was right in about 5 of 6. "Farmer did not say cancel" in about 4 of 6 (the rest were wrong numbers or no answer). "Not contactable but they talked" only counts calls where the farmer gave a clear answer, because dropped and silent calls looked like real conversations. Treat flags as reasons to review a partner, not as proof. Each partner's example calls are shown so you can check.`,
+    `<b>Peers:</b> a partner's expected delivered % is the average delivered % of all ${TYPE} orders in the same states, weighted by the partner's own mix of states.`];
+  $("notes").innerHTML = notes.map(n => `<li>${n}</li>`).join("");
+}
+
+function renderSaved() {
+  const S = DATA.saved, s = S && S.types[TYPE];
+  if (!s) { $("savedCard").style.display = "none"; return; }
+  const c = k => s.cats[k] || 0, A = c("A"), rows = s.rows;
+  const nParts = s.partners.length, inMM = s.groups["Mismatch risk"] || 0;
+  const lostAll = T().funnel.outcomes["Returned / cancelled"] || 0;
+  $("savedTitle").textContent = `0 · ${fmt(A)} ${TYPE} orders lost where the farmer wanted delivery`;
+  $("savedLead").innerHTML = `The partner raised a cancel or return request, the order went back, but on the calls the farmer had asked for delivery. ` +
+    `Section 2 flagged <b>${fmt(s.flagged)}</b> ${TYPE} orders like this from one call each. Claude then read <b>every</b> call on each flagged order, before and after the request ` +
+    `(${fmt(S.n_calls)} calls across ${fmt(S.n_read)} FC + DVS orders), and sorted each order by hand. Only the first group below counts as a lost order.`;
+  const tiles = [
+    [fmt(A), "Lost: farmer wanted delivery on every call with an answer", "--crit"],
+    [fmt(c("BD")), "Farmer refused only after the partner's own delay or refusal", "--c-orange"],
+    [fmt(c("B")), "Mixed: on another call the farmer said cancel, or refused part of the order", "--ink-3"],
+    [fmt(c("D")), "Unclear: farmer kept postponing, was short of money, or agent was at the door", "--ink-3"],
+    [fmt(c("C")), "Not a real case: out of area, no stock, damaged, wrong number, already received", "--ink-3"]];
+  $("savedTiles").innerHTML = tiles.map(([v, l, col]) => `<div class="tile"><div class="v" style="color:${cv(col)}">${v}</div><div class="l">${l}</div></div>`).join("");
+  const bars = (obj, order) => {
+    const ent = order ? order.map(k => [k, obj[k] || 0]) : obj;
+    const mx = Math.max(...ent.map(e => e[1]), 1);
+    return ent.map(([k, v]) => `<div class="qrow" style="grid-template-columns:200px 1fr 40px"><div>${esc(k)}</div>` +
+      `<div class="qtrack"><div class="qbar" style="width:${100 * v / mx}%"></div></div><div style="text-align:right">${v}</div></div>`).join("");
+  };
+  $("savedGaps").innerHTML = bars(s.gaps, ["Within 5 min", "5–60 min", "1–3 hours", "3–6 hours", "Over 6 hours"]);
+  $("savedReasons").innerHTML = bars(s.reasons.slice(0, 6));
+  const top = s.reasons[0] || ["", 0];
+  const quick = (s.gaps["Within 5 min"] || 0) + (s.gaps["5–60 min"] || 0);
+  $("savedSo").innerHTML = `<b>So what:</b> ${fmt(A)} orders is ${p1(pc(A, lostAll))} of the ${fmt(lostAll)} ${TYPE} orders returned or cancelled in October: a small but clean loss. ` +
+    `${p0(pc(quick, Object.values(s.gaps).reduce((a, b) => a + b, 0)))} of these requests came within an hour of the farmer saying "deliver", and "${esc(top[0])}" was picked ${top[1]} times even though the farmer said the opposite. ` +
+    `The losses are spread over <b>${nParts} partners</b> (at most ${s.partners[0] ? s.partners[0][1] : 0} orders each), and only ${inMM} came from Mismatch-risk partners. ` +
+    `So this is a process gap, not a few bad partners.<br><b>Who acts:</b> LMD ops + product: a cancel or return should need the farmer's own confirmation (OTP or a connected call where they say cancel), not just the partner's tap. ` +
+    `Ops can use the table below to call back a sample of these farmers and confirm.`;
+  $("savedTblTitle").textContent = `The ${fmt(A)} lost ${TYPE} orders: last "deliver" call vs the partner's request`;
+  $("savedTable").innerHTML = `<thead><tr><th class="l">Order</th><th class="l">Partner</th><th class="l">Group</th><th class="l">Last "deliver" call</th>` +
+    `<th class="l">What the farmer said (call summary)</th><th class="l">Request raised</th><th class="l">Reason picked</th><th>Gap</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${esc(r.order)}</td><td class="l">${esc(r.partner)}</td><td class="l">${esc(r.group)}</td><td class="l">${esc(r.call_at)}</td>` +
+      `<td class="l" style="white-space:normal;min-width:320px">${esc(r.call_said)}</td><td class="l">${esc(r.requested)}</td><td class="l">${esc(r.reason)}</td>` +
+      `<td>${r.gap_min == null ? "–" : r.gap_min < 60 ? r.gap_min + " min" : (r.gap_min / 60).toFixed(1) + " h"}</td></tr>`).join("") + `</tbody>`;
+  $("savedHadIt").innerHTML = s.had_it ? `<b>Also check (finance / ops):</b> ${s.had_it} more ${TYPE} orders in the "not a real case" group were marked returned even though a call says the farmer already had the parcel, paid for it, or it went to someone else: ` +
+    s.had_it_orders.map(h => `${esc(h.order)} (${esc(h.note)})`).join("; ") + `. These need a stock and payment check, not a delivery fix.` : "";
+}
+
+function renderAll() { renderHeader(); renderSaved(); renderFunnel(); renderActions(); renderGroups(); renderTable(); renderQuality(); renderNotes(); }
+$("typeSeg").querySelectorAll("button").forEach(b => b.onclick = () => {
+  TYPE = b.dataset.t; GROUP = null; OPEN = null; WEEK = "All"; $("stateSel").value = "";
+  $("typeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderAll(); });
+$("q").oninput = renderTable; $("stateSel").onchange = renderTable;
+renderAll();
+</script>
+</body>
+</html>

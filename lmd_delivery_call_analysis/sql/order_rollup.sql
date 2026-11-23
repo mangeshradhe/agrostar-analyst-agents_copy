@@ -17,7 +17,7 @@ SELECT
   ARRAY_AGG(DISTINCT a.call_outcome IGNORE NULLS)                AS outcomes_seen,
   MIN(a.created_at)                                              AS first_call_at,
   MAX(a.created_at)                                              AS last_call_at
-FROM `agrostar-data.llm_transcripts.lmd_call_audits` a
+FROM `agrostar-data.prod_agroex_db_views.lmd_call_audits` a
 JOIN `agrostar-data.prod_db_views.delivery_shippingpackage` p
   ON a.package_id = p.code
 WHERE a.processing_status = 'success'

@@ -54,6 +54,7 @@ Use this to quickly decide which table to query:
 | Coupon/promo usage                          | `offer_management_couponusage`, `offer_management_offerusage`                    |
 | Call recordings, call quality, QA scoring, disposition, sentiment | `genesys_db.disposition_data` (primary) — see schema below                       |
 | Call volume / duration / telephony CDR only | `dwh_views.call_master` (basic CDR, no quality data)                             |
+| LMD delivery calls (partner↔farmer): outcome, audit, transcript, call log | `prod_agroex_db_views.lmd_call_audits` + `llm_transcripts.lmd_transcription_data` — see `/dvs-analyst` Section 14 and `lmd_delivery_call_analysis/CLAUDE.md` |
 | Farmer app sessions, engagement             | `farmer_app_views.sessionLog`, `farmer_app_views.app_user_stat`                  |
 
 ---

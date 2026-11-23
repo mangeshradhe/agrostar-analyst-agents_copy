@@ -2,13 +2,14 @@
 
 Analysis of AgroStar LMD (Last Mile Delivery) partner↔farmer call transcripts, in `agrostar-data`.
 **Separate from the main signal-engine (sales calls) project one level up — do not merge into
-`../signal_engine_master_plan.md` or `../dashboard/` until explicitly asked.**
+`../signal_engine_master_plan.md` or `../dashboard/` until explicitly asked.** (Those paths exist only in the
+signal-engine repo; in the shared analyst-agents repo this folder stands alone.)
 
 ## Non-negotiable query rules
 
 - **Grain is ORDER, not call or package.** One order → many packages; one package → many calls
   (re-attempts/follow-ups). Always roll up to `order_id` before drawing conclusions.
-- **Join key:** `llm_transcripts.lmd_call_audits.package_id = prod_db_views.delivery_shippingpackage.code`
+- **Join key:** `prod_agroex_db_views.lmd_call_audits.package_id = prod_db_views.delivery_shippingpackage.code`
   → gives `delivery_shippingpackage.order_id`. Confirmed clean join, 0 unmatched (2026-09-27, n=3,580).
   One known 1-in-560 edge case where a package_id joined to 2 order_ids — immaterial at this volume.
 - **Order journey join:** `delivery_shippingpackagestatushistory.package_id = delivery_shippingpackage.code`
@@ -20,7 +21,7 @@ Analysis of AgroStar LMD (Last Mile Delivery) partner↔farmer call transcripts,
   when it reads like real text.
 - **Ignore cached table metadata for `delivery_shippingpackage`.** BQ console/API metadata shows
   `numRows: 0` — stale. Table is live, 7.5M+ rows, current through today. Always query live, never
-  trust the cached row count (same pattern as Genesys tables, see main project memory).
+  trust the cached row count (same stale-metadata pattern as the Genesys tables).
 - Filter `processing_status = 'success'` in `lmd_call_audits` before analysis.
 - **`overall_call_sentiment` has inconsistent casing** (`NEUTRAL`/`neutral`/`Neutral` etc.) — always
   `UPPER()` it before grouping. `delivery_state` has the same problem (`GUJARAT` vs `Gujarat` seen at
@@ -54,11 +55,12 @@ Analysis of AgroStar LMD (Last Mile Delivery) partner↔farmer call transcripts,
   not the newest row in the data. The `archive` package status (~1% of packages) doesn't cleanly map to any
   one call outcome — left out of the expected-status sets rather than guessed at.
 - `README.md` — human index, file table, headline conclusions.
+- `07-data_inventory.md` — what data is stored where (BQ tables + local `output/` files), caveats, verdict summary, rebuild steps.
 - `01-call_landscape_overview.md` — descriptive pass: volumes, outcomes, reason codes, audit
   checklist pass rates, price-mismatch and conflict-call deep reads, data quality notes.
 - `sql/order_rollup.sql` — package→order join + order-level call rollup starter query.
 - `scripts/extract_lmd_data.py` — pulls calls + full order/package + status-history + order geography data from BQ into
-  `output/*.json` (+ `extract_meta.json` extraction time) (use `/usr/bin/python3`, not bare `python3` — see main project memory). Re-run to
+  `output/*.json` (+ `extract_meta.json` extraction time) (needs `google-cloud-bigquery` + `gcloud auth application-default login`; on a Mac where Homebrew `python3` lacks it, use `/usr/bin/python3`). Re-run to
   refresh.
 - `scripts/render_dashboard.py` — splices `output/*.json` into `dashboard/template.html` →
   `dashboard/lmd_call_dashboard.html`. Edit the template, not the rendered HTML.
@@ -104,6 +106,21 @@ Analysis of AgroStar LMD (Last Mile Delivery) partner↔farmer call transcripts,
   serves customer call audio over plain unauthenticated HTTPS GET — anyone with a URL can play it, no
   AgroStar auth. Worth flagging to infra/security; out of scope for this analysis to fix.
 
+- **Partner funnel (2026-11-17):** `05-partner_funnel_oct26.md`. DVS = order_type `STORE-ORDER` or `STORE_` package (CI
+  packages can be DVS). FC partners use `return_requested`, not `cancellation_requested`. Partner actions = `platform='APP'`.
+- **Cancellation requests (2026-10-27):** `04-cancellation_requests_oct26.md`. Status-history `reason` UUIDs ARE resolvable for
+  cancel reasons: `prod_agroex_db_views.delivery_localisedstring.string_id_id` (map in `output/cancel_requests/reasons.json`).
+  `intelliphone_calls_insights` = LMD call log incl. unanswered. It lands in batches (~2 weeks behind; on 2026-11-17 it ran to
+  1 Nov 01:15) — check MAX(createdOn) first. Phone numbers in it are masked. No shared id with audits: link by package +
+  total `duration` within 2 s of the audit's `meta_data_call_duration` (96% link) — see `05-partner_funnel_oct26.md`.
+  Audit call time = S3 recording `Last-Modified` (+5:30 to IST) − 3.3 min. Use `llm_transcripts.lmd_transcription_data`
+  (95% coverage), not the `prod_agroex_db_views` copy (23 of 5,035).
+- **Return-risk prediction (2026-11-20, in progress):** `06-return_risk_prediction.md`. Committed date =
+  `order_management_ordermetadata.order_delivery_date` (epoch ms at IST midnight; join `order_id = sales_order_id`).
+  lmd_service_v2 rules (15-day clock, 7-day per-hold limit, day-15 instant return) are in the
+  `lmd_service_v2` service code repo. `lmd_call_audits.to_saathi` is a JSON boolean, not the string "True".
+  Prepaid orders almost never return, so judge the score on COD orders only.
+
 ## Cross-referencing an LMD call to the sales engine (do this, not a raw number match)
 
 A farmer profile can have **up to three phone numbers** (`replica_prod_db_views.csr_farmer.mobile_1`,
@@ -123,8 +140,7 @@ Skipping steps 2–4 risks a false "no sales call found" if the sales call was m
 registered number than the delivery call. (Caught 2026-09-26 after the user asked "what if the profile
 has three numbers" — the specific farmer checked that day only had `mobile_1` populated, so it happened
 not to matter, but the gap in method was real and will bite on a farmer with 2–3 numbers on file.)
-See [[reference_farmer_geo_resolution]] in the main signal-engine project's memory for the same
-`mobile_1/2/3` join path used for geography resolution.
+The same `mobile_1/2/3` → `farmer_id` join path is used for geography resolution (farmer → address).
 
 ## Open commitments
 
@@ -136,3 +152,7 @@ See [[reference_farmer_geo_resolution]] in the main signal-engine project's memo
 - **Sales-call reading plan (2026-10-01, planned, not started):** see `02-sales_call_reading_plan.md` — Claude reads each
   Mustard sales transcript (transcript only, nothing from `disposition_data`), newest first, batches of 50, one call at a
   time, verbatim-quote validator, incremental re-runs. Decisions 6–8 in that file are defaults awaiting confirmation.
+- **Return-risk next steps (2026-11-20):** save daily predictions for active orders; read transcripts of ~150 COD
+  orders scored 0.4-0.7; the user still has to set a "good enough" hit rate. `save_an_order.html` not yet rebuilt after
+  the to_saathi fix (21 orders to re-check). Session working files are in `output/session_20261120/` (gitignored).
+- **Save-an-order read (2026-11-19):** hand verdicts live only in gitignored `output/saved_orders/` + `output/later_orders/` (verdicts.txt, levers.txt) — back them up before deleting `output/`. DVS post-dispatch cancellations are in `delivery_cancellationrequest`(+history), not package status history. Dashboards say "LMD partner", never bare "partner".

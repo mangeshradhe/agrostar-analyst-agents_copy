@@ -10,7 +10,7 @@ Each analyst is a slash command (`/analyst-name`) that gives Claude deep domain 
 
 | Command | Domain | Owner |
 |---------|--------|-------|
-| `/dvs-analyst` | DVS (Direct from Village Store) program — demand funnel, SLA tracking, LMD performance, store health | Program Team |
+| `/dvs-analyst` | DVS (Direct from Village Store) program — demand funnel, SLA tracking, LMD performance, store health, LMD partner↔farmer call analysis (FC + DVS; Section 14, folder `lmd_delivery_call_analysis/`) | Program Team |
 
 ---
 

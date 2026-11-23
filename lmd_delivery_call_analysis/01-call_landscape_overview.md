@@ -1,7 +1,7 @@
 # 01 — LMD Call Landscape Overview
 
 Snapshot: 2026-09-27. n = 3,580 successful extractions (`processing_status='success'`) out of
-`llm_transcripts.lmd_call_audits`. This is a full re-run of the original 2026-09-26 pass (n=755) at
+`prod_agroex_db_views.lmd_call_audits`. This is a full re-run of the original 2026-09-26 pass (n=755) at
 4.7x the volume — every table below is recomputed from the current data, and the two qualitative
 reads (price-mismatch, conflict calls) were re-read call-by-call, not just recounted.
 
