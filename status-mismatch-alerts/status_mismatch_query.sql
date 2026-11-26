@@ -6,7 +6,7 @@
 -- Excluded: IPT_FORWARD_ORDER, IPT_RETURN_ORDER, STOCK_TRANSFER_ORDER, RETURN_ORDER, OFFLINE-ORDER
 -- Sources: CRM = prod_db_views.order_management_order.status
 --          AgroEx = prod_db_views.delivery_shippingpackage.delivery_status (order_id = unicommerce_id)
---          WMS = pristine_wms_prod_db.sale_order_header.order_status (DisplayOrderCode = unicommerce_id, "_1" split suffix stripped)
+--          WMS = pristine_wms_prod_db.sale_order_header.order_status (DisplayOrderCode = unicommerce_id)
 -- Every status is mapped to a common stage, and an order is flagged only when the systems sit at different stages:
 --   1 NEW · 2 IN WAREHOUSE · 3 PACKED/RTS · 4 WITH LMD · 5 DELIVERED · 6 RETURN IN PROGRESS · 7 RETURNED · 9 CANCELLED
 -- Expected lags are NOT flagged: WMS staying at DISPATCHED after delivery, CRM not tracking picking,
@@ -14,6 +14,11 @@
 -- and CRM RETURNED with WMS CANCELLED (AgroEx must still agree with CRM).
 -- COCO orders delivered + reconciled in AgroEx but still DISPATCHED in CRM get their own top section
 -- (user, 2026-11-12): reconciliation means the sale is closed, so CRM must be marked DELIVERED.
+-- RRP orders are skipped (user, 2026-11-25): an order with a "_1", "_2"... copy in WMS or AgroEx
+-- (e.g. 261113885542_1) is an RRP re-ship that does not exist in CRM, so no alert for it.
+-- Orders with 2+ live AgroEx packages (user, 2026-11-25): CRM shows the LOWEST package status
+-- (pkg1 RTS + pkg2 DISPATCHED -> CRM RTS), so CRM at the lowest package is not "behind".
+-- CRM RETURNED + AgroEx returned + WMS RTO CREATED is not flagged (user, 2026-11-25).
 WITH o AS (
   SELECT sales_order_id, unicommerce_id, TRIM(status) AS crm_status, order_type, warehouse,
     DATETIME(created_on, 'Asia/Kolkata') AS created_ist,
@@ -78,15 +83,27 @@ w AS (
     STRING_AGG(DISTINCT FacilityCode) AS facility,
     MIN(w_stg) AS w_min, MAX(w_stg) AS w_max, MAX(IF(w_stg <> 9, w_stg, NULL)) AS w_hi
   FROM (
-    SELECT SAFE_CAST(SPLIT(DisplayOrderCode, '_')[OFFSET(0)] AS INT64) AS uc, order_status, FacilityCode,
+    SELECT SAFE_CAST(DisplayOrderCode AS INT64) AS uc, order_status, FacilityCode,
       CASE order_status
         WHEN 'PENDING' THEN 1 WHEN 'PROCESSING' THEN 1 WHEN 'PICK CREATED' THEN 2 WHEN 'PICKED' THEN 2
         WHEN 'INVOICED' THEN 3 WHEN 'READY TO SHIP' THEN 3 WHEN 'DISPATCHED' THEN 4 WHEN 'DELIVERED' THEN 5
         WHEN 'RTO CREATED' THEN 6 WHEN 'RETURNED' THEN 7 WHEN 'CANCELLED' THEN 9 END AS w_stg
     FROM `agrostar-data.pristine_wms_prod_db.sale_order_header`
     WHERE DATE(created_on, 'Asia/Kolkata') >= DATE_SUB(CURRENT_DATE('Asia/Kolkata'), INTERVAL 37 DAY)
+      AND NOT CONTAINS_SUBSTR(DisplayOrderCode, '_')   -- "_N" copies are RRP orders, handled by rrp below
   )
   GROUP BY uc
+),
+rrp AS (  -- RRP re-ship orders: a "_N" copy of the order in WMS or AgroEx (not in CRM) -> skip the order
+  SELECT DISTINCT SPLIT(DisplayOrderCode, '_')[OFFSET(0)] AS uc
+  FROM `agrostar-data.pristine_wms_prod_db.sale_order_header`
+  WHERE DATE(created_on, 'Asia/Kolkata') >= DATE_SUB(CURRENT_DATE('Asia/Kolkata'), INTERVAL 37 DAY)
+    AND CONTAINS_SUBSTR(DisplayOrderCode, '_')
+  UNION DISTINCT
+  SELECT DISTINCT SPLIT(order_id, '_')[OFFSET(0)]
+  FROM `agrostar-data.prod_db_views.delivery_shippingpackage`
+  WHERE DATE(order_placed_date) >= DATE_SUB(CURRENT_DATE('Asia/Kolkata'), INTERVAL 37 DAY)
+    AND CONTAINS_SUBSTR(order_id, '_')
 ),
 j AS (
   SELECT o2.*, ax.agroex_status, ax.live_pk, ax.ax_min, ax.ax_max, ax.ax_hi, ax.ax_cancel_req, ax.ax_reconciled,
@@ -94,6 +111,7 @@ j AS (
   FROM o2
   LEFT JOIN ax ON ax.order_id = CAST(o2.unicommerce_id AS STRING)
   LEFT JOIN w ON w.uc = o2.unicommerce_id
+  WHERE CAST(o2.unicommerce_id AS STRING) NOT IN (SELECT uc FROM rrp WHERE uc IS NOT NULL)
 ),
 chk AS (
   SELECT j.*,
@@ -115,10 +133,12 @@ chk AS (
       WHEN wms_status IS NULL THEN crm_stage IN (1, 9)
       WHEN crm_stage = 9 THEN w_max = 9
       WHEN crm_stage = 7 AND w_min = 9 THEN TRUE          -- CRM RETURNED + WMS CANCELLED: skipped by user (2026-11-11)
+      WHEN crm_stage = 7 AND ax_min = 7 AND w_max = 6 THEN TRUE  -- CRM + AgroEx returned, WMS RTO CREATED: skipped by user (2026-11-25)
       WHEN w_min = 9 THEN FALSE
       WHEN crm_stage IN (1, 2) AND w_max <= 2 THEN TRUE   -- CRM does not track picking
       WHEN crm_stage BETWEEN w_min AND w_max THEN TRUE
       WHEN w_max = 4 AND crm_stage IN (5, 6) THEN TRUE    -- WMS stops at DISPATCHED
+      WHEN live_pk > 1 AND crm_stage = ax_min AND crm_stage <= w_max THEN TRUE  -- multi-package: CRM follows the lowest package
       ELSE FALSE
     END AS crm_wms_ok
   FROM j
