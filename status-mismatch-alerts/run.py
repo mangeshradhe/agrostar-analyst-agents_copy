@@ -18,6 +18,11 @@ send.sh's job, via the user's own claude.ai Slack connector (`claude -p`).
 
 Orders flagged today but not in the previous run's list are marked 🆕
 (history kept in logs/flagged_history.json).
+
+FC-owned groups (user, 2026-11-26): "Returned in CRM, WMS return not received"
+is for the FC team to close, not tech. These rows are NOT posted to the tech
+channel. They are written to logs/fc_hold/fc_orders.md each run, kept until an
+FC point of contact is decided.
 """
 
 import json
@@ -38,8 +43,12 @@ SQL_FILE = os.path.join(BASE_DIR, "status_mismatch_query.sql")
 LOG_DIR = os.path.join(BASE_DIR, "logs")
 PARTS_DIR = os.path.join(LOG_DIR, "parts")
 HISTORY_FILE = os.path.join(LOG_DIR, "flagged_history.json")
+FC_HOLD_DIR = os.path.join(LOG_DIR, "fc_hold")
+# Groups owned by the FC team, matched on the issue title (number prefix ignored).
+FC_ONLY_ISSUES = ("Returned in CRM, WMS return not received",)
 
 os.makedirs(PARTS_DIR, exist_ok=True)
+os.makedirs(FC_HOLD_DIR, exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(message)s",
@@ -92,6 +101,20 @@ def group_title(issue: str) -> str:
     return issue.split(". ", 1)[1] if ". " in issue else issue
 
 
+def is_fc_only(r: dict) -> bool:
+    return group_title(r["issue"]) in FC_ONLY_ISSUES
+
+
+def write_fc_hold(rows: list, today: datetime) -> None:
+    """Keep the FC-owned orders on disk (full list) until an FC contact is set."""
+    lines = [f"FC-owned status mismatches — {today.strftime('%d %b %Y')} — {len(rows)} order(s)"]
+    for r in rows:
+        lines.append(f"{group_title(r['issue'])} | {order_key(r)} | so {r['sales_order_id']} | {r['facility'] or '—'} | "
+                     f"CRM {r['crm_status']} | AgroEx {r['agroex_status']} | WMS {r['wms_status']} | {r['age_days']}d")
+    with open(os.path.join(FC_HOLD_DIR, "fc_orders.md"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def build_sections(rows: list, prev_ids: set, has_prev: bool) -> list:
     groups = OrderedDict()
     for r in rows:  # rows already ordered by issue, age desc
@@ -136,6 +159,11 @@ def main() -> int:
     except Exception:
         log.exception("BigQuery query failed")
         return 1
+
+    fc_rows = [r for r in rows if is_fc_only(r)]
+    rows = [r for r in rows if not is_fc_only(r)]
+    write_fc_hold(fc_rows, today)
+    log.info("%d FC-owned order(s) held back from the tech channel (logs/fc_hold/fc_orders.md)", len(fc_rows))
 
     history = load_history()
     prev_dates = [d for d in sorted(history) if d < today_s]
