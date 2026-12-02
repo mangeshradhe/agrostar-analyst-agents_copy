@@ -55,7 +55,9 @@ Use this to quickly decide which table to query:
 | Call recordings, call quality, QA scoring, disposition, sentiment | `genesys_db.disposition_data` (primary) — see schema below                       |
 | Call volume / duration / telephony CDR only | `dwh_views.call_master` (basic CDR, no quality data)                             |
 | LMD delivery calls (partner↔farmer): outcome, audit, transcript, call log | `prod_agroex_db_views.lmd_call_audits` + `llm_transcripts.lmd_transcription_data` — see `/dvs-analyst` Section 14 and `lmd_delivery_call_analysis/CLAUDE.md` |
-| Farmer app sessions, engagement             | `farmer_app_views.sessionLog`, `farmer_app_views.app_user_stat`                  |
+| Farmer App (B2C) usage: active farmers, installs, onboarding, quiz, product views, order requests | `clevertap_views.<event>` (one view per event; always filter `clevertap_time_stamp`) — see `/farmer-app` and `farmer_app_analysis/CLAUDE.md`. Not `saathi_clevertap_views` (that is the Saathi app). |
+| B2C sales-call transcripts: agent coaching, what farmers said, why a sale did or did not happen | `genesys_db_views.disposition_data` + `prod_db_views.call_transcription_data` (one row per call, turns nested in `transcription`) — see `/b2c-sales-calls`, `b2c_sales_coaching/`, `b2c_oct_signals/` |
+| Older app-side tables (sessions, stats, posts, quiz) | `farmer_app_views.sessionLog`, `farmer_app_views.app_user_stat` (check freshness first; `farmer_app_views.app_user` is frozen at 2024-06-16) |
 
 ---
 
@@ -291,9 +293,9 @@ JOIN `agrostar-data.genesys_db.disposition_data` d
 |---------|---------|
 | `dwh_views` | Pre-built DWH views — `consolidate_sale_order`, `daily_inventory_data`, `customer_segmentation`, `call_master` |
 | `revenue_and_growth_team` | AOP vs actuals, `daily_sales`, `net_sales_benefits`, `live_cd_structure` |
-| `farmer_app_views` | App engagement — sessions, posts, notifications |
+| `farmer_app_views` | Older app-side tables — sessions, posts, notifications, quiz (`app_user` is frozen at 2024-06-16) |
 | `galaxy_views` | Credit/lending — `creditwallet`, `underwritingdetails`, `institution` |
-| `clevertap_views` | Marketing campaign events |
+| `clevertap_views` | Farmer App (B2C) behavioural events, one view per event — see `/farmer-app` |
 | `genesys_db` | Call center telephony + call quality/recording data — see `disposition_data` schema above |
 | `static_tables` / `static_tables_views` | Reference/lookup tables |
 | `supply_management` | Supply chain and procurement |

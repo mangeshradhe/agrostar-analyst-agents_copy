@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Farmers Told Us</title>
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --ink:#1b1b1a; --ink2:#55534e; --muted:#8a877f; --line:#e4e1d8; --soft:#efede6;
+  --blue:#2a78d6; --blue-soft:#e4eefb; --orange:#eb6834; --orange-soft:#fdeae2;
+  --green:#1f7a3d; --green-soft:#e3f2e8; --red:#c23b32; --red-soft:#fbe9e7; --amber:#a86a00; --amber-soft:#fcf0d6;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 8px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:30px;line-height:1.15;margin:6px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--ink2);max-width:780px;margin:0}
+.test{display:inline-block;margin-top:12px;background:var(--amber-soft);color:var(--amber);border:1px solid #f0dca8;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:14px}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav button{border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink2);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav button:hover{background:var(--soft)}
+nav button.on{background:var(--ink);color:#fff}
+main{padding:22px 0 60px}
+section.tab{display:none}
+section.tab.on{display:block}
+h2{font-size:20px;margin:30px 0 4px;letter-spacing:-.005em}
+h2:first-child{margin-top:0}
+h3{font-size:16px;margin:0 0 6px}
+.lead{color:var(--ink2);margin:0 0 12px;max-width:800px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.kpi .n{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.kpi .t{color:var(--ink2);font-size:13.5px;margin-top:4px}
+.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.three{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.find{display:flex;flex-direction:column;gap:8px}
+.find .big{font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.find .big small{font-size:14px;font-weight:600;color:var(--muted);margin-left:6px}
+.find h3{font-size:16px;margin:0}
+.find p{margin:0;color:var(--ink2)}
+.q{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:2px 0;color:var(--ink)}
+.q small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.q .orig{font-style:italic;color:var(--ink2)}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(120px,240px) 1fr 70px;gap:10px;align-items:center;font-size:14px}
+.bar .lab{color:var(--ink);line-height:1.25}
+.bar .track{height:14px;background:var(--soft);border-radius:4px;position:relative}
+.bar .fill{height:100%;border-radius:0 4px 4px 0;min-width:3px;transition:filter .12s}
+.bar:hover .fill{filter:brightness(.9)}
+.bar .val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.bar .val small{font-weight:500;color:var(--muted);margin-left:3px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin:0 0 10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13.5px}
+.chip:hover{border-color:var(--ink2)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .c{color:var(--muted);margin-left:5px;font-variant-numeric:tabular-nums}
+.chip.on .c{color:#cfcdc6}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;margin:0 6px 4px 0;background:var(--soft);color:var(--ink2)}
+.tag.sold{background:var(--green-soft);color:var(--green)}
+.tag.lost{background:var(--red-soft);color:var(--red)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.blue{background:var(--blue-soft);color:#1c5cab}
+.tag.org{background:var(--orange-soft);color:#b84a1f}
+.callcard{display:flex;flex-direction:column;gap:6px}
+.callcard .meta{color:var(--muted);font-size:12.5px}
+.callcard p{margin:0}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+select,input[type=search]{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+input[type=search]{min-width:230px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--soft);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{white-space:nowrap}
+.howto{background:#f1f5fb;border:1px solid #d7e3f5;border-radius:10px;padding:10px 14px;margin:0 0 12px;color:#26405f;font-size:13.5px;line-height:1.5}
+.howto b{color:#14304f}
+.howto .hl{display:block;margin-top:4px}
+.callout{background:var(--blue-soft);border:1px solid #c6dcf7;border-radius:var(--radius);padding:14px 18px;color:#143e75}
+.callout b{color:#0d2f5c}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);font-size:13px}
+.empty{color:var(--muted);padding:6px 0}
+.tm{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.tm .tt{font-weight:600;font-size:14px;line-height:1.3;min-height:36px}
+.tm .tv{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.tm .ts{color:var(--muted);font-size:12.5px}
+svg text{font-family:inherit}
+@media (max-width:640px){
+  h1{font-size:24px}
+  .bar{grid-template-columns:1fr 70px}
+  .bar .track{grid-column:1/3;grid-row:2}
+  .bar .val{grid-column:2;grid-row:1}
+}
+table.heat td,table.heat th{padding:3px 5px;font-size:11px;text-align:center;min-width:26px}table.heat td:first-child{text-align:left;white-space:nowrap;font-size:12px;padding-right:10px}
+
+.qstrip{margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.qstrip .qq{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.story{background:#fff;border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;padding:12px 16px;margin:12px 0 4px}.story .sh{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.story ul{margin:0;padding-left:20px}.story li{margin:3px 0}
+.jump{margin-top:8px;color:var(--muted);font-size:13.5px}
+.jump a{color:#1c5cab;text-decoration:none;font-weight:600;margin-left:14px}
+.jump a:hover{text-decoration:underline}
+.blk{margin-bottom:46px;scroll-margin-top:70px}
+.subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:10px;padding:9px 14px;margin:0 0 16px}
+.subhead .subname{font-weight:700;font-size:15px}
+.src{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.src.read{background:#fdeae2;color:#b84a1f}.src.tags{background:#e4eefb;color:#1c5cab}.src.both{background:#efede6;color:#55534e}
+.gloss{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:0 0 16px}.gloss summary{cursor:pointer;font-weight:700}.gloss dl{margin:10px 0 0;display:grid;grid-template-columns:230px 1fr;gap:6px 16px}.gloss dt{font-weight:600}.gloss dd{margin:0;color:var(--ink2)}@media (max-width:640px){.gloss dl{grid-template-columns:1fr}}
+table.agg{table-layout:auto}table.agg td,table.agg th{white-space:normal;vertical-align:top}table.agg td:first-child{white-space:normal;min-width:150px}table.agg.ex td:last-child{min-width:260px}
+.actwrap table.agg td:first-child{min-width:0;width:28px;white-space:nowrap}.actwrap table.agg td:nth-child(2){min-width:290px}.actwrap table.agg td:nth-child(3),.actwrap table.agg td:nth-child(4){width:72px}.actwrap table.agg td:nth-child(5){width:105px}.actwrap table.agg td:nth-child(6){min-width:165px}.actwrap table.agg td:nth-child(7){min-width:230px}.actwrap table.agg td{font-size:13.5px}
+.srclegend{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:0 0 10px;color:var(--ink2);font-size:13.5px}.srclegend .src{margin:0 4px}
+h2 .src,h3 .src{font-size:11px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="eyebrow">B2C calls · farmer voice</div>
+  <h1>What farmers told us</h1>
+  <p class="sub" id="sub"></p>
+  <span class="test" id="badge"></span>
+</div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main><div class="wrap">
+  <div class="srclegend" id="srclegend"></div>
+  <details class="gloss"><summary>What the terms mean</summary>
+    <dl>
+      <dt>Real farmer conversation</dt><dd>A call with a farmer. Calls with shop owners and calls that were empty or could not be understood are left out of every percentage.</dd>
+      <dt>Sold on the call</dt><dd>The farmer agreed to buy, or an order was placed or confirmed during the call.</dd>
+      <dt>Interested, no order yet</dt><dd>The farmer clearly wanted it, for example "I will order tomorrow" or "send me the details", but had not ordered when the call ended.</dd>
+      <dt>Will decide or call back</dt><dd>The farmer neither agreed nor refused: "I will think", "I will ask at home", "call me later".</dd>
+      <dt>Price held them back</dt><dd>Price was the farmer's main reason for not buying: too costly, cheaper elsewhere, or a request for a discount.</dd>
+      <dt>Price was a reason for not buying</dt><dd>The farmer gave price as a reason, alone or together with other reasons. This is a wider count than "Price held them back".</dd>
+      <dt>Pricing concern (call tag)</dt><dd>A yes/no label the call system saves on each call. How it decides is not documented. In practice it means price was raised or discussed, and it does not mean price stopped the sale.</dd>
+      <dt>Lost to delivery, stock or credit</dt><dd>The farmer wanted it, but something stopped the sale: no delivery to the village, the item was out of stock, no credit, or a payment or app problem.</dd>
+      <dt>Not interested now</dt><dd>The farmer said no, did not need it, was not growing that crop, had no water or money, or already bought elsewhere.</dd>
+      <dt>Advice or follow-up, no sale pitched</dt><dd>The call was about advice or an existing order, and no sale was attempted.</dd>
+      <dt>Complaint left open</dt><dd>The farmer complained and the call ended without a fix.</dd>
+      <dt>Delivery trouble</dt><dd>An order that came late, never came, was cancelled or re-issued, or could not be delivered to the farmer's village or pin code.</dd>
+      <dt>Stock problem</dt><dd>The farmer asked for seed or a product that the company did not have, was out of, or had not yet received.</dd>
+      <dt>Trust problem</dt><dd>The farmer said a seed or product failed or did not do well, or a gift or promise was not kept.</dd>
+      <dt>Source: Claude read</dt><dd>The number comes from calls that Claude read from start to end. It is a sample of the day's calls, not every call. The footer says how the sample was drawn.</dd>
+      <dt>Source: Call tags</dt><dd>The number comes from the labels the call system saves for every call, with no sampling. The labels are rough.</dd>
+      <dt>Pitched and asked</dt><dd>"Pitched" is what the agent suggested or offered. "Asked" is what the farmer raised on their own.</dd>
+      <dt>Call tags, and Hot, Warm, Cold</dt><dd>Labels the call system already saves for every call. "Hot, Warm, Cold" is how interested the farmer sounded.</dd>
+    </dl></details>
+  <section class="tab" id="g-start"><div id="t-overview"></div></section>
+  <section class="tab" id="g-actions"><div id="t-actions"></div></section>
+  <section class="tab" id="g-sales"><div id="t-sales"></div><div id="t-price"></div><div id="t-gaps"></div></section>
+  <section class="tab" id="g-products"><div id="t-products"></div></section>
+  <section class="tab" id="g-farmers"><div id="t-crops"></div><div id="t-stress"></div></section>
+  <section class="tab" id="g-days"><div id="t-month"></div><div id="t-trends"></div></section>
+  <section class="tab" id="g-evidence"><div id="t-trust"></div><div id="t-calls"></div></section>
+</div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+const D = /*DATA*/null;
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ALL = D.calls;
+const REAL = ALL.filter(c => c.is_real);           // real farmer conversations (the base for every percentage)
+const N = REAL.length;
+const SHOPS = ALL.filter(c => c.is_shop).length;
+const UNCLEAR = ALL.filter(c => c.is_unclear).length;
+const pct = (n, d) => d ? Math.round(100 * n / d) : 0;
+const pc = (n, d) => pct(n, d) + '%';
+const sum = (arr, f) => arr.filter(f).length;
+const count = arr => { const m = {}; arr.forEach(x => m[x] = (m[x] || 0) + 1); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+
+/* ---------- building blocks ---------- */
+function howto(read, notice) {
+  return `<div class="howto"><b>How to read this.</b> ${read}${notice ? `<span class="hl"><b>Worth noticing.</b> ${notice}</span>` : ''}</div>`;
+}
+function bars(rows, color, opts = {}) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  if (!rows.length) return '<div class="empty">Nothing here yet.</div>';
+  return '<div class="bars">' + rows.map(([lab, n, tip]) =>
+    `<div class="bar" title="${esc(tip || (lab + ': ' + n + ' call' + (n === 1 ? '' : 's') + (opts.den ? ' (' + pc(n, opts.den) + ')' : '')))}">
+       <div class="lab">${esc(lab)}</div>
+       <div class="track"><div class="fill" style="width:${100 * n / max}%;background:${opts.colors ? opts.colors[lab] || color : color}"></div></div>
+       <div class="val">${fm(n)}${opts.den ? `<small>${pc(n, opts.den)}</small>` : ''}</div></div>`).join('') + '</div>';
+}
+function quote(text, en, by) {
+  if (!text) return '';
+  return `<div class="q"><span class="orig">“${esc(text)}”</span><small>${esc(en || '')}${by === 'agent' ? ' (said by the agent)' : ''}</small></div>`;
+}
+function outcomeTag(c) {
+  const b = c.bucket;
+  const cls = b === 'Sold on the call' ? 'sold' : /Lost|Complaint/.test(b) ? 'lost' : /Price|Interested/.test(b) ? 'warn' : '';
+  return `<span class="tag ${cls}">${esc(b)}</span>`;
+}
+function callCard(c, showCrops = true) {
+  const crops = showCrops ? c.crop_names.map(x => `<span class="tag blue">${esc(x)}</span>`).join('') : '';
+  const order = c.has_order ? '<span class="tag sold">Order within a day</span>' : '';
+  return `<div class="card callcard">
+    <div>${outcomeTag(c)}${order}${crops}</div>
+    <p>${esc(c.summary)}</p>
+    ${quote(c.quote, c.quote_en, c.quote_by)}
+    ${c.blocker && c.bucket !== 'Sold on the call' ? `<div class="meta"><b>What held it back:</b> ${esc(c.blocker)}</div>` : ''}
+    <div class="meta">${esc(c.lang)} · ${Math.round(c.duration_sec)} sec · ${esc(c.place)} · call ${esc(c.call_id)}</div>
+  </div>`;
+}
+// one real farmer quote for a flag, with its plain-English meaning
+function evidence(flag, pick) {
+  const c = REAL.find(x => x[flag] && pick(x)); if (!c) return '';
+  const e = pick(c); return quote(e.quote, e.text);
+}
+const probQ = (flag, type) => evidence(flag, c => c.problems_l.find(p => p.type === type && p.quote));
+const stressQ = (flag, theme) => evidence(flag, c => c.stress_l.find(s => s.theme === theme && s.quote));
+const chip = (c, cls) => (!c || /^(—|-|crop not named|not stated)$/i.test(String(c).trim())) ? '' : `<span class="tag ${cls}">${esc(c)}</span>`;
+const flagged = f => REAL.filter(c => c[f]);
+const exOf = arr => { const q = arr.filter(x => x.quote && x.quote.length >= 12 && x.quote.length <= 140); return q[0] || arr.find(x => x.quote) || arr[0] || null; };
+const exCell = x => !x ? '' : (x.quote ? `“${esc(x.quote)}”<br><small style="color:var(--muted)">${esc(x.en || x.text || '')}</small>` : `<small style="color:var(--muted)">${esc(x.en || x.text || '')}</small>`);
+const grp = (items, keyFn) => { const m = new Map(); items.forEach(x => { const k = keyFn(x); if (k == null) return; if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return [...m.entries()].map(([k, a]) => ({ k, a, n: a.length })).sort((x, y) => y.n - x.n); };
+const tbl = (heads, rows) => `<table class="agg${/^Example/.test(heads[heads.length - 1][0]) ? ' ex' : ''}"><thead><tr>${heads.map(h => `<th${h[1] ? ' class="n"' : ''}>${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${heads[i][1] ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const exMany = (arr, k = 2) => { const seen = new Set(), out = []; for (const x of arr.filter(x => x.quote && x.quote.length >= 12 && x.quote.length <= 140)) { if (!seen.has(x.quote)) { seen.add(x.quote); out.push(x); if (out.length >= k) break; } } if (!out.length) { const f = arr.find(x => x.quote || x.text || x.en); return f ? exCell(f) : ''; } return out.map(exCell).join('<hr style="border:0;border-top:1px solid var(--soft);margin:7px 0">'); };
+const reasonMany = (arr, k = 2) => { const seen = new Set(), out = []; for (const c of arr) { const b = (c.blocker || '').trim(); if (b.length >= 15 && b.length <= 170 && !seen.has(b)) { seen.add(b); out.push(b); if (out.length >= k) break; } } return out.map(x => esc(x)).join('<hr style="border:0;border-top:1px solid var(--soft);margin:7px 0">'); };
+const priceMany = (arr, k = 2) => { const w = /pric|cost|expens|cheap|rate|discount|high|dear|offer|rs ?\d/i; const ok = arr.map(x => x.c || x).filter(c => w.test(c.blocker || '')); return reasonMany(ok.length >= 1 ? ok : arr.map(x => x.c || x), k); };
+const callEx = a => exOf(a.map(c => ({ quote: c.quote, en: c.quote_en })));
+// days with no calls or far fewer calls than a typical day (holidays, Sundays), taken from the data
+const QD = (() => { const src = (D.disp ? D.disp.days : D.days).map(d => ({ date: d.date, n: d.n })); const dates = src.map(d => d.date).sort(); const first = dates[0], last = dates[dates.length - 1];
+  const ns = src.map(d => d.n).sort((a, b) => a - b), med = ns[Math.floor(ns.length / 2)]; const missing = [];
+  for (let d = new Date(first); d <= new Date(last); d = new Date(d.getTime() + 864e5)) { const s = d.toISOString().slice(0, 10); if (!dates.includes(s)) missing.push(s); }
+  const light = src.filter(d => d.n < med * 0.45).map(d => d.date); return { first, last, missing, light, all: [...missing, ...light] }; })();
+const fm = n => Number(n).toLocaleString('en-US');
+/* thresholds: each one is used by the code AND quoted in the sentence beside it, so they cannot drift apart */
+const MIN_MOVE_TAG = 3, MIN_MOVE_CROP = 3, MIN_MOVE_READ = 4, MIN_N_RATE = 100, MIN_N_LANG = 100, MIN_N_PRICE = 30, MIN_PROB_ROW = 8, WEAK_SHARE = 0.6;
+const lst = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const niceG = s => nice(String(s).toLowerCase()).replace(/\b(Nx|Gr|Dm|Sm|Tmt|Wsf|Wsp|Led|Pgr|Rj|3d)\b/g, m => m.toUpperCase()).replace(/\s+/g, ' ').replace('No Catalog Group', 'No group in the catalog');
+const nice = s => String(s || '').replace(/\b([a-z])/g, m => m.toUpperCase());
+// average of a daily share over the first 3 and the last 3 days
+const edge = (days, get) => { const a = days.slice(0, 3), b = days.slice(-3); const av = r => r.reduce((s, d) => s + get(d), 0) / r.length; return [av(a), av(b)]; };
+const moveText = (days, items, minPts) => items.map(([name, get]) => { const [a, b] = edge(days, get); return { name, a, b, d: Math.abs(b - a) }; })
+  .filter(x => x.d * 100 >= minPts).sort((x, y) => y.d - x.d).map(x => `“${x.name}” went from about ${Math.round(x.a * 100)}% to about ${Math.round(x.b * 100)}% of calls`);
+
+/* ---------- derived numbers ---------- */
+const water = flagged('f_water'), rain = flagged('f_rain'), money = flagged('f_money'), trust = flagged('f_trust');
+const ld = flagged('f_ld'), sold = flagged('f_sold'), orders = REAL.filter(c => c.has_order), saleOrOrder = flagged('f_sale_or_order');
+const delivery = flagged('f_delivery'), stock = flagged('f_stock'), gaps = REAL.filter(c => c.f_delivery || c.f_stock);
+const priceHold = flagged('f_price'), callback = flagged('f_callback'), minOrder = flagged('f_minorder');
+const wheatPitched = REAL.filter(c => c.pitch_items.some(i => i.group === 'WHEAT' || i.group === 'RESEARCH WHEAT'));
+const wheatPrice = wheatPitched.filter(c => c.f_price);
+const byLang = Object.fromEntries(count(REAL.map(c => c.lang)));
+const langWater = l => { const r = REAL.filter(c => c.lang === l); return [r.length, r.filter(c => c.f_water).length]; };
+
+/* ---------- tabs ---------- */
+const TABS = [['start', '1 · The month'], ['actions', '2 · What to do'], ['sales', '3 · Sales'], ['products', '4 · Products'], ['farmers', '5 · Farmers and crops'], ['days', '6 · Day by day'], ['evidence', '7 · Evidence']];
+$('#nav').innerHTML = TABS.map(([k, v]) => `<button data-t="${k}">${v}</button>`).join('');
+function show(k) {
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 'g-' + k));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  try { history.replaceState(null, '', '#' + k); } catch (e) {}
+  window.scrollTo({ top: 0 });
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
+const nDays = D.days.length;
+const dayList = D.days.map(d => d.date);
+const fmtD = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+$('#sub').textContent = nDays === 1 ? `We read ${ALL.length} real calls from ${D.label} in full, start to end.` : `We read ${ALL.length.toLocaleString()} farmer calls in full, start to end, from ${nDays} days (${fmtD(dayList[0])} to ${fmtD(dayList[nDays - 1])}). Section 6 adds the call tags for every call.`;
+$('#badge').textContent = `${nDays} days · ${ALL.length.toLocaleString()} calls read`;
+$('#foot').innerHTML = `<b>How this was made.</b> For each day, calls longer than 44 seconds that match a farmer record were put in a spread-out order across time of day, call length and agent. Claude read the first calls in that order, start to end.${(() => { const e = ALL.filter(c => c.idx >= 10000); if (!e.length) return ''; const ds = [...new Set(e.map(c => c.date))].sort(); return ` On ${lst(ds.map(fmtD))}, ${fm(e.length)} of the ${fm(ALL.filter(c => ds.includes(c.date)).length)} calls read came from a random draw made earlier, not from that order; they were read in full like the rest.`; })()} Days with fewer reads are shown with wider margins. Call labels from the phone system were not used for the sections built on calls Claude read. Orders come from the order data (within 24 hours after the call). All percentages are shares of the <b>${N.toLocaleString()} real farmer conversations</b>; ${SHOPS} shop-owner calls and ${UNCLEAR} unclear or empty calls are left out of the base. Transcripts are machine-written and rough, so quotes are shown as written, with a plain English line beside them. With ${N.toLocaleString()} calls the month-wide margin is about ±${(98 / Math.sqrt(N)).toFixed(1)} points. A single day has about ${(() => { const lo = Math.round(98 / Math.sqrt(Math.max(...D.days.map(d => d.n)))), hi = Math.round(98 / Math.sqrt(Math.min(...D.days.map(d => d.n)))); return lo === hi ? '±' + lo : '±' + lo + ' to ±' + hi; })()} points, so treat small day-to-day moves as noise. The call-tag charts in section 6 use all calls and have no sampling error, but the tags are rough (see section 7).`;
+
+/* ---------- OVERVIEW ---------- */
+(function () {
+  const bucketOrder = ['Sold on the call', 'Interested, no order yet', 'Will decide or call back', 'Price held them back', 'Lost to delivery, stock or credit', 'Not interested now', 'Advice or follow-up, no sale pitched', 'Complaint left open'];
+  const counts = Object.fromEntries(count(REAL.map(c => c.bucket)));
+  const outcomeRows = bucketOrder.map(b => [b, counts[b] || 0]).filter(r => r[1]);
+  const colors = { 'Sold on the call': '#1f7a3d', 'Lost to delivery, stock or credit': '#c23b32', 'Complaint left open': '#c23b32', 'Price held them back': '#eda100' };
+  const cropRows = count(REAL.flatMap(c => c.crop_names)).slice(0, 10);
+  const [mn, mw] = langWater('Marathi'), [gn, gw] = langWater('Gujarati'), [hn, hw] = langWater('Hindi');
+  const stockCrops = count(stock.flatMap(c => c.problems_l.filter(p => p.type === 'stock' && p.missing && !/not named/.test(p.missing)).map(p => p.missing))).slice(0, 4).map(r => r[0]).join(', ');
+  const ldAsked = REAL.filter(c => c.ask_groups.includes('Lucky draw offer')).length;
+  const ldQuote = (() => { const c = REAL.map(c => ({ c, a: c.asked.find(a => /lucky|draw/i.test(a.product + ' ' + a.note) && a.quote) })).find(x => x.a); return c ? quote(c.a.quote, c.a.note) : ''; })();
+  const ldOrders = ld.filter(c => c.has_order).length, nonLd = REAL.filter(c => !c.f_ld);
+  const nonLdOrders = nonLd.filter(c => c.has_order).length;
+  const el = $('#t-overview');
+  el.innerHTML = `
+  <div class="grid kpis">
+    <div class="card kpi"><div class="n">${fm(ALL.length)}</div><div class="t">calls read in full</div></div>
+    <div class="card kpi"><div class="n">${fm(N)}</div><div class="t">real farmer conversations (the base for every %)</div></div>
+    <div class="card kpi"><div class="n">${fm(sold.length)}<small style="font-size:15px;color:var(--muted)"> · ${pc(sold.length, N)}</small></div><div class="t">sold on the call itself</div></div>
+    <div class="card kpi"><div class="n">${fm(orders.length)}<small style="font-size:15px;color:var(--muted)"> · ${pc(orders.length, N)}</small></div><div class="t">had an order within a day</div></div>
+    <div class="card kpi"><div class="n">${fm(callback.length)}<small style="font-size:15px;color:var(--muted)"> · ${pc(callback.length, N)}</small></div><div class="t">were undecided, said they would call back, or were interested but had not ordered</div></div>
+  </div>
+  ${howto('The first number on each card is a count of calls. The grey number is its share of all real farmer conversations. Shop owners and unclear calls are not in the base.', `${pc(sold.length, N)} of farmer calls ended in a sale on the call. Another ${pc(callback.length, N)} were undecided, said they would call back, or were interested but had not ordered.`)}
+
+  <h2>What stands out</h2>
+  <p class="lead">Each card is one finding, with its count and a real farmer quote. Section 6 shows how each one moves day by day.</p>
+  <div class="grid three">
+    <div class="card find">
+      <div class="big">${fm(water.length)} of ${fm(N)}<small>${pc(water.length, N)}</small></div>
+      <h3>Not enough rain or water came up in ${pc(water.length, N)} of calls</h3>
+      <p>Farmers said there is not enough rain or water for their crop or for the next one. By language, highest first: ${lst([['Marathi', mw, mn], ['Gujarati', gw, gn], ['Hindi', hw, hn]].filter(l => l[2] > 0).sort((a, b) => b[1] / b[2] - a[1] / a[2]).map(l => l[0] + ' calls (' + fm(l[1]) + ' of ' + fm(l[2]) + ', ' + pc(l[1], l[2]) + ')'))}.</p>
+      ${probQ('f_water', 'water_shortage')}
+    </div>
+    <div class="card find">
+      <div class="big">${fm(callback.length)} of ${fm(N)}<small>${pc(callback.length, N)}</small></div>
+      <h3>Undecided, call back, or interested but no order yet: ${pc(callback.length, N)} of calls</h3>
+      <p>${fm(sold.length)} farmers (${pc(sold.length, N)}) bought on the call. ${fm(callback.length)} (${pc(callback.length, N)}) were undecided, said they would call back, or were interested but had not ordered. </p>
+    </div>
+    <div class="card find">
+      <div class="big">${fm(ld.length)} of ${fm(N)}<small>${pc(ld.length, N)}</small></div>
+      <h3>The lucky draw was pitched in ${pc(ld.length, N)} of calls</h3>
+      <p>Agents pitched it in ${pc(ld.length, N)} of calls. ${fm(ldOrders)} of those (${pc(ldOrders, ld.length)}) had an order within a day, against ${fm(nonLdOrders)} of ${fm(nonLd.length)} (${pc(nonLdOrders, nonLd.length)}) in other calls. ${fm(ldAsked)} farmers raised it themselves.</p>
+      ${ldQuote}
+    </div>
+    <div class="card find">
+      <div class="big">${fm(gaps.length)} of ${fm(N)}<small>${pc(gaps.length, N)}</small></div>
+      <h3>Delivery and stock problems came up in ${pc(gaps.length, N)} of calls</h3>
+      <p>${fm(delivery.length)} farmers had a delivery problem (no delivery to the village, a late or missing order). ${fm(stock.length)} asked for seed or a product that was not available${stockCrops ? ', such as ' + esc(stockCrops) : ''}.</p>
+      ${probQ('f_stock', 'stock')}
+    </div>
+    <div class="card find">
+      <div class="big">${fm(priceHold.length)} of ${fm(N)}<small>${pc(priceHold.length, N)}</small></div>
+      <h3>Price was a reason for not buying in ${pc(priceHold.length, N)} of calls, and in ${pc(wheatPrice.length, wheatPitched.length)} of wheat-seed pitches</h3>
+      <p>${fm(wheatPrice.length)} of the ${fm(wheatPitched.length)} calls that pitched wheat seed ran into price: the farmer called it costly, wanted credit or compared it with the market.</p>
+      ${stressQ('f_price', 'money') || stressQ('f_price', 'market_price')}
+    </div>
+    <div class="card find">
+      <div class="big">${fm(trust.length)} of ${fm(N)}<small>${pc(trust.length, N)}</small></div>
+      <h3>Trust problems came up in ${pc(trust.length, N)} of calls</h3>
+      <p>Farmers described seed that did not do well, a product that failed, or a gift or order that never came.</p>
+      ${stressQ('f_trust', 'trust')}
+    </div>
+  </div>
+
+  <div class="grid two" style="margin-top:22px">
+    <div class="card"><h2>How the farmer calls ended</h2><p class="lead">Number of calls and share of ${fm(N)}.</p>
+      ${howto('Each bar is how a call ended, taken from what the farmer and agent said. Green is a sale on the call. Red is a sale lost to a gap or a complaint left open. Yellow is price.', `${pc(counts['Sold on the call'] || 0, N)} of calls ended in a sale on the call, ${pc(counts['Will decide or call back'] || 0, N)} in "will decide or call back" and ${pc(counts['Not interested now'] || 0, N)} in "not interested now". The two red bars (lost to delivery, stock or credit, and complaint left open) together are ${pc((counts['Lost to delivery, stock or credit'] || 0) + (counts['Complaint left open'] || 0), N)}.`)}
+      ${bars(outcomeRows, '#2a78d6', { colors, den: N })}</div>
+    <div class="card"><h2>Crops farmers talked about</h2><p class="lead">Share of ${fm(N)} calls that mention the crop. See section 5 for all ${count(REAL.flatMap(c => c.crop_names)).length}.</p>
+      ${howto('Each bar counts the calls in which the crop came up, whether it is growing, being harvested or planned. One call can mention several crops, so the bars add up to more than 100%.', `${lst(cropRows.slice(0, 3).map(r => r[0] + ' (' + pc(r[1], N) + ')'))} are mentioned most often.`)}
+      ${bars(cropRows, '#2a78d6', { den: N })}</div>
+  </div>`;
+})();
+
+
+/* ---------- WHOLE MONTH (all calls, from the Genesys call tags) ---------- */
+(function () {
+  const el = $('#t-month'); const M = D.disp;
+  if (!M) { el.innerHTML = '<div class="empty">Call-tag data not loaded.</div>'; return; }
+  const label = s => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const d0 = new Date(QD.first), d1 = new Date(QD.last), span = (d1 - d0) / 864e5;
+  const xOf = (date, w) => 28 + ((new Date(date) - d0) / 864e5) / span * (w - 40);
+  const quiet = QD.all;
+  function line(get, color, fmt) {
+    const w = 300, h = 90, top = 12, bot = 72;
+    const pts = M.days.map(d => ({ date: d.date, v: get(d) }));
+    const ymax = Math.max(...pts.map(p => p.v)) * 1.15 || 1;
+    const y = v => bot - v / ymax * (bot - top);
+    let g = `<svg viewBox="0 0 ${w} ${h}" width="100%">`;
+    quiet.forEach(q => { g += `<rect x="${xOf(q, w) - 7}" y="${top - 4}" width="14" height="${bot - top + 8}" fill="#efede6"/>`; });
+    g += `<line x1="24" y1="${bot}" x2="${w - 8}" y2="${bot}" stroke="#d9d6cd"/><text x="2" y="${top + 3}" font-size="9" fill="#8a877f">${fmt(ymax)}</text>`;
+    g += `<text x="24" y="${h - 3}" font-size="9" fill="#8a877f">${label(d0)}</text><text x="${w - 30}" y="${h - 3}" font-size="9" fill="#8a877f">${label(d1)}</text>`;
+    g += `<polyline points="${pts.map(p => xOf(p.date, w) + ',' + y(p.v)).join(' ')}" fill="none" stroke="${color}" stroke-width="2"/>`;
+    pts.forEach(p => { g += `<circle cx="${xOf(p.date, w)}" cy="${y(p.v)}" r="3.5" fill="${color}" stroke="#fff" stroke-width="1.5"><title>${label(p.date)}: ${fmt(p.v)}</title></circle>`; });
+    return g + '</svg>';
+  }
+  const pcf = v => (v * 100).toFixed(0) + '%';
+  const metrics = [['out', 'Calls the agent started (outbound)', '#2a78d6'], ['hot', 'Calls tagged Hot interest', '#eb6834'], ['cold', 'Calls tagged Cold interest', '#8a877f'],
+    ['lucky', 'Lucky draw offer discussed', '#eda100'], ['price', 'Tagged pricing concern (price raised or discussed)', '#eb6834'], ['water', 'Water stress as the crop issue', '#1baf7a'],
+    ['pest', 'Pests as the crop issue', '#2a78d6'], ['nitrogen', 'Nitrogen shortage as the crop issue', '#1baf7a']];
+  const tiles = metrics.map(([k, t, c]) => { const l = M.days[M.days.length - 1][k];
+    return `<div class="tm"><div class="tt">${t}</div><div class="tv">${pcf(M.days.reduce((a, d) => a + d[k].k, 0) / M.total)}</div><div class="ts">of all ${M.total.toLocaleString()} calls this month · last day ${pcf(l.p)}</div>${line(d => d[k].p, c, pcf)}</div>`; }).join('');
+  // heat table: share of each day's calls
+  const heat = (rows, getv, disp) => {
+    const mx = Math.max(...rows.flatMap(r => M.days.map(d => getv(d, r) / d.n)));
+    return `<table class="heat"><thead><tr><th></th>${M.days.map(d => `<th class="n">${label(d.date).split(' ')[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(disp ? disp(r) : nice(r))}</td>${M.days.map(d => { const v = getv(d, r) / d.n; return `<td class="n" style="background:rgba(42,120,214,${(v / mx * .85).toFixed(2)});color:${v / mx > .55 ? '#fff' : 'inherit'}" title="${esc(r)} on ${label(d.date)}: ${(v * 100).toFixed(1)}% of ${d.n.toLocaleString()} calls">${(v * 100).toFixed(0)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+  };
+  const maxN = Math.max(...M.days.map(d => d.n));
+  const L2 = { 'Agent calls with product positionining intent': 'Agent called to pitch a product', 'Agent calls with offer positioning intent': 'Agent called to pitch an offer',
+    'Other enquiry': 'Other question or enquiry', 'Order Related - Tracking': 'Order tracking', 'Complaint on product performance': 'Complaint: product did not work',
+    'Order Related - Edit or Cancel': 'Order change or cancel', 'Order Related Complaint - Missing, Damaged, Near Expiry incorrect product etc.': 'Complaint: order missing, damaged, near expiry or wrong',
+    'Customer calls with product intent': 'Farmer called to ask about a product', 'Other': 'Other', 'Payment related enquiry': 'Payment question',
+    'Dosage and application related call on order': 'How to use the product', 'Customer calls to get Disease based advisory': 'Farmer called for crop disease advice',
+    'Customer calls with offer intent': 'Farmer called about an offer', 'Referral addition request': 'Referral request' };
+  const l2Rows = M.l2.map(([c, n]) => [L2[c] || c, n]);
+  const l2Share = k => { const r = l2Rows.find(x => x[0] === k); return r ? pcf(r[1] / M.total) : '—'; };
+  const missingDays = QD.missing.map(label);
+  const sortedN = M.days.map(d => d.n).sort((a, b) => a - b), medN = sortedN[Math.floor(sortedN.length / 2)];
+  const lightDays = M.days.filter(d => d.n < medN * 0.7).map(d => `${label(d.date)} (${fm(d.n)})`);
+  const tagMoves = moveText(M.days, metrics.filter(m => !['out', 'hot', 'cold'].includes(m[0])).map(([k, t]) => [t, d => d[k].p]), MIN_MOVE_TAG);
+  const cropTop = M.crops.map(cr => [cr, M.days.map(d => d.crops[cr] / d.n)]).sort((a, b) => b[1].reduce((s, v) => s + v, 0) - a[1].reduce((s, v) => s + v, 0))[0];
+  const mustTrust = D.trust ? D.trust.crops.find(r => r.crop === 'Mustard') : null;
+  el.innerHTML = `
+  <h2>The whole month, every call</h2>
+  <p class="lead">These numbers come from the call tags the call system already saves for <b>every</b> farmer call over 44 seconds: ${M.total.toLocaleString()} calls from ${fmtD(M.days[0].date)} to ${fmtD(M.days[M.days.length - 1].date)}. Nothing here is sampled and no transcript was read, so there is no margin of error. The tags are rough, so use this part for the size and the direction of things. The calls read in full (the other sections) are deeper and more accurate.</p>
+  <div class="callout"><b>Two sources, two jobs.</b> <span class="tag blue">All calls</span> = call tags, every call, shallow. <span class="tag org">Read by Claude</span> = a sample of calls read start to finish, deep. When both measure the same thing they can differ. Section 7 shows by how much.</div>
+  <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">Farmer calls per day</h3>
+    ${howto('One bar per day. The height is the number of farmer calls longer than 44 seconds that day.', `${missingDays.length ? 'There are no calls on ' + lst(missingDays) + '. ' : ''}${lightDays.length ? 'Lighter days: ' + lst(lightDays) + '. ' : ''}A typical day has about ${fm(medN)} calls.`)}
+    <div class="bars">${M.days.map(d => `<div class="bar"><div class="lab">${label(d.date)}</div><div class="track"><div class="fill" style="width:${100 * d.n / maxN}%;background:#2a78d6"></div></div><div class="val">${d.n.toLocaleString()}</div></div>`).join('')}</div></div>
+  <h2 style="margin-top:28px">What the call tags say, day by day</h2>
+  ${howto('Each small chart is one share of that day\'s calls, one dot per day. The big number is the month as a whole. Grey strips mark days with no calls or far fewer calls than a typical day.', (tagMoves.length ? 'Comparing the first three days with the last three days: ' + tagMoves.join('; ') + '. ' : 'No chart moved by more than ' + MIN_MOVE_TAG + ' points. ') + 'A jump on a grey-strip day matters less because few calls were made.')}
+  <div class="grid three" style="margin-top:14px">${tiles}</div>
+  <h2 style="margin-top:28px">Which crops come up, every day</h2>
+  <div class="card" style="overflow:auto">${howto('Each row is a crop. Each cell is the percentage of that day\'s calls where the call tag names the crop. Darker is higher. A call can name several crops.', `${nice(cropTop[0])} is named most often, from ${pcf(cropTop[1][0])} of calls on ${label(M.days[0].date)} to ${pcf(cropTop[1][cropTop[1].length - 1])} on ${label(M.days[M.days.length - 1].date)}. ${mustTrust ? 'For mustard the tag names mustard in ' + Math.round(100 * mustTrust.tag_agrees / mustTrust.read) + '% of the mustard calls Claude read (see section 7).' : ''}`)}
+    ${heat(M.crops, (d, r) => d.crops[r])}</div>
+  <h2 style="margin-top:28px">Which products come up, every day</h2>
+  <div class="card" style="overflow:auto">${howto('Each row is a product named in the call tag. Each cell is the percentage of that day\'s calls that name it. Darker is higher.', `${lst(M.top_prod_names.slice(0, 4).map(nice))} are named most often.`)}
+    ${heat(M.top_prod_names, (d, r) => d.products[r], nice)}</div>
+  <div class="grid two" style="margin-top:14px">
+    <div class="card"><h3 style="margin:0 0 8px">Top crops, whole month</h3>${bars(M.top_crops.slice(0, 12).map(([c, n]) => [nice(c), n]), '#1baf7a', { den: M.total })}</div>
+    <div class="card"><h3 style="margin:0 0 8px">What the calls were about</h3>${howto('The call tag has a type for each call.', `${l2Share('Agent called to pitch a product')} of calls are the agent pitching a product and ${l2Share('Agent called to pitch an offer')} are the agent pitching an offer.`)}${bars(l2Rows, '#2a78d6', { den: M.total })}</div></div>`;
+})();
+
+/* ---------- TRENDS ---------- */
+(function () {
+  const el = $('#t-trends');
+  const d0 = new Date(QD.first), d1 = new Date(QD.last);
+  const span = (d1 - d0) / 864e5;
+  const xOf = (date, w) => 28 + ((new Date(date) - d0) / 864e5) / span * (w - 40);
+  const label = s => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const quiet = QD.all.map(dt => [dt, QD.missing.includes(dt) ? 'no calls' : 'far fewer calls']);
+  function spark(key, get, color) {
+    const w = 300, h = 96, top = 14, bot = 78;
+    const pts = D.days.map(d => ({ date: d.date, ...get(d) })).filter(p => p.p != null);
+    const hiMax = Math.max(0.1, ...pts.map(p => p.hi));
+    const ymax = Math.min(1, Math.ceil(hiMax * 20) / 20 + 0.05);
+    const y = v => bot - (v / ymax) * (bot - top);
+    let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="trend">`;
+    quiet.forEach(([dt]) => { const x = xOf(dt, w); s += `<rect x="${x - 7}" y="${top - 4}" width="14" height="${bot - top + 8}" fill="#efede6"/>`; });
+    s += `<line x1="24" y1="${bot}" x2="${w - 8}" y2="${bot}" stroke="#d9d6cd"/>`;
+    s += `<text x="2" y="${top + 3}" font-size="9" fill="#8a877f">${Math.round(ymax * 100)}%</text><text x="8" y="${bot + 3}" font-size="9" fill="#8a877f">0</text>`;
+    [d0, d1].forEach((dt, i) => { s += `<text x="${i ? w - 30 : 24}" y="${h - 4}" font-size="9" fill="#8a877f">${label(dt)}</text>`; });
+    if (pts.length > 1) s += `<polyline points="${pts.map(p => xOf(p.date, w) + ',' + y(p.p)).join(' ')}" fill="none" stroke="${color}" stroke-width="2"/>`;
+    pts.forEach(p => {
+      const x = xOf(p.date, w);
+      s += `<line x1="${x}" x2="${x}" y1="${y(p.lo)}" y2="${y(p.hi)}" stroke="${color}" stroke-width="1.5" opacity=".45"/>`;
+      s += `<circle cx="${x}" cy="${y(p.p)}" r="4.5" fill="${color}" stroke="#fff" stroke-width="2"><title>${label(p.date)}: ${Math.round(p.p * 100)}% (${p.k} of ${p.n}); likely range ${Math.round(p.lo * 100)}% to ${Math.round(p.hi * 100)}%</title></circle>`;
+    });
+    return s + '</svg>';
+  }
+  const last = D.days[D.days.length - 1];
+  const cards = D.trend_metrics.map(([k, title], i) => {
+    const m = last.m[k];
+    const col = i < 4 ? '#eb6834' : '#2a78d6';
+    const get = d => ({ p: d.m[k].p, lo: d.m[k].lo, hi: d.m[k].hi, k: d.m[k].k, n: d.n });
+    return `<div class="tm"><div class="tt">${esc(title)}</div><div class="tv">${Math.round(m.p * 100)}%</div>
+      <div class="ts">${m.k} of ${last.n} farmer calls on ${label(last.date)}${nDays === 1 ? '' : ' (latest day)'}</div>${spark(k, get, col)}</div>`;
+  }).join('');
+  const palette = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'];
+  const trendMoves = moveText(D.days, D.trend_metrics.map(([k, tt]) => [tt, d => d.m[k].p]), MIN_MOVE_READ);
+  // any day that is above every other day by more than 2 points on a measure is called out, with the numbers (no day is assumed in advance)
+  const oddNotes = D.days.map(dd => ({ dd, items: D.trend_metrics.map(([k, tt]) => { const others = D.days.filter(d => d !== dd).map(d => d.m[k].p); return { tt, v: dd.m[k].p, lo: Math.min(...others), hi: Math.max(...others) }; }).filter(x => x.v > x.hi + 0.02).map(x => `${x.tt.toLowerCase()} (${Math.round(x.v * 100)}%, other days ${Math.round(x.lo * 100)}% to ${Math.round(x.hi * 100)}%)`) })).filter(x => x.items.length);
+  const trendNotice = (trendMoves.length ? 'Comparing the first three days with the last three days: ' + trendMoves.join('; ') + '. ' : 'No chart moved by more than ' + MIN_MOVE_READ + ' points between the first and last three days. ') + oddNotes.map(x => '<b>Caution on ' + fmtD(x.dd.date) + ':</b> that day is above every other day on ' + lst(x.items) + '. Check it before reading it as a real change. ').join('');
+  function cropChart() {
+    const w = 640, h = 190, top = 16, bot = 160;
+    const ymax = Math.min(1, Math.ceil(Math.max(0.2, ...D.days.flatMap(d => D.trend_crops.map(c => d.crops[c].hi))) * 10) / 10 + 0.05);
+    const y = v => bot - (v / ymax) * (bot - top);
+    let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="crop mentions by day">`;
+    quiet.forEach(([dt]) => { const x = xOf(dt, w); s += `<rect x="${x - 10}" y="${top - 6}" width="20" height="${bot - top + 6}" fill="#efede6"/>`; });
+    s += `<line x1="28" y1="${bot}" x2="${w - 10}" y2="${bot}" stroke="#d9d6cd"/>`;
+    for (let v = 0; v <= ymax + 0.001; v += 0.1) s += `<text x="2" y="${y(v) + 3}" font-size="10" fill="#8a877f">${Math.round(v * 100)}%</text>`;
+    for (let i = 0; i <= span - 1; i += 3) { const dt = new Date(d0.getTime() + i * 864e5).toISOString().slice(0, 10); s += `<text x="${xOf(dt, w) - 12}" y="${h - 4}" font-size="10" fill="#8a877f">${label(dt)}</text>`; }
+    D.trend_crops.forEach((cr, i) => {
+      const pts = D.days.map(d => ({ date: d.date, ...d.crops[cr], n: d.n }));
+      if (pts.length > 1) s += `<polyline points="${pts.map(p => xOf(p.date, w) + ',' + y(p.p)).join(' ')}" fill="none" stroke="${palette[i]}" stroke-width="2"/>`;
+      pts.forEach(p => { const x = xOf(p.date, w); s += `<line x1="${x + i * 2 - 3}" x2="${x + i * 2 - 3}" y1="${y(p.lo)}" y2="${y(p.hi)}" stroke="${palette[i]}" opacity=".4" stroke-width="1.5"/><circle cx="${x + i * 2 - 3}" cy="${y(p.p)}" r="4.5" fill="${palette[i]}" stroke="#fff" stroke-width="2"><title>${cr} on ${label(p.date)}: ${Math.round(p.p * 100)}% (${p.k} of ${p.n})</title></circle>`; });
+    });
+    return s + '</svg>';
+  }
+  const cropMoves = moveText(D.days, D.trend_crops.map(cr => [cr, d => d.crops[cr].p]), MIN_MOVE_CROP);
+  const cropTrendNotice = cropMoves.length ? 'Comparing the first three days with the last three days: ' + cropMoves.join('; ') + '.' : 'No crop moved by more than ' + MIN_MOVE_CROP + ' points.';
+  const nMin = Math.min(...D.days.map(d => d.n)), nMax = Math.max(...D.days.map(d => d.n));
+  const allDay = Object.fromEntries(((D.disp && D.disp.days) || []).map(x => [x.date, x.n]));
+  const rows = D.days.map(d => `<tr><td>${label(d.date)}</td><td class="n">${fm(allDay[d.date] || 0)}</td><td class="n">${fm(d.n_all)}</td><td class="n">${fm(d.n)}</td>${D.trend_metrics.map(([k]) => `<td class="n">${Math.round(d.m[k].p * 100)}%</td>`).join('')}</tr>`).join('');
+  el.innerHTML = `
+  <h2>Trends through the month</h2>
+  <p class="lead">Each small chart answers one question about farmers, one dot per day. The dot is the share of that day's farmer calls. The thin bar through it is the range we can trust given how many calls were read that day.</p>
+  ${howto(`Read each chart from left to right: every dot is one day (${fmtD(D.days[0].date)} to ${fmtD(D.days[D.days.length - 1].date)}). Higher means more farmers had that problem that day. A grey strip marks a day with no calls or far fewer calls than a typical day. The thin bar through a dot shows the range the true share probably falls in: if the bars of two dots overlap, the difference between those days is probably noise.`, trendNotice)}
+  <div class="grid three" style="margin-top:14px">${cards}</div>
+
+  <h2 style="margin-top:28px">Which crops come up, by day</h2>
+  <div class="card">
+    <div class="legend">${D.trend_crops.map((c, i) => `<span><i class="dot" style="background:${palette[i]}"></i>${c}</span>`).join('')}</div>
+    ${howto('Each line is the share of that day\'s farmer calls that mention the crop. The lines can overlap because one call can mention several crops.', cropTrendNotice)}
+    ${cropChart()}
+  </div>
+
+  <h2 style="margin-top:28px">The same numbers as a table (from the calls Claude read)</h2>
+  <div class="card" style="overflow:auto">
+    ${howto('One row per day. The first three numbers show how the day narrows down: all farmer calls that day, the calls Claude read from them, and the real farmer conversations left after shop owners and calls that were empty or unclear are removed. The percentages are shares of that last number.', `Each day's percentages come from ${fm(nMin)} to ${fm(nMax)} real farmer conversations (about ${fm(Math.round(ALL.length / D.days.length))} calls were read per day before shop owners and unclear calls were removed), so one day's share is accurate to about ±${Math.round(98 / Math.sqrt(nMax))} points.`)}
+    <table><thead><tr><th>Day</th><th class="n">All farmer calls that day (call system)</th><th class="n">Calls Claude read</th><th class="n">Real farmer conversations (base for the %)</th>${D.trend_metrics.map(([, t]) => `<th class="n">${esc(t)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+})();
+
+/* ---------- CROPS ---------- */
+(function () {
+  const all = count(REAL.flatMap(c => c.crop_names));
+  let cur = (all.find(r => r[0] === 'Wheat') || all[0])[0];
+  const el = $('#t-crops');
+  function draw() {
+    const cs = REAL.filter(c => c.crop_names.includes(cur));
+    const probs = cs.flatMap(c => c.problems_l.map(p => ({ ...p, c })));
+    const asked = count(cs.flatMap(c => c.ask_groups));
+    const pitched = count(cs.flatMap(c => c.pitch_groups));
+    const stress = cs.flatMap(c => c.stress_l.map(s => ({ ...s, c })));
+    const stages = cs.map(c => c.stage_b && c.stage_b[cur]).filter(Boolean);
+    const stageRows = D.stage_order.map(k => [k, stages.filter(x => x === k).length]).filter(r => r[1]);
+    const ptypes = count(probs.map(p => p.type_label));
+    el.innerHTML = `
+    <h2>Crops</h2>
+    <p class="lead">Every crop that came up, so nothing is left out. Choose a crop from the list to see what farmers said about it.</p>
+    ${howto('The number beside each crop is how many calls mention it. Choose a crop from the list to see its page. Each crop page has the problems farmers told us, the products pitched and asked for, and the calls in their own words.', 'The crop pages for crops with only a few calls are a first look, not a pattern.')}
+    <div class="filters"><label>Choose a crop <select id="cropsel">${all.map(([n, k]) => `<option value="${esc(n)}" ${n === cur ? 'selected' : ''}>${esc(n)} (${fm(k)} calls)</option>`).join('')}</select></label></div>
+    <div class="grid kpis">
+      <div class="card kpi"><div class="n">${fm(cs.length)}</div><div class="t">calls mention ${esc(cur.toLowerCase())} (${pc(cs.length, N)} of ${fm(N)})</div></div>
+      <div class="card kpi"><div class="n">${fm(probs.length)}</div><div class="t">problems told in those calls</div></div>
+      <div class="card kpi"><div class="n">${cs.filter(c => c.has_order).length}</div><div class="t">had an order within a day</div></div>
+      <div class="card kpi"><div class="n">${cs.filter(c => c.f_water).length}</div><div class="t">with a water or rain problem</div></div>
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card"><h3>What stage the crop is at</h3>
+        ${howto('Each bar is how many farmers said the crop is at that stage. The stage was grouped from what the farmer said.', stageRows.length ? (() => { const tp = [...stageRows].sort((a, b) => b[1] - a[1])[0]; return `${pc(tp[1], stages.length)} of the farmers who spoke about ${esc(cur)} said: "${esc(tp[0])}".`; })() : '')}
+        ${stageRows.length ? bars(stageRows, '#1baf7a', { den: stages.length }) : '<div class="empty">No stage was stated.</div>'}</div>
+      <div class="card"><h3>What kinds of problems came up</h3>
+        ${howto('Counts of problems farmers told us in calls about this crop. One call can have more than one problem.', probs.length ? (() => { const tp = count(probs.map(p => p.type_label).filter(x => x !== 'Other problem'))[0] || count(probs.map(p => p.type_label))[0]; return `The most common problem for ${esc(cur)} is "${esc(tp[0])}" (${fm(tp[1])} problems).`; })() : 'No problems were told in these calls.')}
+        ${bars(ptypes, '#eb6834')}</div>
+    </div>
+    <div class="grid" style="margin-top:14px;grid-template-columns:1fr">
+      <div class="card"><h3 style="margin:0 0 8px">Problems and worries told to us</h3>
+        ${probs.length ? tbl([['Kind of problem'], ['Problems', 1], ['Examples, in the farmer\'s words']], grp(probs, p => p.type_label).slice(0, 8).map(g => [esc(g.k), fm(g.n), exMany(g.a)])) : '<div class="empty">No problem was told about this crop in the calls we read.</div>'}
+        ${stress.length ? '<h3 style="margin:14px 0 8px">Other stress in the same calls</h3>' + tbl([['Worry'], ['Calls', 1], ['Examples']], grp(stress, s => s.theme_label).map(g => [esc(g.k), fm(g.n), exMany(g.a)])) : ''}
+      </div>
+      <div class="card"><h3 style="margin:0 0 4px">Products</h3>
+        <div class="legend"><span><i class="dot" style="background:#2a78d6"></i>Pitched by the agent</span><span><i class="dot" style="background:#eb6834"></i>Asked for by the farmer</span></div>
+        ${howto('Blue bars are what agents pitched in calls about this crop. Orange bars are what farmers asked for. Counted as calls.', (pitched[0] ? `Agents pitched <b>${esc(pitched[0][0])}</b> most (${fm(pitched[0][1])} calls). ` : '') + (asked[0] ? `Farmers asked for <b>${esc(asked[0][0])}</b> most (${fm(asked[0][1])} calls).` : ''))}
+        <div style="margin-bottom:12px">${bars(pitched, '#2a78d6')}</div>${bars(asked, '#eb6834')}
+      </div>
+    </div>
+    <h2>How the calls about ${esc(cur)} ended</h2>
+    <div class="card">${tbl([['How the call ended'], ['Calls', 1], ['Share', 1], ['Examples, in the farmer\'s words']], grp(cs, c => c.bucket).map(g => [outcomeTag(g.a[0]), fm(g.n), pc(g.n, cs.length), exMany(g.a.map(c => ({ quote: c.quote, en: c.quote_en })))]))}</div>`;
+  }
+  el.addEventListener('change', e => { if (e.target.id === 'cropsel') { cur = e.target.value; draw(); } });
+  draw();
+})();
+
+/* ---------- PRODUCTS ---------- */
+(function () {
+  const el = $('#t-products');
+  const crops = ['All crops', ...count(REAL.flatMap(c => c.crop_names)).map(r => r[0])];
+  let cur = 'All crops';
+  const famGroups = (cs, side) => {
+    const m = {};
+    cs.forEach(c => { const seen = new Set(); c[side + '_items'].forEach(i => { const k = i.family + '||' + (i.group || 'no catalog group'); if (!seen.has(k)) { seen.add(k); m[k] = (m[k] || 0) + 1; } }); });
+    const fam = {};
+    Object.entries(m).forEach(([k, v]) => { const [f, g] = k.split('||'); (fam[f] = fam[f] || []).push([g, v]); });
+    return `<div class="note" style="margin-top:12px"><b>Catalog groups by family</b>${Object.entries(fam).sort((a, b) => Math.max(...b[1].map(x => x[1])) - Math.max(...a[1].map(x => x[1]))).map(([f, gs]) => `<div style="margin-top:6px"><b>${esc(f)}</b>: ${gs.sort((a, b) => b[1] - a[1]).slice(0, 12).map(([g, v]) => `${esc(niceG(g))} ${fm(v)}`).join(' · ')}</div>`).join('')}</div>`;
+  };
+  function draw() {
+    const cs = cur === 'All crops' ? REAL : REAL.filter(c => c.crop_names.includes(cur));
+    const pitched = count(cs.flatMap(c => c.pitch_groups));
+    const asked = count(cs.flatMap(c => c.ask_groups));
+    const askedMap = Object.fromEntries(asked), pitchMap = Object.fromEntries(pitched);
+    const rowsGap = Array.from(new Set([...Object.keys(askedMap), ...Object.keys(pitchMap)])).map(g => [g, pitchMap[g] || 0, askedMap[g] || 0]).sort((a, b) => (b[1] + b[2]) - (a[1] + a[2]));
+    const topAsk = asked[0], topPitch = pitched[0];
+    const biggestGap = rowsGap.filter(r => r[2] > r[1]).sort((a, b) => (b[2] - b[1]) - (a[2] - a[1]))[0];
+    const asks = cs.flatMap(c => c.asked.map(a => ({ a, c })));
+    const im = {};
+    cs.forEach(c => { c.pitch_items.forEach(i => { (im[i.name] = im[i.name] || { ...i, p: 0, a: 0 }).p++; }); c.ask_items.forEach(i => { (im[i.name] = im[i.name] || { ...i, p: 0, a: 0 }).a++; }); });
+    const itemRows = Object.values(im).sort((x, y) => (y.p + y.a) - (x.p + x.a));
+    const topItem = [...itemRows].sort((x, y) => y.p - x.p)[0] ? [[...itemRows].sort((x, y) => y.p - x.p)[0].name] : null;
+    const unnamedSeed = cs.filter(c => c.ask_items.some(i => i.name.includes('variety not named'))).length;
+    const unm = cs.flatMap(c => [...c.pitch_unmatched, ...c.ask_unmatched]);
+    el.innerHTML = `
+    <h2>Products: what agents pitched and what farmers asked for</h2>
+    <p class="lead">Counted as calls. A call counts once per product group, however many times it came up.</p>
+    <div class="filters"><label>Crop <select id="pcrop">${crops.map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+      <span class="note" style="margin:0">${fm(cs.length)} calls</span></div>
+    ${howto('Left: the products agents suggested or offered. Right: the products farmers raised themselves, such as asking a price, a variety or availability. Use the crop filter to see one crop at a time. The table below puts both side by side.', topPitch && topAsk ? `Agents lead with <b>${esc(topPitch[0])}</b> (${fm(topPitch[1])} calls), while farmers ask most about <b>${esc(topAsk[0])}</b> (${fm(topAsk[1])} calls). ${biggestGap ? `<b>${esc(biggestGap[0])}</b> is asked for more often than it is pitched (asked in ${fm(biggestGap[2])} calls, pitched in ${fm(biggestGap[1])}).` : 'No product group is asked for more often than agents pitch it.'}` : '')}
+    <div class="grid two">
+      <div class="card"><h3 style="margin:0 0 4px"><i class="dot" style="background:#2a78d6"></i>Pitched by the agent</h3><p class="lead" style="margin-bottom:10px">What the agent suggested or offered. Under each family: the catalog groups (the "sub sub product group" in the catalog) inside it.</p>${bars(pitched, '#2a78d6', { den: cs.length })}${famGroups(cs, 'pitch')}</div>
+      <div class="card"><h3 style="margin:0 0 4px"><i class="dot" style="background:#eb6834"></i>Asked for by the farmer</h3><p class="lead" style="margin-bottom:10px">What the farmer raised without being pitched. Under each family: the catalog groups inside it.</p>${bars(asked, '#eb6834', { den: cs.length })}${famGroups(cs, 'ask')}</div>
+    </div>
+    <h2>Exact catalog products</h2>
+    <p class="lead">Each product name below is matched to the AgroStar catalog (item_mst). A product the agent or farmer named only as "wheat seed" or "mustard seed" is shown as "variety not named", and is never guessed.</p>
+    ${howto('Each row is one real catalog product, with its catalog group. Pitched = calls where an agent pushed it. Asked = calls where a farmer raised it. Rows marked "variety not named" are farmers asking for a crop seed without naming a variety.', topItem ? `The most pitched exact product is <b>${esc(topItem[0])}</b>. ${unnamedSeed ? `Farmers asked for a seed without naming a variety in <b>${fm(unnamedSeed)}</b> calls (${pc(unnamedSeed, cs.length)}).` : ''}` : '')}
+    <div class="card"><table><thead><tr><th>Catalog product</th><th>Family</th><th>Catalog group</th><th class="n">Pitched</th><th class="n">Asked</th></tr></thead><tbody>
+    ${itemRows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.family)}</td><td>${esc(r.group ? niceG(r.group) : '—')}</td><td class="n">${r.p}</td><td class="n">${r.a}</td></tr>`).join('')}</tbody></table></div>
+    <div class="note" style="margin:14px 0">${fm(unm.length)} mentions could not be tied to a single catalog product, such as a general type (for example "fungicide" or "micronutrient"), a service, or a gift. They are not counted in the product charts and nothing was guessed.</div>
+    <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Side by side</h3>
+      ${howto('Each row is a product group. "Pitched" is the number of calls where an agent pushed it. "Asked" is the number of calls where a farmer raised it.', `${rowsGap.filter(r => r[2] > r[1]).length} of ${rowsGap.length} product groups are asked for more often than they are pitched. ${(() => { const far = rowsGap.filter(r => r[1] >= 2 * Math.max(r[2], 1)).map(r => r[0]); return far.length ? 'Pitched at least twice as often as they are asked for: ' + lst(far) + '.' : 'No group is pitched twice as often as it is asked for.'; })()}`)}
+      <table><thead><tr><th>Product group</th><th class="n">Pitched</th><th class="n">Asked</th></tr></thead><tbody>
+      ${rowsGap.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}</tbody></table></div>
+    <h2>What farmers asked for</h2>
+    <div class="card" style="overflow:auto">${howto('Each row is a product or kind of product a farmer asked about, with what they typically asked and two real examples.', '')}
+      ${asks.length ? tbl([['Product asked about'], ['Calls', 1], ['What they asked'], ['Examples, in the farmer\'s words']], grp(asks, ({ a }) => nice(a.product.toLowerCase())).slice(0, 15).map(g => [esc(g.k), fm(g.n), esc((g.a.find(x => x.a.note) || g.a[0]).a.note || ''), exMany(g.a.map(x => ({ quote: x.a.quote, en: x.a.note })))])) : '<div class="empty">None.</div>'}</div>`;
+    $('#pcrop').onchange = e => { cur = e.target.value; draw(); };
+  }
+  draw();
+})();
+
+/* ---------- SALES ---------- */
+(function () {
+  const el = $('#t-sales');
+  const REASONS = [
+    ['No rain or water', /water|rain|drought|irrigation|moisture/i],
+    ['No money or budget', /money|cash|budget|afford|credit|pay in|paid/i],
+    ['Price too high, or compared with the market', /price|costly|expensive|too high|rate|market|cheaper/i],
+    ['Delivery, stock or an unavailable product', /deliver|stock|not sold|not available|not in stock|arrived|dispatch|out of stock|cancel/i],
+    ['Will decide later or ask family first', /will (decide|think|see|tell|confirm|call|ask|order|buy|pay)|call back|later|father|family|busy|driving|meeting|tomorrow|evening|after (diwali|rain|the)/i],
+    ['Does not need it now: not sowing, nothing planted', /no need|not need|nothing|not sowing|no plan|no crop|not planted|not now/i],
+    ['Has own seed or buys from a local shop', /own seed|local|already (ordered|bought|have|got)|elsewhere|another|nearby|shop/i],
+    ['Trust or an open complaint', /complaint|trust|cheat|failed|did not (work|come)|no result/i],
+  ];
+  const counts = Object.fromEntries(count(REAL.map(c => c.bucket)));
+  const notSold = REAL.filter(c => !c.f_sold && c.blocker);
+  const reasonRows = REASONS.map(([lab, re]) => [lab, notSold.filter(c => re.test(c.blocker)).length]).sort((a, b) => b[1] - a[1]);
+  const other = notSold.filter(c => !REASONS.some(([, re]) => re.test(c.blocker))).length;
+  window.__reasonRows = reasonRows; window.__notSold = notSold.length;
+  const soldList = REAL.filter(c => c.f_sold || c.has_order);
+  const rr_ = cs => [fm(cs.length), fm(cs.filter(c => c.f_sale_or_order).length), pc(cs.filter(c => c.f_sale_or_order).length, cs.length)];
+  const rateRows = gs => gs.map(([lab, cs]) => [esc(lab), ...rr_(cs)]);
+  const byCrop = count(REAL.flatMap(c => c.crop_names)).slice(0, 10).map(([n]) => [n, REAL.filter(c => c.crop_names.includes(n))]);
+  const byFam = count(REAL.flatMap(c => c.pitch_groups)).slice(0, 10).map(([n]) => [n, REAL.filter(c => c.pitch_groups.includes(n))]);
+  const byLang = ['Hindi', 'Marathi', 'Gujarati'].filter(l => REAL.some(c => c.lang === l)).map(l => [l, REAL.filter(c => c.lang === l)]);
+  const byLd = [['Agent pitched the lucky draw', REAL.filter(c => c.f_ld)], ['Agent did not pitch it', REAL.filter(c => !c.f_ld)]];
+  const rated = byCrop.filter(([, cs]) => cs.length >= MIN_N_RATE).map(([n, cs]) => [n, cs.filter(c => c.f_sale_or_order).length / cs.length]).sort((a, b) => b[1] - a[1]);
+  const rateNotice = rated.length > 1 ? `Overall, ${pc(soldList.length, N)} of calls ended in a sale or an order. Among crops with at least ${MIN_N_RATE} calls, the rate is highest for ${rated[0][0]} (${Math.round(rated[0][1] * 100)}%) and lowest for ${rated[rated.length - 1][0]} (${Math.round(rated[rated.length - 1][1] * 100)}%).` : '';
+  const lostBuckets = ['Price held them back', 'Lost to delivery, stock or credit', 'Complaint left open'];
+  const lostRows = REAL.filter(c => lostBuckets.includes(c.bucket) && c.blocker);
+  const order = lostBuckets;
+  const lostGroups = grp(lostRows, c => { const r = REASONS.find(([, re]) => re.test(c.blocker)); return c.bucket + '||' + (r ? r[0] : 'Another reason'); });
+  el.innerHTML = `
+  <h2>What happened to the sale</h2>
+  <p class="lead">For each farmer call, what held the sale back, in the farmer's own words where we have them.</p>
+  <div class="callout"><b>Sales that hit a gap.</b> ${fm(delivery.length)} farmers had a delivery problem and ${fm(stock.length)} asked for seed or a product that was not available. Another ${fm(priceHold.length)} said price was a reason for not buying. The next part of this section lists each one.</div>
+
+  <h2>Why calls did not end in a sale</h2>
+  <div class="card">
+    ${howto('Each bar is how many non-sold farmer calls had that reason noted for why they did not buy. One call can have more than one reason, and the ' + other + ' calls with another reason are not shown.', `The three most common reasons are: ${lst(reasonRows.slice(0, 3).map(r => r[0].toLowerCase() + ' (' + pc(r[1], notSold.length) + ')'))}.`)}
+    ${bars(reasonRows, '#2a78d6', { den: notSold.length })}
+    <p class="note">Out of ${fm(notSold.length)} farmer calls that did not end in a sale and had a reason noted.</p>
+  </div>
+
+  <h2>How often calls ended in a sale</h2>
+  ${howto('Each row is a group of calls. "Sold or ordered" counts calls that were sold on the call or followed by an order within 24 hours. The rate is that count out of all calls in the group.', rateNotice)}
+  <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+    <div class="card"><h3 style="margin:0 0 8px">By crop</h3>${tbl([['Crop'], ['Calls', 1], ['Sold or ordered', 1], ['Rate', 1]], rateRows(byCrop))}</div>
+    <div class="card"><h3 style="margin:0 0 8px">By what the agent pitched</h3>${tbl([['Pitched'], ['Calls', 1], ['Sold or ordered', 1], ['Rate', 1]], rateRows(byFam))}</div>
+    <div class="card"><h3 style="margin:0 0 8px">By language</h3>${tbl([['Language'], ['Calls', 1], ['Sold or ordered', 1], ['Rate', 1]], rateRows(byLang))}</div>
+    <div class="card"><h3 style="margin:0 0 8px">Lucky draw</h3>${tbl([['Group'], ['Calls', 1], ['Sold or ordered', 1], ['Rate', 1]], rateRows(byLd))}</div>
+  </div>
+
+  <h2>Where the sale was lost to price, delivery, stock or an open complaint</h2>
+  <div class="card" style="overflow:auto">
+    ${howto('Each row groups lost or stuck sales by how they ended and what held them back. The last column shows two examples of what held the sale back, in plain words.', `${fm(counts['Lost to delivery, stock or credit'] || 0)} calls were lost to delivery, stock or credit, ${fm(counts['Price held them back'] || 0)} to price and ${fm(counts['Complaint left open'] || 0)} ended as a complaint left open. The table covers the ${fm(lostRows.length)} of these ${fm((counts['Lost to delivery, stock or credit'] || 0) + (counts['Price held them back'] || 0) + (counts['Complaint left open'] || 0))} calls that have a reason written down.`)}
+    ${tbl([['How it ended'], ['Kind of reason'], ['Calls', 1], ['Examples of what held it back']], lostGroups.slice(0, 14).map(g => [outcomeTag(g.a[0]), esc(g.k.split('||')[1]), fm(g.n), reasonMany(g.a)]))}</div>
+
+`;
+})();
+
+/* ---------- STRESS ---------- */
+(function () {
+  const el = $('#t-stress');
+  const probRows = count(REAL.flatMap(c => [...new Set(c.problems_l.map(p => p.type_label))]));
+  const themeRows = count(REAL.flatMap(c => [...new Set(c.stress_l.map(s => s.theme_label))]));
+  const themes = themeRows.map(r => r[0]);
+  const items = REAL.flatMap(c => c.stress_l.map(s => ({ ...s, c })));
+  const probs = REAL.flatMap(c => c.problems_l.map(p => ({ ...p, c })));
+  const langs = ['Hindi', 'Marathi', 'Gujarati', 'Telugu'].filter(l => REAL.some(c => c.lang === l));
+  const lrow = l => { const r = REAL.filter(c => c.lang === l); return `<tr><td>${l}</td><td class="n">${r.length}</td>${['f_water', 'f_rain', 'f_money', 'f_trust'].map(k => `<td class="n">${pc(r.filter(c => c[k]).length, r.length)}</td>`).join('')}</tr>`; };
+  el.innerHTML = `
+  <h2>Problems and stress farmers told us about</h2>
+  <p class="lead">Crop problems and other worries, in the farmer's words. Claude wrote what the farmer said, then grouped each problem into a small set of kinds so it can be counted.</p>
+  <div class="grid two">
+    <div class="card"><h3 style="margin:0 0 8px">Crop problems told to us</h3>
+      ${howto('Each bar is how many calls had that kind of crop problem. A call with two problems counts once for each kind.', `The three most common are: ${lst(probRows.filter(r => r[0] !== 'Other problem').slice(0, 3).map(r => r[0].toLowerCase() + ' (' + pc(r[1], N) + ' of calls)'))}.`)}
+      ${bars(probRows, '#eb6834', { den: N })}</div>
+    <div class="card"><h3 style="margin:0 0 8px">Other stress</h3>
+      ${howto('Each bar is how many calls the farmer raised that worry, other than a problem with a crop. One call counts once per worry.', `The three most common worries are: ${lst(themeRows.slice(0, 3).map(r => r[0].toLowerCase() + ' (' + pc(r[1], N) + ' of calls)'))}.`)}
+      ${bars(themeRows, '#2a78d6', { den: N })}</div>
+  </div>
+  <div class="card" style="margin-top:14px;overflow:auto"><h3 style="margin:0 0 8px">Problems by language</h3>
+    ${howto('Each row is the calls in one language. Language is only a rough stand-in for the region, because a place is named in just ' + pc(REAL.filter(c => c.place && !/not stated/i.test(c.place)).length, N) + ' of calls. Each percentage is the share of that language\'s calls that raised the problem.', `Water or rain shortage was raised in ${lst(langs.filter(l => REAL.filter(c => c.lang === l).length >= MIN_N_LANG).map(l => { const r = REAL.filter(c => c.lang === l); return pc(r.filter(c => c.f_water).length, r.length) + ' of ' + l + ' calls (' + fm(r.length) + ' calls)'; }))}. Languages with fewer than ${MIN_N_LANG} calls are left out of this sentence and shown only in the table, because their numbers are rough.`)}
+    <table><thead><tr><th>Language</th><th class="n">Calls</th><th class="n">Water or rain shortage</th><th class="n">Rain damage</th><th class="n">Short of money</th><th class="n">Trust problem</th></tr></thead><tbody>${langs.map(lrow).join('')}</tbody></table></div>
+  <h2>Crop problems, by kind</h2>
+  <div class="card" style="overflow:auto">${howto('Each row is one kind of crop problem: how many were told, which crops it was about most, and two real examples.', '')}
+    ${tbl([['Kind of problem'], ['Problems', 1], ['Crops it was about most'], ['Examples, in the farmer\'s words']], grp(probs, p => p.type_label).map(g => [esc(g.k), fm(g.n), esc(count(g.a.map(p => p.crop).filter(Boolean)).slice(0, 3).map(r => r[0]).join(', ') || '—'), exMany(g.a)]))}</div>
+  <h2>Other stress, by theme</h2>
+  <div class="card" style="overflow:auto">${tbl([['Worry'], ['Times raised', 1], ['Examples, in the farmer\'s words']], grp(items, s => s.theme_label).map(g => [esc(g.k), fm(g.n), exMany(g.a)]))}</div>`;
+})();
+
+
+/* ---------- PRICE (calls Claude read: price was a reason and the sale did not go through) ---------- */
+(function () {
+  const el = $('#t-price');
+  const P = REAL.filter(c => c.f_price && !c.f_sold);
+  const main = REAL.filter(c => c.bucket === 'Price held them back').length;
+  const withProd = P.filter(c => c.price_items.length);
+  const byAttr = grp(P, c => c.price_attr);
+  const itemsOf = c => c.price_items;
+  const prodGroups = grp(withProd.flatMap(c => itemsOf(c).map(i => ({ c, name: i.name, family: i.family }))), x => x.name);
+  const mentions = name => REAL.filter(c => c.pitch_items.some(i => i.name === name) || c.ask_items.some(i => i.name === name)).length;
+  const reasonCell = a => priceMany(a);
+  const prodRows = prodGroups.slice(0, 15).map(g => { const m = mentions(g.k); return [esc(g.k), esc(g.a[0].family), fm(g.n), fm(m), pc(g.n, m), reasonCell(g.a)]; });
+  const famGroups = grp(withProd.flatMap(c => [...new Set(itemsOf(c).map(i => i.family))].map(f => ({ c, family: f }))), x => x.family);
+  const famCalls = f => REAL.filter(c => c.pitch_groups.includes(f) || c.ask_groups.includes(f)).length;
+  const famRows = famGroups.map(g => [esc(g.k), fm(g.n), fm(famCalls(g.k)), pc(g.n, famCalls(g.k))]);
+  const cropGroups = grp(P.flatMap(c => c.crop_names.map(cr => ({ c, cr }))), x => x.cr).slice(0, 10);
+  const cropRows = cropGroups.map(g => { const k = REAL.filter(c => c.crop_names.includes(g.k)).length; return [esc(g.k), fm(g.n), fm(k), pc(g.n, k)]; });
+  const endRows = grp(P, c => c.bucket).map(g => [outcomeTag(g.a[0]), fm(g.n), pc(g.n, P.length)]);
+  const top = prodGroups.filter(g => mentions(g.k) >= MIN_N_PRICE).sort((a, b) => b.n / mentions(b.k) - a.n / mentions(a.k)).slice(0, 3);
+  el.innerHTML = `
+  <h2>Price: where it stopped the sale</h2>
+  <p class="lead">This part uses only the calls Claude read. It counts calls where the farmer gave price as a reason for not buying and the sale did not go through on the call: <b>${fm(P.length)} calls</b> (${pc(P.length, N)} of real farmer conversations). In ${fm(main)} of the calls Claude read, price was the main reason. The call tag "pricing concern" is not used here, because it only means price was raised or discussed (see section 7).</p>
+  ${howto('Each row is a product. "Price was a reason" counts no-sale calls where the farmer gave price as a reason and the product was the one involved. "Calls it came up" counts all calls that pitched it or where the farmer asked for it. The share is the first number out of the second.', `${top.length ? 'Among products that came up in at least ' + MIN_N_PRICE + ' calls, price was a reason most often for ' + lst(top.map(g => g.k + ' (' + pc(g.n, mentions(g.k)) + ' of its calls)')) + '. ' : ''}A call with several products is counted for each product the farmer's reason names; where the reason names none, the call is counted for the one product the farmer asked about or the agent pitched, if there is only one.`)}
+  <div class="card" style="overflow:auto"><h3 style="margin:0 0 8px">By product <span class="src read" style="margin-left:10px;vertical-align:middle">Claude read</span></h3>
+    ${tbl([['Product'], ['Product group'], ['Price was a reason', 1], ['Calls it came up', 1], ['Share', 1], ['What the farmer said, in plain words']], prodRows)}
+    <p class="note">${fm(withProd.length)} of the ${fm(P.length)} calls can be tied to a product. The rest: ${byAttr.filter(g => /several|no product/.test(g.k)).map(g => fm(g.n) + ' with ' + g.k).join(', ') || 'none'}.</p></div>
+  <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-top:14px">
+    <div class="card"><h3 style="margin:0 0 8px">By product group <span class="src read" style="margin-left:10px;vertical-align:middle">Claude read</span></h3>${tbl([['Group'], ['Price was a reason', 1], ['Calls it came up', 1], ['Share', 1]], famRows)}</div>
+    <div class="card"><h3 style="margin:0 0 8px">By crop <span class="src read" style="margin-left:10px;vertical-align:middle">Claude read</span></h3>${tbl([['Crop'], ['Price was a reason', 1], ['Calls about the crop', 1], ['Share', 1]], cropRows)}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">How these calls ended <span class="src read" style="margin-left:10px;vertical-align:middle">Claude read</span></h3>${tbl([['How the call ended'], ['Calls', 1], ['Share', 1]], endRows)}</div>`;
+})();
+
+/* ---------- PRICE: what price was quoted, and what the farmer expected (focused read of the calls where price was a stated reason or factor) ---------- */
+const PRICEX = (function () {
+  const el = $('#t-price'), PR = D.price_reads;
+  if (!PR || !PR.length) return null;
+  const MIN_PAIR_STAT = 5;                                   // a median is shown only when at least this many pairs back it
+  const UL = { per_kg: 'per kg', per_packet: 'per packet', per_bag: 'per bag', per_piece: 'per piece', per_acre: 'per acre', per_litre: 'per litre', total_order: 'for the whole order', other: 'other unit' };
+  const VIEW = { too_costly: 'Said it is too costly', just_asking: 'Only asked the price', unclear: 'Not clear', cheaper_elsewhere: 'Said it is cheaper elsewhere', wants_discount: 'Asked for a discount', accepts: 'Accepted the price' };
+  const RESP = { offer_pitched: 'Agent pushed an offer, scheme or gift instead', none: 'Price was not contested', no_change: 'Agent kept the price', discount_given: 'Agent gave a discount', price_check_promised: 'Agent promised to check the price' };
+  const byId = Object.fromEntries(ALL.map(c => [c.call_id, c]));
+  const items = PR.flatMap(r => r.items.map((it, k) => ({ ...it, r, k })));
+  const amt = p => p && typeof p.amount === 'number' ? p.amount : null;
+  const nz = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const rs = n => 'Rs ' + fm(n);
+  const gapOf = (q, x) => 100 * (q.amount - x.amount) / q.amount;
+  const nm = it => it.name || it.product;
+  // Candidate pairs: both amounts clearly said, same unit, the farmer's pack either not stated or the same, and no discount given (the quote may be the discounted price).
+  // Every candidate pair was then read against its quotes. Only pairs marked "include" in price_pair_review.json are used; a pair with no decision is reported as not reviewed.
+  const REV = Object.fromEntries((D.price_review || []).map(x => [x.call_id + '|' + x.kind + '|' + x.item, x]));
+  const candidate = (it, key) => it.agent_response !== 'discount_given' && amt(it.quoted) != null && amt(it[key]) != null && it.quoted.unit && it.quoted.unit === it[key].unit && it.quoted.unit !== 'other' && ['', nz(it.quoted.pack)].includes(nz(it[key].pack));
+  const cand = key => items.filter(it => candidate(it, key)).map(it => ({ it, rev: REV[it.r.call_id + '|' + key + '|' + it.k] }));
+  const qeC = cand('expected'), qoC = cand('other_seller');
+  const kept = c => c.filter(x => x.rev && x.rev.decision === 'include').map(x => x.it);
+  const left = c => c.filter(x => x.rev && x.rev.decision === 'exclude'), unrev = c => c.filter(x => !x.rev);
+  const qe = kept(qeC), qo = kept(qoC);
+  const qeBelow = qe.filter(it => it.expected.amount < it.quoted.amount), qoBelow = qo.filter(it => it.other_seller.amount < it.quoted.amount);
+  const qeKnown = items.filter(it => amt(it.quoted) != null && amt(it.expected) != null).length, qoKnown = items.filter(it => amt(it.quoted) != null && amt(it.other_seller) != null).length;
+  const discountGiven = items.filter(it => it.agent_response === 'discount_given').length;
+  const nTalk = PR.filter(r => r.price_talk === 'discussed').length, nNone = PR.filter(r => r.price_talk === 'none').length;
+  const objView = ['too_costly', 'cheaper_elsewhere', 'wants_discount'];
+  const obj = items.filter(it => objView.includes(it.farmer_view));
+  const stat = (pairs, key) => pairs.length >= MIN_PAIR_STAT ? (() => { const g = pairs.map(it => gapOf(it.quoted, it[key])); return `median ${Math.round(median(g))}% below the quote (lowest ${Math.round(Math.min(...g))}%, highest ${Math.round(Math.max(...g))}%)`; })() : `too few pairs (fewer than ${MIN_PAIR_STAT}) to give a median`;
+  const pairRows = (pairs, key, withWho) => pairs.sort((a, b) => gapOf(b.quoted, b[key]) - gapOf(a.quoted, a[key])).map(it => [esc(nm(it)), esc(UL[it.quoted.unit] + (it.quoted.pack ? ' (' + it.quoted.pack + ')' : '')), rs(it.quoted.amount),
+    (withWho ? '<small style="color:var(--muted)">' + esc(it[key].who || 'seller not clear') + '</small><br>' : '') + rs(it[key].amount), Math.round(gapOf(it.quoted, it[key])) + '%',
+    `Agent: “${esc(it.quoted.quote)}”<br>Farmer: “${esc(it[key].quote)}”`]);
+  // calls with exactly one objection item: what the agent did, and what happened after the price talk
+  const oneObj = PR.filter(r => r.items.filter(it => objView.includes(it.farmer_view)).length === 1).map(r => ({ r, it: r.items.find(it => objView.includes(it.farmer_view)) }));
+  const afterOk = a => a === 'bought' || a === 'agreed_later';
+  const respRows = Object.keys(RESP).map(k => { const cs = oneObj.filter(x => x.it.agent_response === k); return cs.length ? [RESP[k], fm(cs.length), pc(cs.filter(x => afterOk(x.r.after_price_talk)).length, cs.length)] : null; }).filter(Boolean);
+  const viewRows = Object.keys(VIEW).map(k => [VIEW[k], items.filter(it => it.farmer_view === k).length]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).map(r => [r[0], fm(r[1]), pc(r[1], items.length)]);
+  const dRows = Object.keys(RESP).map(k => [RESP[k], items.filter(it => it.agent_response === k).length]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).map(r => [r[0], fm(r[1]), pc(r[1], items.length)]);
+  const kno = (n, d) => `${fm(n)} (${pc(n, d)})`;
+  const whyList = c => left(c).length ? `<br>Left out after reading the quotes: <ul style="margin:4px 0 0;padding-left:18px">${left(c).map(x => '<li>' + esc(nm(x.it)) + ': ' + esc(x.rev.reason) + '</li>').join('')}</ul>` : '';
+  const eNote = `<p class="note">${fm(qe.length - qeBelow.length)} of the ${fm(qe.length)} pairs used had the farmer's price at or above the quote; they are listed but have no "below the quote" percentage. ${unrev(qeC).length ? fm(unrev(qeC).length) + ' candidate pairs have not been reviewed yet and are not used.' : ''}${whyList(qeC)}</p>`;
+  const oNote = `<p class="note">${fm(qo.length - qoBelow.length)} of the ${fm(qo.length)} pairs used had the other seller at or above the quote. ${unrev(qoC).length ? fm(unrev(qoC).length) + ' candidate pairs have not been reviewed yet and are not used.' : ''}${whyList(qoC)}</p>`;
+  el.insertAdjacentHTML('beforeend', `
+  <h2>How far apart were the prices?</h2>
+  <p class="lead">A focused read of ${fm(PR.length)} calls where price was a stated reason or factor in not buying. Claude read each call again for the rupee amounts said, and every amount comes with the exact line it was heard in.</p>
+  ${howto(`Each count is a product that was talked about in these calls. A call can have more than one product. A price is counted only if a rupee amount was clearly said; a garbled or half-heard number was left empty and nothing was worked out.`,
+    `Of ${fm(items.length)} products talked about, the agent's rupee price was clear for ${kno(items.filter(it => amt(it.quoted) != null).length, items.length)}, the farmer named a price he wants, was told or paid before for ${kno(items.filter(it => amt(it.expected) != null).length, items.length)}, and the farmer named another seller's price for ${kno(items.filter(it => amt(it.other_seller) != null).length, items.length)}. ${fm(qeKnown)} products have both the agent's price and a price the farmer named for the same product, and ${fm(qoKnown)} have both the agent's price and another seller's price.`)}
+  <div class="grid two">
+    <div class="card"><h3 style="margin:0 0 8px">What farmers said about the price</h3>${tbl([['Farmer'], ['Products', 1], ['Share', 1]], viewRows)}<p class="note">Asked for a discount in ${kno(items.filter(it => it.discount_asked).length, items.length)} of the ${fm(items.length)} products.</p></div>
+    <div class="card"><h3 style="margin:0 0 8px">What the agent did about the price</h3>${tbl([['Agent'], ['Products', 1], ['Share', 1]], dRows)}</div>
+  </div>
+  <h3 style="margin:18px 0 6px">The agent's price next to the price the farmer named</h3>
+  ${howto('Each row is one product where the farmer named a price (one he wants, was told, or paid before for the same product) and the agent had said a price, in the same unit and pack size. "Below the quote" is how much lower the farmer\'s price was than the agent\'s: (agent price - farmer price) / agent price.', `${fm(qeBelow.length)} products have the farmer's price below the quote: ${stat(qeBelow, 'expected')}. ${fm(qeKnown - qeC.length)} more have both prices but fail the basic rule (a different unit or pack, no unit, or a discount was given), and ${fm(left(qeC).length)} were left out after reading the quotes.`)}
+  <div class="card" style="overflow:auto">${qeBelow.length ? tbl([['Product'], ['Unit and pack'], ['Agent price', 1], ['Price the farmer named', 1], ['Below the quote', 1], ['The lines they were heard in']], pairRows(qeBelow, 'expected', false)) : '<div class="empty">No product has both prices in a comparable form.</div>'}${eNote}</div>
+  <h3 style="margin:18px 0 6px">The agent's price next to another seller's price</h3>
+  ${howto('Each row is one product where the farmer said what another seller charges and the agent had said a price, in the same unit and pack size.', `${fm(qoBelow.length)} products have the other seller below the quote: ${stat(qoBelow, 'other_seller')}. ${fm(qoKnown - qoC.length)} more have both prices but fail the basic rule, and ${fm(left(qoC).length)} were left out after reading the quotes.`)}
+  <div class="card" style="overflow:auto">${qoBelow.length ? tbl([['Product'], ['Unit and pack'], ['Agent price', 1], ['Other seller', 1], ['Below the quote', 1], ['The lines they were heard in']], pairRows(qoBelow, 'other_seller', true)) : '<div class="empty">No product has both prices in a comparable form.</div>'}${oNote}</div>
+  <h3 style="margin:18px 0 6px">What happened after a farmer found the price too high</h3>
+  ${howto('Each row is the calls where exactly one product drew a price objection (too costly, cheaper elsewhere, or a discount asked for). "Bought or agreed later" is the share of those calls where the farmer bought or said he would buy after the price talk. These are calls where price was a reason for not buying, so most did not end in a sale. The calls differ in product, crop and farmer, so this table is not a test of what works.', `${fm(oneObj.length)} calls are in this table, out of ${fm(PR.length)} read.`)}
+  <div class="card">${respRows.length ? tbl([['What the agent did'], ['Calls', 1], ['Bought or agreed later', 1]], respRows) : '<div class="empty">None.</div>'}</div>
+  <p class="note">${fm(nNone)} of the ${fm(PR.length)} calls had no price talk on a second read, and ${fm(discountGiven)} products had a discount given (those are left out of the price comparisons above, because the quote may be the discounted price).</p>`);
+  return { calls: PR.length, items: items.length, quoted: items.filter(it => amt(it.quoted) != null).length, expected: items.filter(it => amt(it.expected) != null).length, other: items.filter(it => amt(it.other_seller) != null).length,
+    qeKnown, qoKnown, qeCand: qeC.length, qeLeft: left(qeC).length, qeUnrev: unrev(qeC).length, qe: qe.length, qeBelow: qeBelow.length, qoCand: qoC.length, qoLeft: left(qoC).length, qoUnrev: unrev(qoC).length, qo: qo.length, qoBelow: qoBelow.length, discountGiven, oneObj: oneObj.length,
+    medQe: qeBelow.length >= MIN_PAIR_STAT ? median(qeBelow.map(it => gapOf(it.quoted, it.expected))) : null, medQo: qoBelow.length >= MIN_PAIR_STAT ? median(qoBelow.map(it => gapOf(it.quoted, it.other_seller))) : null };
+})();
+
+/* ---------- GAPS AND TRUST ---------- */
+(function () {
+  const el = $('#t-gaps');
+  const stockProbs = REAL.flatMap(c => c.problems_l.filter(p => p.type === 'stock').map(p => ({ ...p, c })));
+  const missingLabel = p => { const t = (p.crop + ' ' + p.text).toLowerCase();
+    const R = [['Cumin seed', /cumin|jira/], ['Mustard seed', /mustard|52 21|sharashon/], ['Gram or lentil seed', /gram|lentil|chana|masoor/], ['Sunflower seed', /sunflower/], ['Potato seed', /potato/],
+      ['Coriander seed', /coriander/], ['Chilli seed', /chilli/], ['Watermelon seed', /watermelon/], ['Wheat seed', /wheat/],
+      ['Fertiliser or fungicide out of stock', /sulfur|sulphur|bhumika|magnesium|copper|fertili/], ['Spray pump part', /pump|motor/]];
+    const m = R.find(([, re]) => re.test(t)); return m ? m[0] : 'Other'; };
+  const stockAll = count(stockProbs.map(p => p.missing || missingLabel(p)));
+  const stockNamed = stockAll.filter(r => r[1] > 1 && !/^Item not named/.test(r[0]));
+  const stockSingles = stockAll.filter(r => r[1] === 1).length, stockUnnamed = stockAll.filter(r => /^Item not named/.test(r[0])).reduce((a, r) => a + r[1], 0);
+  const stockCrops = [...stockNamed.slice(0, 12), ...(stockSingles ? [['Other items, one mention each (' + stockSingles + ' items)', stockSingles]] : []), ...(stockUnnamed ? [['Item not named by the farmer', stockUnnamed]] : [])];
+  const delProbs = REAL.flatMap(c => c.problems_l.filter(p => p.type === 'delivery').map(p => ({ ...p, c })));
+  const trustTypes = ['seed_quality', 'input_quality', 'promise_not_kept'];
+  const trustProbs = REAL.flatMap(c => c.problems_l.filter(p => trustTypes.includes(p.type)).map(p => ({ ...p, c })));
+  const trustRows = count(trustProbs.map(p => p.type_label));
+  const trustStress = REAL.flatMap(c => c.stress_l.filter(s => s.theme === 'trust').map(s => ({ ...s, c })));
+  const noisy = REAL.flatMap(c => c.stress_l.filter(s => s.theme === 'too_many_calls').map(s => ({ ...s, c })));
+  const asks = REAL.filter(c => c.f_minorder || c.problems_l.some(p => /minimum|1,000/i.test(p.text)) || /minimum order/i.test(c.blocker || ''));
+  el.innerHTML = `
+  <h2>Gaps in what we offer</h2>
+  <p class="lead">Things a farmer wanted where we could not give it to them, and other problems that got in the way of a sale. </p>
+  <div class="grid kpis">
+    <div class="card kpi"><div class="n">${stock.length}</div><div class="t">calls asked for seed or a product not available (${pc(stock.length, N)})</div></div>
+    <div class="card kpi"><div class="n">${delivery.length}</div><div class="t">calls with a delivery problem (${pc(delivery.length, N)})</div></div>
+    <div class="card kpi"><div class="n">${trust.length}</div><div class="t">calls with a trust problem or a failed product (${pc(trust.length, N)})</div></div>
+    <div class="card kpi"><div class="n">${priceHold.length}</div><div class="t">calls where price was a reason for not buying (${pc(priceHold.length, N)})</div></div>
+  </div>
+
+  <div class="grid two" style="margin-top:16px">
+    <div class="card"><h3 style="margin:0 0 8px">What farmers asked for that was not available</h3>
+      ${howto('Each bar is something a farmer asked for that the company did not have in stock, did not sell, or had not yet received.', `${stockNamed.slice(0, 3).map(r => r[0] + ' (' + r[1] + ')').join(', ')} come up most. Items that appear more than once are a pattern. Items named once are grouped below so they do not crowd the chart.`)}
+      ${bars(stockCrops, '#eb6834')}</div>
+    <div class="card"><h3 style="margin:0 0 8px">What kind of trust problem</h3>
+      ${howto('Each bar is how many calls described that kind of failure: seed that did not do well, a product that did not work, or a promise or gift that never came.', `The most common kind is "${esc(trustRows[0] ? trustRows[0][0].toLowerCase() : '')}" (${fm(trustRows[0] ? trustRows[0][1] : 0)} problems), then ${lst(trustRows.slice(1).map(r => '"' + r[0].toLowerCase() + '" (' + fm(r[1]) + ')'))}.`)}
+      ${bars(trustRows, '#c23b32')}</div>
+  </div>
+
+  <h2>Seed and products not available</h2>
+  ${howto('Each row is something a farmer asked for that we could not supply, with two real examples.', `${fm(stock.length)} calls had a stock problem or ended because something was not available, and ${fm(stockProbs.length)} of them name the item.`)}
+  <div class="card" style="overflow:auto">${tbl([['What was not available'], ['Calls', 1], ['Examples, in the farmer\'s words']], grp(stockProbs, p => p.missing || missingLabel(p)).slice(0, 12).map(g => [esc(g.k), fm(g.n), exMany(g.a)]))}</div>
+
+  <h2>Delivery problems</h2>
+  ${howto('Each row is a kind of delivery problem: a village the system does not serve, a late or missing order, an order held up, or a cancelled one.', `${fm(delivery.length)} calls had a delivery problem.`)}
+  <div class="card" style="overflow:auto">${tbl([['Kind of delivery problem'], ['Problems', 1], ['Examples, in the farmer\'s words']], grp(delProbs, p => { const x = p.text; return /pin ?code|village|not serviceable|no delivery|not deliver|taluka|tehsil|area|location|not served/i.test(x) ? 'No delivery to the village or area' : /cancel|re-?issue|return|refund/i.test(x) ? 'Order cancelled, returned or re-issued' : /wrong|missing|damaged|broken|short|less/i.test(x) ? 'Item wrong, missing or damaged' : /late|delay|not (yet )?(arrived|received|delivered)|waiting|held|hold|days/i.test(x) ? 'Order late or held up' : /phone|pick|call|person|boy/i.test(x) ? 'Delivery person could not reach the farmer' : 'Other delivery problem'; }).map(g => [esc(g.k), fm(g.n), exMany(g.a)]))}</div>
+
+  <h2>Trust: failed products and promises not kept</h2>
+  ${howto('Each row is a kind of trust problem: seed that did not do well, a product that did not work, or a promise or gift that never came.', `${fm(trust.length)} calls had a trust problem or a failed product.`)}
+  <div class="card" style="overflow:auto">${tbl([['Kind of problem'], ['Problems', 1], ['Examples, in the farmer\'s words']], grp(trustProbs, p => p.type_label).map(g => [esc(g.k), fm(g.n), exMany(g.a)]))}</div>
+
+  <h2>Other things farmers said about the way we sell</h2>
+  <div class="grid two">
+    <div class="card"><h3 style="margin:0 0 6px">Too many calls, or calls where nobody speaks</h3>
+      ${howto('Each line is a farmer commenting on the calls themselves.', `${fm(noisy.length)} calls (${pc(noisy.length, N)}) raised it.`)}
+      ${noisy.map(s => `<div style="margin-bottom:10px">${esc(s.text)}${quote(s.quote, '')}</div>`).join('') || '<div class="empty">None.</div>'}</div>
+    <div class="card"><h3 style="margin:0 0 6px">Minimum order amount</h3>
+      ${howto('Some farmers wanted a small amount and were told an order must reach a minimum amount.', `${fm(asks.length)} calls mention it. The first 5 are shown.`)}
+      ${asks.slice(0, 5).map(c => `<div style="margin-bottom:10px">${esc(c.summary)}</div>`).join('') || '<div class="empty">None.</div>'}</div>
+  </div>`;
+})();
+
+
+/* ---------- WHAT TO DO (built only from the calls Claude read; every number and sentence is computed) ---------- */
+const ACT = (function () {
+  const el = $('#t-actions');
+  const MIN = 20;                                           // fewer calls than this: watch only, do not act yet
+  const langAll = Object.fromEntries(count(REAL.map(c => c.lang)));
+  // Trend windows use every day: the first W days against the last W days. A day that stands out is only named in the note (computed), never removed.
+  const oddDays = D.days.filter(d => ['f_money', 'f_trust'].some(k => { const o = D.days.filter(x => x !== d).map(x => x.m[k] ? x.m[k].p : 0); return d.m[k] && d.m[k].p > Math.max(...o) + 0.02; })).map(d => d.date);
+  const dates = D.days.map(d => d.date), W = Math.max(1, Math.min(3, Math.floor(dates.length / 2)));
+  const early = new Set(dates.slice(0, W)), late = new Set(dates.slice(-W));
+  const eBase = REAL.filter(c => early.has(c.date)), lBase = REAL.filter(c => late.has(c.date));
+  const f1 = x => (100 * x).toFixed(1) + '%';
+  const sh = (n, d) => d && n / d < 0.01 ? 'under 1%' : pc(n, d);
+  const trendOf = set => {
+    if (set.length < 40) return { txt: 'Too few calls to see a trend', cls: '' };
+    const S = new Set(set), pa = eBase.filter(c => S.has(c)).length / eBase.length, pb = lBase.filter(c => S.has(c)).length / lBase.length;
+    const se = Math.sqrt(pa * (1 - pa) / eBase.length + pb * (1 - pb) / lBase.length), d = pb - pa;
+    if (Math.abs(d) < Math.max(0.015, 2 * se)) return { txt: `Steady: ${f1(pa)} then ${f1(pb)} of calls`, cls: '' };
+    return d > 0 ? { txt: `Rising: ${f1(pa)} then ${f1(pb)} of calls`, cls: 'lost' } : { txt: `Falling: ${f1(pa)} then ${f1(pb)} of calls`, cls: 'sold' };
+  };
+  const where = set => {
+    const crops = count(set.flatMap(c => c.crop_names)).slice(0, 3).map(r => `${r[0]} (${fm(r[1])})`);
+    const over = count(set.map(c => c.lang)).filter(([l, k]) => k >= 10 && (langAll[l] || 0) >= MIN_N_LANG && k / set.length >= 1.3 * langAll[l] / N)
+      .map(([l, k]) => `${l} (${pc(k, set.length)} of these calls, against ${pc(langAll[l], N)} of all calls)`);
+    return [crops.length ? 'Crops: ' + crops.join(', ') : '', over.length ? 'More common in ' + over.join('; ') : ''].filter(Boolean).map(esc).join('<br>');
+  };
+  const top = (arr, k = 3) => count(arr.filter(Boolean)).slice(0, k);
+  const names = (arr, k = 3) => lst(top(arr, k).map(r => r[0]));
+  const fromProblems = (set, f) => set.flatMap(c => c.problems_l.filter(f).map(p => ({ quote: p.quote, en: p.text })));
+  const fromCall = set => set.map(c => ({ quote: c.quote, en: c.quote_en }));
+
+  // ----- the calls behind each action -----
+  const bucket = b => REAL.filter(c => c.bucket === b);
+  const interested = bucket('Interested, no order yet'), later = bucket('Will decide or call back'), openComplaint = bucket('Complaint left open');
+  const stockSet = REAL.filter(c => c.f_stock), delSet = REAL.filter(c => c.f_delivery), trustSet = REAL.filter(c => c.f_trust);
+  const priceSet = REAL.filter(c => c.f_price && !c.f_sold);
+  const CROPPROB = ['disease', 'pest', 'weed', 'nutrition'];
+  const cropProb = REAL.filter(c => c.problems_l.some(p => CROPPROB.includes(p.type)));
+  const dry = REAL.filter(c => c.f_water || c.f_rain), moneySet = REAL.filter(c => c.f_money);
+  const ldAsk = REAL.filter(c => c.f_ld && c.ask_groups.includes('Lucky draw offer'));
+  const manyCalls = REAL.filter(c => c.stress_l.some(s => s.theme === 'too_many_calls'));
+  const minOrd = REAL.filter(c => c.f_minorder);
+
+  // price: products where price was a reason most often (needs 30 calls where the product came up)
+  const mentions = name => REAL.filter(c => c.pitch_items.some(i => i.name === name) || c.ask_items.some(i => i.name === name)).length;
+  const priceProd = grp(priceSet.flatMap(c => c.price_items.map(i => ({ c, name: i.name }))), x => x.name).map(g => ({ k: g.k, n: g.n, m: mentions(g.k) })).filter(g => g.m >= MIN_N_PRICE).sort((a, b) => b.n / b.m - a.n / a.m).slice(0, 3);
+  const stockNames = top(stockSet.flatMap(c => c.problems_l.filter(p => p.type === 'stock').map(p => p.missing)).filter(n => n && !/not named|item not/i.test(n)));
+  const trustKinds = top(trustSet.flatMap(c => c.problems_l.filter(p => ['seed_quality', 'input_quality', 'promise_not_kept'].includes(p.type)).map(p => p.type_label)));
+  const cpCombo = top(cropProb.flatMap(c => c.problems_l.filter(p => CROPPROB.includes(p.type)).map(p => (p.crop ? p.crop + ': ' : '') + p.type_label.toLowerCase())));
+
+  const A = [
+    { team: 'Supply', title: 'Farmers asked for items we did not have', set: stockSet,
+      todo: stockNames.length ? `Check stock, or line up a close substitute, for ${lst(stockNames.map(r => r[0]))}. These came up most.` : 'Check which items are missing. The farmers did not name them clearly.',
+      ev: fromProblems(stockSet, p => p.type === 'stock') },
+    { team: 'Logistics', title: 'Delivery trouble: late, missing, cancelled, or not served to the village', set: delSet,
+      todo: 'Check the villages and pin codes where delivery failed. Fix them, or give the farmer a firm delivery date. The table below shows the places farmers named.',
+      ev: fromProblems(delSet, p => p.type === 'delivery') },
+    { team: 'Sales floor', title: 'Farmer was interested but had not ordered', set: interested,
+      todo: `Call these farmers back and help them place the order. Most were pitched ${names(interested.flatMap(c => c.pitch_groups)) || 'nothing specific'}.`, ev: fromCall(interested) },
+    { team: 'Sales floor', title: 'Farmer said "I will decide" or "call me later"', set: later,
+      todo: `Book a call back and ask what the farmer is waiting for. Most were pitched ${names(later.flatMap(c => c.pitch_groups)) || 'nothing specific'}.`, ev: fromCall(later) },
+    { team: 'Sales floor', title: 'Farmer is short of money', set: moneySet,
+      todo: 'Give agents clear payment options to offer, and note when a farmer says money is the limit so the call can be repeated after harvest.', ev: moneySet.flatMap(c => c.stress_l.filter(s => s.theme === 'money').map(s => ({ quote: s.quote, en: s.text }))) },
+    { team: 'Agronomy', title: 'Farmer described a crop disease, pest, weed or growth problem', set: cropProb,
+      todo: `Prepare a short piece of advice and a matching product for the most common ones: ${lst(cpCombo.map(r => r[0]))}. The table at the bottom shows each one.`, ev: fromProblems(cropProb, p => CROPPROB.includes(p.type)) },
+    { team: 'Agronomy', title: 'Fields too dry or too wet', set: dry,
+      todo: 'Do not push seed hard where fields are dry or flooded. Send advice now and call again after the rain. The "More common in" column shows where it hits most.', ev: dry.flatMap(c => c.stress_l.filter(s => s.theme === 'water' || s.theme === 'weather').map(s => ({ quote: s.quote, en: s.text }))) },
+    { team: 'Pricing and policy', title: 'Price was a reason for not buying', set: priceSet,
+      todo: priceProd.length ? `Review the price or offer for ${lst(priceProd.map(g => g.k + ' (price came up in ' + pc(g.n, g.m) + ' of its calls)'))}. ${(() => { if (!D.price_reads) return 'No focused price read is loaded, so how much too high is not known.'; const its = D.price_reads.flatMap(r => r.items), e = its.filter(it => it.expected && typeof it.expected.amount === 'number').length; return 'In the focused price read, farmers named a price they want, were told or paid before for ' + fm(e) + ' of ' + fm(its.length) + ' products, so the size of the gap is shown only for those (see the price section).'; })()}` : 'Review the price or offer for the products listed in section 3.',
+      ex: priceMany },
+    { team: 'Pricing and policy', title: 'Minimum order amount turned farmers away', set: minOrd,
+      todo: 'Check how many farmers are lost to the minimum order rule, and whether small first orders can be allowed.', ex: reasonMany },
+    { team: 'Quality and support', title: 'Failed products, seed that did not do well, promises not kept', set: trustSet,
+      todo: `Find the batches or products behind these problems (${lst(trustKinds.map(r => r[0].toLowerCase()))}) and call the farmers back with a fix.`,
+      ev: fromProblems(trustSet, p => ['seed_quality', 'input_quality', 'promise_not_kept'].includes(p.type)) },
+    { team: 'Quality and support', title: 'Complaint left open', set: openComplaint,
+      todo: 'Give each of these farmers an owner and a date for a fix.', ev: fromCall(openComplaint) },
+    { team: 'Marketing', title: 'Farmers asked about the lucky draw', set: ldAsk,
+      todo: 'Put the draw date, the prize and the rules in the agent script, so the farmer does not have to ask.',
+      ev: ldAsk.flatMap(c => c.asked.filter(a => /lucky|draw/i.test(a.product + ' ' + a.note)).map(a => ({ quote: a.quote, en: a.note }))) },
+    { team: 'Contact centre', title: 'Too many calls, or calls where nobody speaks', set: manyCalls,
+      todo: 'Look at how often the same farmer is called, and at calls that connect with no one speaking.', ev: manyCalls.flatMap(c => c.stress_l.filter(s => s.theme === 'too_many_calls').map(s => ({ quote: s.quote, en: s.text }))) },
+  ].map(a => ({ ...a, n: a.set.length, lost: a.set.filter(c => !c.f_sale_or_order).length, tr: trendOf(a.set) })).sort((a, b) => b.lost - a.lost);
+  A.forEach((a, i) => a.rank = i + 1);
+  const TEAMS = [...new Set(A.map(a => a.team))];
+  let team = 'All';
+
+  // ----- the follow-up list (interested, will decide, or lost to delivery/stock/credit) -----
+  const follow = REAL.filter(c => ['Interested, no order yet', 'Will decide or call back', 'Lost to delivery, stock or credit'].includes(c.bucket));
+  const csv = () => {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const rows = [['date', 'call_id', 'language', 'place', 'how the call ended', 'crops', 'why it did not sell', 'agent pitched', 'farmer asked for', 'summary']]
+      .concat(follow.map(c => [c.date, c.call_id, c.lang, c.place, c.bucket, c.crop_names.join('; '), c.blocker || '', (c.pitched || []).join('; '), c.asked.map(a => a.product).join('; '), c.summary]));
+    const b = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'follow_up_list.csv'; a.click();
+  };
+
+  // ----- detail tables -----
+  const groupRows = ['Interested, no order yet', 'Will decide or call back', 'Lost to delivery, stock or credit'].map(b => follow.filter(c => c.bucket === b));
+  const fg = count(follow.flatMap(c => c.pitch_groups.length ? c.pitch_groups : ['Nothing pitched'])).slice(0, 10).map(([g]) => {
+    const has = c => (c.pitch_groups.length ? c.pitch_groups : ['Nothing pitched']).includes(g);
+    const cs = groupRows.map(r => r.filter(has).length);
+    return [esc(g), ...cs.map(fm), fm(cs[0] + cs[1] + cs[2])];
+  });
+  const placed = delSet.filter(c => c.place && !/not stated/i.test(c.place));
+  const delPlaces = grp(placed, c => c.place).slice(0, 8);
+  const cpRows = grp(REAL.flatMap(c => c.problems_l.filter(p => CROPPROB.includes(p.type) && p.crop).map(p => ({ c, p, crop: p.crop, kind: p.type_label }))), x => x.crop + '||' + x.kind)
+    .filter(g => g.n >= MIN_PROB_ROW).slice(0, 12).map(g => { const cs = [...new Set(g.a.map(x => x.c))]; return [esc(g.k.split('||')[0]), esc(g.k.split('||')[1]), fm(g.n), pc(cs.filter(c => c.f_sale_or_order).length, cs.length), esc(names(cs.flatMap(c => c.pitch_groups), 2) || 'nothing'), exMany(g.a.map(x => x.p), 1)]; });
+
+  function tableRows() {
+    const rows = A.filter(a => team === 'All' || a.team === team);
+    return rows.map(a => [String(a.rank),
+      `<span class="tag blue">${esc(a.team)}</span>${a.n < MIN ? '<span class="tag warn">Watch only: too few calls to act on yet</span>' : ''}<br><b>${esc(a.title)}</b><br><span style="color:var(--ink2)">${esc(a.todo)}</span>`,
+      fm(a.n) + `<br><small style="color:var(--muted)">${sh(a.n, N)} of calls</small>`,
+      fm(a.lost) + `<br><small style="color:var(--muted)">${pc(a.lost, a.n)} of them</small>`,
+      `<span class="tag ${a.tr.cls}">${esc(a.tr.txt)}</span>`, where(a.set), a.ex ? a.ex(a.set.filter(c => !c.f_sale_or_order), 2) : exMany(a.ev, 2)]);
+  }
+  const heads = [['#'], ['Team, what the calls show, and what to do'], ['Calls', 1], ['No sale or order', 1], ['Trend'], ['Where it is biggest'], ['Examples, in the farmer\'s words']];
+  const draw = () => { $('#act-body').innerHTML = tbl(heads, tableRows()); };
+  const chips = () => ['All', ...TEAMS].map(t => `<button class="chip${t === team ? ' on' : ''}" data-team="${esc(t)}">${esc(t)}<span class="c">${t === 'All' ? A.length : A.filter(a => a.team === t).length}</span></button>`).join('');
+
+  el.innerHTML = `
+  <h2>What to do, by team</h2>
+  <p class="lead">Each row is a problem that came up in the calls Claude read, with the action it points to. Every number here comes from those ${fm(ALL.length)} calls, and none from the call tags.</p>
+  ${howto(`Rows are ranked by how many calls had the problem and ended with no sale or order within a day. "Trend" compares the first ${W} days with the last ${W} days, and shows a rise or fall only when it is bigger than what chance alone would give. ${oddDays.length ? lst(oddDays.map(fmtD)) + (oddDays.length > 1 ? ' have' : ' has') + ' a money or trust share above every other day by more than 2 points, and the trend windows still include ' + (oddDays.length > 1 ? 'them' : 'it') + '. ' : ''}A row with fewer than ${MIN} calls is marked "Watch only". One call can sit in several rows. Pick a team to see only its rows.`,
+    `The three biggest are: ${lst(A.slice(0, 3).map(a => a.title.toLowerCase() + ' (' + fm(a.lost) + ' calls with no sale)'))}.`)}
+  <div class="chips" id="act-chips">${chips()}</div>
+  <div class="card actwrap" style="overflow:auto" id="act-body"></div>
+  <p class="note">The base is ${fm(N)} real farmer conversations. The sample is spread across each day, so the counts show the pattern, and the real totals are larger. The "what to do" lines are suggestions drawn from the calls. A team should check them before acting.</p>
+
+  <h2>Follow-up list, by product pitched</h2>
+  ${howto('Each row is a product group the agent pitched in calls where the farmer was interested but had not ordered, said they would decide later, or the sale was lost to delivery, stock or credit. "Nothing pitched" means the agent offered no product. The download has one line per call, with the call id so the team can find the farmer.', `${fm(follow.length)} calls are on the list. ${fm(groupRows[0].length)} farmers were interested, ${fm(groupRows[1].length)} said they would decide, and ${fm(groupRows[2].length)} were lost to delivery, stock or credit.`)}
+  <div class="card" style="overflow:auto">${tbl([['Pitched'], ['Interested, no order yet', 1], ['Will decide or call back', 1], ['Lost to delivery, stock or credit', 1], ['All three', 1]], fg)}
+    <p class="note"><button class="chip" id="act-csv">Download the follow-up list (CSV, ${fm(follow.length)} calls)</button></p></div>
+
+  <h2>Delivery trouble, by place</h2>
+  ${howto('Each row is a place the farmer named in a call that had a delivery problem. Most farmers did not name a place, so this is a partial view.', `${fm(delSet.length)} calls had a delivery problem and ${fm(placed.length)} of them name a place.`)}
+  <div class="card" style="overflow:auto">${delPlaces.length ? tbl([['Place'], ['Calls', 1], ['What the farmer said']], delPlaces.map(g => [esc(g.k), fm(g.n), exMany(g.a.flatMap(c => c.problems_l.filter(p => p.type === 'delivery').map(p => ({ quote: p.quote, en: p.text }))), 2)])) : '<div class="empty">No places named.</div>'}</div>
+
+  <h2>Crop problems to prepare advice for</h2>
+  ${howto('Each row is a crop and a kind of problem the farmer raised (disease, pests, weeds or growth trouble). "Sold or ordered" is the share of those calls that ended in a sale or an order within a day. "Agents pitched" shows the product groups pitched most often in those calls. Rows with fewer than ${MIN_PROB_ROW} problems are left out.', `${fm(cropProb.length)} calls (${pc(cropProb.length, N)}) had such a problem.`)}
+  <div class="card" style="overflow:auto">${cpRows.length ? tbl([['Crop'], ['Problem'], ['Problems told', 1], ['Sold or ordered', 1], ['Agents pitched'], ['In the farmer\'s words']], cpRows) : '<div class="empty">No row has 8 problems.</div>'}</div>`;
+  draw();
+  $('#act-chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; team = b.dataset.team; $('#act-chips').innerHTML = chips(); draw(); });
+  $('#act-csv').addEventListener('click', csv);
+  return A;
+})();
+
+/* ---------- HOW FAR TO TRUST ---------- */
+(function () {
+  const el = $('#t-trust'); const T = D.trust;
+  if (!T) { el.innerHTML = '<div class="empty">Call-tag data not loaded.</div>'; return; }
+  const p = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
+  const fl = n => T.flags.find(r => r.name === n) || { read: 0, tag: 0, both: 0 };
+  const priceTag = fl('Pricing concern').tag, priceRead = fl('Pricing concern').read, ldBoth = fl('Lucky draw pitched').both, ldRead = fl('Lucky draw pitched').read;
+  const soldL = T.lead['Sold on the call'], noL = T.lead['Not interested now'];
+  const leadNotice = (soldL && noL) ? `${p(soldL.Hot, soldL.n)} of calls that ended in a sale are tagged Hot, and ${p(noL.Cold, noL.n)} of "not interested now" calls are tagged Cold, ${(soldL.Hot / soldL.n >= 0.7 && noL.Cold / noL.n >= 0.7) ? 'so the tag is a fair quick measure of interest.' : 'so the tag is only a rough measure of interest.'}` : '';
+  const weakCrops = T.crops.filter(r => r.read >= 30 && r.tag_agrees / r.read < WEAK_SHARE).map(r => r.crop.toLowerCase());
+  const trustSummary = (soldL && noL) ? `${(soldL.Hot / soldL.n >= 0.7 && noL.Cold / noL.n >= 0.7) ? 'The tag tracks interest well' : 'The tag tracks interest only roughly'}: ${p(soldL.Hot, soldL.n)} of sales are tagged Hot and ${p(noL.Cold, noL.n)} of "not interested now" calls are tagged Cold. ${weakCrops.length ? 'For ' + lst(weakCrops) + ' it names the crop in fewer than ' + Math.round(100 * WEAK_SHARE) + '% of the calls where Claude found it. ' : ''}${priceTag > priceRead ? 'It says price in more calls (' + fm(priceTag) + ') than the calls where price was a reason for not buying (' + fm(priceRead) + '). ' : ''}The tag has no field for money stress, trust problems or why a sale was lost.` : '';
+  const cropRows = T.crops.map(r => `<tr><td>${esc(r.crop)}</td><td class="n">${fm(r.read)}</td><td class="n">${fm(r.tag_agrees)} <small>${p(r.tag_agrees, r.read)}</small></td><td class="n">${fm(r.tag_blank)} <small>${p(r.tag_blank, r.read)}</small></td><td class="n">${fm(r.tag_only)}</td></tr>`).join('');
+  const flagRows = T.flags.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${fm(r.read)}</td><td class="n">${fm(r.tag)}</td><td class="n">${fm(r.both)} <small>${p(r.both, r.read)} of read</small></td></tr>`).join('');
+  const leadRows = Object.entries(T.lead).filter(([, v]) => v.n).map(([b, v]) => `<tr><td>${esc(b)}</td><td class="n">${fm(v.n)}</td><td class="n">${p(v.Hot, v.n)}</td><td class="n">${p(v.Warm, v.n)}</td><td class="n">${p(v.Cold, v.n)}</td></tr>`).join('');
+  el.innerHTML = `
+  <h2>How far to trust each source</h2>
+  <p class="lead">We have two views of the same calls: the call tags (every call, shallow) and Claude's full read (a sample, deep). Here they are compared on the ${T.n.toLocaleString()} farmer calls that have both.</p>
+  ${howto('Each table lines up what Claude found in the call against what the call tag says for the same calls.', trustSummary)}
+  <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Crops: does the call tag name the crop Claude found?</h3>
+    ${howto('"Read" is the number of calls where Claude found the farmer talking about the crop. "Tag agrees" is how many of those the tag also names. "Tag blank" is how many the tag leaves empty or "Not discussed". "Tag only" is calls where the tag names the crop but Claude did not find it.', `Share of the calls where Claude found the crop that the tag also names: ${lst(T.crops.map(r => r.crop.split(' (')[0].toLowerCase() + ' ' + Math.round(100 * r.tag_agrees / Math.max(1, r.read)) + '%'))}. Where the share is low, the tag misses that crop.`)}
+    <table><thead><tr><th>Crop</th><th class="n">Read</th><th class="n">Tag agrees</th><th class="n">Tag blank</th><th class="n">Tag only</th></tr></thead><tbody>${cropRows}</tbody></table></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Yes or no questions</h3>
+    ${howto('For each question: how many calls Claude says yes, how many the tag says yes, and how many are yes in both.', `The pricing-concern tag is yes in ${fm(priceTag)} calls, but Claude found price was a reason for not buying in ${fm(priceRead)}. The tag mostly means price was raised or discussed. For the lucky draw the tag and Claude agree on ${pc(ldBoth, ldRead)} of the calls Claude found.`)}
+    <table><thead><tr><th>Question</th><th class="n">Claude says yes</th><th class="n">Tag says yes</th><th class="n">Both</th></tr></thead><tbody>${flagRows}</tbody></table></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Does "interest" in the tag match how the call ended?</h3>
+    ${howto('Each row is how Claude says the call ended. The columns are the share of those calls the tag marks Hot, Warm or Cold.', leadNotice)}
+    <table><thead><tr><th>How the call ended</th><th class="n">Calls</th><th class="n">Hot</th><th class="n">Warm</th><th class="n">Cold</th></tr></thead><tbody>${leadRows}</tbody></table></div>`;
+})();
+
+/* ---------- ALL CALLS ---------- */
+(function () {
+  const el = $('#t-calls');
+  const buckets = ['All', ...count(ALL.map(c => c.bucket)).map(r => r[0])];
+  const crops = ['All', ...count(REAL.flatMap(c => c.crop_names)).map(r => r[0])];
+  const langs = ['All', ...new Set(ALL.map(c => c.lang))];
+  el.innerHTML = `<h2>Browse all ${fm(ALL.length)} calls read</h2><p class="lead">Search and filter. Each card is one call, read in full.</p>
+  ${howto('Type a word, or choose a crop, an outcome or a language. The cards below update. The count shows how many calls match.', 'Try searching a word like "delivery", "cheating", "water" or "Pioneer" to find the calls behind any number in this dashboard.')}
+  <div class="filters"><input type="search" id="q" placeholder="Search words in the summary or quote">
+   <select id="fc">${crops.map(x => `<option>${esc(x)}</option>`).join('')}</select>
+   <select id="fb">${buckets.map(x => `<option>${esc(x)}</option>`).join('')}</select>
+   <select id="fl">${langs.map(x => `<option>${esc(x)}</option>`).join('')}</select>
+   <span class="note" id="cnt" style="margin:0"></span></div><div class="grid two" id="list"></div>`;
+  const run = () => {
+    const q = $('#q').value.toLowerCase(), fc = $('#fc').value, fb = $('#fb').value, fl = $('#fl').value;
+    const rows = ALL.filter(c => (fc === 'All' || c.crop_names.includes(fc)) && (fb === 'All' || c.bucket === fb) && (fl === 'All' || c.lang === fl) &&
+      (!q || (c.summary + ' ' + (c.quote || '') + ' ' + (c.quote_en || '') + ' ' + (c.blocker || '')).toLowerCase().includes(q)));
+    $('#cnt').textContent = fm(rows.length) + ' calls match';
+    $('#list').innerHTML = rows.slice(0, 20).map(c => callCard(c)).join('') + (rows.length > 20 ? `<div class="note">Showing 20 of ${fm(rows.length)}. Narrow the search to see the rest.</div>` : '') || '<div class="empty">No calls match.</div>';
+  };
+  ['q', 'fc', 'fb', 'fl'].forEach(i => $('#' + i).addEventListener('input', run));
+  run();
+})();
+
+
+/* ---------- GROUP CHROME: question strip, source chips, jump links ---------- */
+(function () {
+  const nRead = ALL.length.toLocaleString(), nReal = N.toLocaleString();
+  const SRC = {
+    read: `<span class="src read">Source: calls Claude read in full · ${nRead} calls</span>`,
+    tags: `<span class="src tags">Source: call tags on every call · ${D.disp ? D.disp.total.toLocaleString() : ''} calls</span>`,
+    both: `<span class="src both">Source: both, side by side</span>`
+  };
+  const G = {
+    start: { q: 'How did the month go, in one page?', sub: [['t-overview', 'The month in numbers', 'read']] },
+    actions: { q: 'What should each team do about it?', sub: [['t-actions', 'What to do, by team', 'read']] },
+    sales: { q: 'Did farmers buy, and why or why not?', sub: [['t-sales', 'How calls ended, and why', 'read'], ['t-price', 'Price: where it stopped the sale', 'read'], ['t-gaps', 'Sales we lost and could win back', 'read']] },
+    products: { q: 'What do agents push, and what do farmers ask for?', sub: [['t-products', 'Products pitched and asked', 'read']] },
+    farmers: { q: 'What do farmers say about their crops, problems and stress?', sub: [['t-crops', 'Crop by crop', 'read'], ['t-stress', 'Problems and stress', 'read']] },
+    days: { q: 'How did it change from day to day?', sub: [['t-month', 'Every call, from call tags', 'tags'], ['t-trends', 'From calls Claude read', 'read']] },
+    evidence: { q: 'How far can we trust it, and where is the proof?', sub: [['t-trust', 'Call tags against Claude\'s reads', 'both'], ['t-calls', 'Browse every call read', 'read']] }
+  };
+  const P = (n, d) => d ? Math.round(100 * n / d) + '%' : '0%';
+  const cnt = a => { const m = {}; a.forEach(x => m[x] = (m[x] || 0) + 1); return Object.entries(m).sort((x, y) => y[1] - x[1]); };
+  const langRate = (l, f) => { const r = REAL.filter(c => c.lang === l); return r.length ? P(r.filter(c => c[f]).length, r.length) : null; };
+  const STORY = {
+    start: () => {
+      const cb = REAL.filter(c => c.f_callback).length, ni = REAL.filter(c => c.bucket === 'Not interested now').length;
+      const ldc = REAL.filter(c => c.f_ld), oth = REAL.filter(c => !c.f_ld);
+      return [
+        `Out of ${fm(N)} real farmer calls, ${P(sum(REAL, c => c.f_sold), N)} ended in a sale on the call and ${P(sum(REAL, c => c.has_order), N)} were followed by an order within a day.`,
+        `${P(cb, N)} were undecided, said they would call back, or were interested but had not ordered, and ${P(ni, N)} were not interested now.`,
+        `Water or rain shortage was raised in ${P(sum(REAL, c => c.f_water), N)} of calls: ${[['Marathi'], ['Gujarati'], ['Hindi']].map(([l]) => langRate(l, 'f_water') ? langRate(l, 'f_water') + ' of ' + l + ' calls' : null).filter(Boolean).join(', ')}.`,
+        `The lucky draw was pitched in ${P(ldc.length, N)} of calls. ${P(ldc.filter(c => c.has_order).length, ldc.length)} of those calls had an order within a day, against ${P(oth.filter(c => c.has_order).length, oth.length)} of the other calls.`,
+        `${P(sum(REAL, c => c.f_delivery || c.f_stock), N)} of calls hit a delivery or stock problem, and ${P(sum(REAL, c => c.f_trust), N)} raised a trust problem or a failed product.`];
+    },
+    actions: () => {
+      const A = ACT, big = A.slice(0, 3), up = A.filter(a => /^Rising/.test(a.tr.txt)), watch = A.filter(a => a.n < 20);
+      return [
+        `${A.length} problems were found in the calls Claude read, each with a team to act on it.`,
+        `The three biggest by calls with no sale or order: ${lst(big.map(a => a.title.toLowerCase() + ' (' + fm(a.lost) + ' calls, ' + a.team + ')'))}.`,
+        up.length ? `Rising between the first and last days: ${lst(up.map(a => a.title.toLowerCase()))}.` : 'None of the problems rose or fell by more than chance between the first and last days.',
+        watch.length ? `${lst(watch.map(a => a.title.toLowerCase()))}: too few calls to act on yet.` : ''].filter(Boolean);
+    },
+    sales: () => {
+      const rr = window.__reasonRows || [], ns = window.__notSold || 1;
+      const b = k => sum(REAL, c => c.bucket === k);
+      const wp = REAL.filter(c => c.pitch_items.some(i => i.group === 'WHEAT' || i.group === 'RESEARCH WHEAT'));
+      return [
+        `${P(sum(REAL, c => c.f_sold), N)} of farmer calls ended in a sale on the call, and ${P(sum(REAL, c => c.has_order), N)} had an order within a day.`,
+        `For calls that did not end in a sale, the three most common reasons were ${lst(rr.slice(0, 3).map(r => r[0].toLowerCase() + ' (' + P(r[1], ns) + ')'))}.`,
+        `${fm(b('Lost to delivery, stock or credit'))} calls were lost to delivery, stock or credit, ${fm(b('Price held them back'))} to price, and ${fm(b('Complaint left open'))} ended as a complaint left open.`,
+        `Price came up in ${P(sum(REAL, c => c.f_price_any), N)} of the calls Claude read. It was the main reason for not buying in ${P(sum(REAL, c => c.bucket === 'Price held them back'), N)} and part of the reason in ${P(sum(REAL, c => c.f_price), N)}. ${P(wp.filter(c => c.f_price).length, wp.length)} of the calls that pitched wheat seed ran into price.`];
+    },
+    products: () => {
+      const side = k => cnt(REAL.flatMap(c => c[k + '_groups'])), pf = side('pitch'), af = side('ask');
+      const named = cnt(REAL.flatMap(c => c.pitch_items.filter(i => !/not named/.test(i.name)).map(i => i.name)));
+      const unnamed = REAL.filter(c => c.ask_items.some(i => /variety not named/.test(i.name))).length;
+      const ldAsk = REAL.filter(c => c.ask_groups.includes('Lucky draw offer')).length, ldP = REAL.filter(c => c.f_ld).length;
+      return [
+        `Agents pitched most often: ${lst(pf.slice(0, 3).map(r => r[0] + ' (' + P(r[1], N) + ' of calls)'))}.`,
+        `Farmers asked for most often: ${lst(af.slice(0, 3).map(r => r[0] + ' (' + P(r[1], N) + ' of calls)'))}.`,
+        named[0] ? `The most pitched named product was ${named[0][0]} (${fm(named[0][1])} calls).` : '',
+        `Farmers asked for a seed without naming a variety in ${P(unnamed, N)} of calls.`,
+        `The lucky draw was pitched in ${fm(ldP)} calls and raised by the farmer in ${fm(ldAsk)}.`].filter(Boolean);
+    },
+    farmers: () => {
+      const cr = cnt(REAL.flatMap(c => c.crop_names)), pr = cnt(REAL.flatMap(c => [...new Set(c.problems_l.map(p => p.type_label))])).filter(r => r[0] !== 'Other problem'), th = cnt(REAL.flatMap(c => [...new Set(c.stress_l.map(s => s.theme_label))]));
+      return [
+        `The crops mentioned most often were ${lst(cr.slice(0, 3).map(r => r[0] + ' (' + P(r[1], N) + ' of calls)'))}. ${fm(cr.length)} crops came up in all.`,
+        `The most common crop problems were ${lst(pr.slice(0, 3).map(r => r[0].toLowerCase() + ' (' + P(r[1], N) + ')'))}.`,
+        `The most common other worries were ${lst(th.slice(0, 3).map(r => r[0].toLowerCase() + ' (' + P(r[1], N) + ')'))}.`,
+        `Water or rain shortage was raised in ${langRate('Marathi', 'f_water')} of Marathi calls and ${langRate('Hindi', 'f_water')} of Hindi calls.`];
+    },
+    days: () => {
+      const M = D.disp, out = [];
+      if (M) { const ns = M.days.map(d => d.n).sort((a, b) => a - b), med = ns[Math.floor(ns.length / 2)];
+        out.push(`Every call: ${fm(M.total)} farmer calls over 44 seconds from ${fmtD(M.days[0].date)} to ${fmtD(M.days[M.days.length - 1].date)}, about ${fm(med)} on a typical day.`);
+        const mv = moveText(M.days, [['Lucky draw offer discussed', d => d.lucky.p], ['Water stress as the crop issue', d => d.water.p], ['Tagged pricing concern', d => d.price.p], ['Calls tagged Hot interest', d => d.hot.p]], MIN_MOVE_TAG);
+        if (mv.length) out.push('In the call tags (first three days compared with the last three): ' + mv.join('; ') + '.'); }
+      const rv = moveText(D.days, D.trend_metrics.map(([k, tt]) => [tt, d => d.m[k].p]), MIN_MOVE_READ);
+      out.push(rv.length ? 'In the calls Claude read (first three days compared with the last three): ' + rv.join('; ') + '.' : 'In the calls Claude read, no measure moved by more than ' + MIN_MOVE_READ + ' points.');
+      const nr = D.days.map(d => d.n); out.push(`The read charts use ${fm(Math.min(...D.days.map(d => d.n_all)))} to ${fm(Math.max(...D.days.map(d => d.n_all)))} calls read per day, so one day's share is accurate to about ±${Math.round(98 / Math.sqrt(Math.max(...nr)))} points${Math.round(98 / Math.sqrt(Math.max(...nr))) === Math.round(98 / Math.sqrt(Math.min(...nr))) ? '' : ' on the larger days and ±' + Math.round(98 / Math.sqrt(Math.min(...nr))) + ' on the smaller days'}.`);
+      return out;
+    },
+    evidence: () => {
+      const T = D.trust; if (!T) return [];
+      const must = T.crops.find(r => r.crop === 'Mustard'), fl = n => T.flags.find(r => r.name === n);
+      const s = T.lead['Sold on the call'], ni = T.lead['Not interested now'], pr = fl('Pricing concern');
+      return [
+        `${fm(ALL.length)} calls were read in full, ${fm(N)} of them real farmer conversations.`,
+        s && ni ? `The call tag matches how calls ended well: ${P(s.Hot, s.n)} of sales are tagged Hot and ${P(ni.Cold, ni.n)} of "not interested now" calls are tagged Cold.` : '',
+        must ? `The tag names mustard in ${P(must.tag_agrees, must.read)} of the mustard calls Claude found.` : '',
+        pr ? `The pricing-concern tag is yes in ${fm(pr.tag)} calls, but Claude found price was a reason for not buying in ${fm(pr.read)}.` : '',
+        `Every quote in this dashboard is a real line from a call, checked against the transcript.`].filter(Boolean);
+    }
+  };
+  $('#srclegend').innerHTML = `Every heading shows where its numbers come from: <span class="src read">Claude read</span> = calls Claude read in full (${fm(ALL.length)} calls, a sample) · <span class="src tags">Call tags</span> = labels the call system saves on every call (${D.disp ? fm(D.disp.total) : ''} calls, no sampling).`;
+  Object.entries(G).forEach(([k, g]) => {
+    const sec = $('#g-' + k); if (!sec) return;
+    const jump = g.sub.length > 1 ? `<div class="jump">On this page: ${g.sub.map(([id, lab]) => `<a href="#${id}" data-j="${id}">${esc(lab)}</a>`).join('')}</div>` : '';
+    const st = STORY[k] ? STORY[k]() : []; const story = st.length ? `<div class="story"><div class="sh">The story in short</div><ul>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+    sec.insertAdjacentHTML('afterbegin', `<div class="qstrip"><div class="qq">${esc(g.q)}</div>${story}${jump}</div>`);
+    g.sub.forEach(([id, lab, src]) => {
+      const d = $('#' + id); if (!d) return; d.classList.add('blk');
+      const NAME = { read: 'Claude read', tags: 'Call tags', both: 'Tags and reads' };
+      const decorate = () => {
+        if (!d.querySelector(':scope > .subhead')) d.insertAdjacentHTML('afterbegin', `<div class="subhead"><span class="subname">${esc(lab)}</span>${SRC[src]}</div>`);
+        d.querySelectorAll('h2, .card:not(.find) > h3').forEach(h => {
+          if (h.querySelector('.src')) return;
+          const tx = h.textContent; let s = src;
+          if (src === 'both') s = /By product named|^By crop$|By offer and by call type/i.test(tx) ? 'tags' : /Claude read:|in the calls Claude read/i.test(tx) ? 'read' : 'both';
+          h.insertAdjacentHTML('beforeend', `<span class="src ${s}" style="margin-left:10px;vertical-align:middle">${NAME[s]}</span>`);
+        });
+      };
+      decorate();
+      new MutationObserver(() => { if (!d.querySelector(':scope > .subhead')) decorate(); }).observe(d, { childList: true });
+    });
+  });
+  document.addEventListener('click', e => { const a = e.target.closest('a[data-j]'); if (!a) return; e.preventDefault(); const d = $('#' + a.dataset.j); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+})();
+
+/* numbers the page computed, written into the page so scripts/audit_dashboard.py can recount them from the raw reads */
+document.body.insertAdjacentHTML('beforeend', '<script type="application/json" id="audit-json">' + JSON.stringify({
+  n_all: ALL.length, n_real: N, shops: SHOPS, unclear: UNCLEAR,
+  sold: sold.length, order: orders.length, sale_or_order: saleOrOrder.length, callback: callback.length, water: water.length, rain: rain.length, money: money.length, trust: trust.length,
+  ld: ld.length, delivery: delivery.length, stock: stock.length, price: priceHold.length,
+  days: D.days.map(d => [d.date, d.n_all, d.n]), crops: count(REAL.flatMap(c => c.crop_names)).slice(0, 5),
+  actions: ACT.map(a => [a.title, a.n, a.lost]), price: PRICEX
+}).replace(/</g, '\\u003c') + '</' + 'script>');
+
+show((location.hash || '#start').slice(1) in Object.fromEntries(TABS) ? (location.hash || '#start').slice(1) : 'start');
+</script>
+</body>
+</html>

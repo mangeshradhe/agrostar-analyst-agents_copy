@@ -20,3 +20,12 @@ lmd_delivery_call_analysis/dashboard/lmd_call_dashboard.html
 lmd_delivery_call_analysis/dashboard/lmd_sales_transcripts.js
 lmd_delivery_call_analysis/dashboard/lmd_partner_funnel.html
 lmd_delivery_call_analysis/dashboard/save_an_order.html
+
+# B2C sales-call work (coaching + farmer voice): extracted calls, transcripts, reads and rendered dashboards hold
+# farmer quotes, call ids and order data. Rebuild locally with the scripts. Never commit.
+b2c_sales_coaching/output/
+b2c_sales_coaching/dashboard/coaching_dashboard.html
+b2c_sales_coaching/dashboard/coaching_transcripts.js
+b2c_sales_coaching/agent_map.csv
+b2c_oct_signals/output/
+b2c_oct_signals/dashboard/farmer_voice_dashboard.html

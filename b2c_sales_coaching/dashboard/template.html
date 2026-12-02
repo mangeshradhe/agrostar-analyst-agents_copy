@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales coaching</title>
+<style>
+:root{
+  color-scheme:light only;
+  --bg:#f9f9f7; --surface:#fcfcfb; --raise:#ffffff; --ink:#0b0b0b; --ink2:#52514e; --muted:#6f6d67; --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+  --accent:#2a78d6; --accent-ink:#184f95; --accent-soft:rgba(42,120,214,.10); --accent-soft2:rgba(42,120,214,.18);
+  --good:#0ca30c; --good-text:#006300; --good-soft:rgba(12,163,12,.10);
+  --crit:#d03b3b; --crit-text:#a82a2a; --crit-soft:rgba(208,59,59,.10);
+  --norm:#ec835a; --norm-text:#9a4219; --norm-soft:rgba(236,131,90,.14);
+  --low:#6f6d67; --low-soft:rgba(111,109,103,.12);
+  --shadow:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.04);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:96px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.muted{color:var(--muted)} .ink2{color:var(--ink2)}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.top-in{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.2}
+.brand b{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.brand span{font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;gap:4px;background:var(--low-soft);padding:4px;border-radius:12px}
+.tab{border:0;background:transparent;padding:7px 14px;border-radius:9px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--raise);color:var(--ink);box-shadow:var(--shadow)}
+.tab .n{margin-left:6px;font-size:12px;color:var(--muted);font-weight:600}
+.spacer{flex:1}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl label{font-size:12.5px;color:var(--muted)}
+select,.btn{background:var(--raise);border:1px solid var(--border);border-radius:10px;padding:7px 12px}
+.btn{font-weight:600}
+.btn:hover,select:hover{border-color:var(--axis)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.small{padding:4px 10px;font-size:13px;border-radius:8px}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--raise);display:grid;place-items:center}
+
+main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
+section[hidden]{display:none}
+.grid{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.card h3{font-size:15px}
+.card .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+
+/* verdict */
+.verdict{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:stretch}
+.hero{padding:26px 28px;display:flex;flex-direction:column;gap:12px;border-radius:20px}
+.hero .eyebrow{font-size:12.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px 4px 10px;font-weight:650;font-size:13.5px;width:max-content}
+.pill.good{background:var(--good-soft);color:var(--good-text)} .pill.bad{background:var(--crit-soft);color:var(--crit-text)}
+.pill.flat{background:var(--low-soft);color:var(--ink2)} .pill.early{background:var(--accent-soft);color:var(--accent-ink)}
+.hero h2{font-size:30px;line-height:1.18;letter-spacing:-.025em;font-weight:700;max-width:22ch}
+.hero p{margin:0;color:var(--ink2);max-width:60ch}
+.hero-fig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.hero-fig .big{font-size:56px;font-weight:700;letter-spacing:-.035em;line-height:1}
+.hero-fig .of{color:var(--muted);font-size:14px}
+
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kpi .lab{font-size:13px;color:var(--ink2)}
+.kpi .val{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.kpi .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.delta{font-size:12.5px;font-weight:650;display:inline-flex;align-items:center;gap:3px}
+.delta.good{color:var(--good-text)} .delta.bad{color:var(--crit-text)} .delta.flat{color:var(--muted)}
+.kpi .note{font-size:12px;color:var(--muted)}
+
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* segmented */
+.seg{display:inline-flex;background:var(--low-soft);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--raise);color:var(--ink);box-shadow:var(--shadow)}
+
+.tiercard{text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px}.tiercard:hover{border-color:var(--axis)}
+.chip.t{background:transparent;border:1px solid var(--border);color:var(--muted);padding:1px 7px}
+/* funnel */
+.funnel{display:flex;flex-direction:column;gap:10px}
+.frow{display:grid;grid-template-columns:150px 1fr 120px;gap:12px;align-items:center}
+.frow .fl{font-size:13.5px;color:var(--ink2)} .frow .fl b{color:var(--ink);font-weight:650;display:block}
+.frow .fv{text-align:right;font-size:13.5px}
+.fbar{height:22px;background:var(--low-soft);border-radius:6px;position:relative;overflow:hidden}
+.fbar i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--accent)}
+.fbar i.sig{background:var(--norm)}
+.callout{margin-top:14px;padding:12px 14px;background:var(--accent-soft);border-radius:12px;color:var(--ink);font-size:14px}
+.callout b{font-weight:700}
+.progress{margin-top:12px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.progress .bar{flex:1;height:6px;background:var(--low-soft);border-radius:4px;overflow:hidden;max-width:220px}
+.progress .bar i{display:block;height:100%;background:var(--good)}
+
+/* bars list */
+.blist{display:flex;flex-direction:column;gap:2px}
+.brow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(90px,1fr) 62px 54px;gap:12px;align-items:center;padding:8px 8px;border-radius:10px;border:0;background:transparent;text-align:left;width:100%}
+button.brow:hover{background:var(--low-soft)}
+.brow .nm{font-size:14px;min-width:0}
+.brow .nm small{display:block;color:var(--muted);font-size:12px}
+.brow .track{height:10px;background:var(--low-soft);border-radius:5px;position:relative}
+.brow .track i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.brow .v{text-align:right;font-weight:650;font-size:14px}
+.brow .d{text-align:right;font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:650;white-space:nowrap}
+.chip.HIGH{background:var(--crit-soft);color:var(--crit-text)}
+.chip.NORMAL{background:var(--norm-soft);color:var(--norm-text)}
+.chip.LOW{background:var(--low-soft);color:var(--ink2)}
+.chip.pos{background:var(--good-soft);color:var(--good-text)}
+.chip.neutral{background:var(--low-soft);color:var(--ink2)}
+.chip.risk{background:transparent;border:1px solid var(--border);color:var(--muted);font-weight:600}
+
+/* table */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--grid)}
+tr:last-child td{border-bottom:0}
+th.r,td.r{text-align:right}
+.tbl-wrap{overflow:auto}
+
+/* coach list */
+.alist{display:flex;flex-direction:column;gap:10px}
+.arow{display:grid;grid-template-columns:34px minmax(150px,1.2fr) minmax(120px,1fr) minmax(160px,1.6fr) 110px auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.arow.few{opacity:.72}
+.rank{width:30px;height:30px;border-radius:50%;background:var(--low-soft);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--ink2)}
+.arow:nth-child(-n+3) .rank{background:var(--norm-soft);color:var(--norm-text)}
+.aname{font-weight:650}
+.aname small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+.rate{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.rate small{font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.badge-rep{background:var(--crit-soft);color:var(--crit-text)}
+
+/* playbook */
+.pb{border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.pb+.pb{margin-top:10px}
+.pb>button{width:100%;text-align:left;border:0;background:transparent;padding:14px 16px;display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center}
+.pb>button:hover{background:var(--low-soft)}
+.pb .t{font-weight:650}
+.pb .t small{display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:1px}
+.pb .chev{transition:transform .15s;color:var(--muted)}
+.pb[data-open="true"] .chev{transform:rotate(90deg)}
+.pb .body{display:none;padding:2px 16px 16px;border-top:1px solid var(--grid)}
+.pb[data-open="true"] .body{display:block}
+.pbg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.pbg h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.pbg ul,.pbg ol{margin:0;padding-left:18px;color:var(--ink2);font-size:14px}
+.pbg li+li{margin-top:4px}
+.say{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.say div+div{margin-top:6px}
+.say em{font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-ink);display:block}
+
+/* heat */
+.heat{border-collapse:separate;border-spacing:3px;width:max-content;min-width:0}
+.heat th{padding:4px 6px;font-size:12px;vertical-align:bottom}
+.heat th.rot{height:128px;vertical-align:bottom;padding:0 2px;width:30px}
+.heat th.rot div{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:12px;color:var(--ink2);margin:0 auto}
+.heat td{padding:0;border:0}
+.heat td.name{padding:6px 14px 6px 0;white-space:nowrap;min-width:190px;font-weight:600;position:sticky;left:0;background:var(--surface);z-index:1}
+.heat td.name button{border:0;background:none;padding:0;font-weight:600;text-align:left}
+.heat td.name button:hover{color:var(--accent)}
+.cell{width:30px;height:28px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:650}
+.cell.z{background:var(--low-soft);color:transparent}
+.legend{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.legend .sw{width:26px;height:10px;border-radius:3px}
+
+/* call cards */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.filters .f{display:flex;flex-direction:column;gap:4px}
+.filters label{font-size:12.5px;color:var(--muted)}
+.callcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);position:relative}
+.callcard+.callcard{margin-top:12px}
+.callcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--low)}
+.callcard.HIGH::before{background:var(--crit)} .callcard.NORMAL::before{background:var(--norm)} .callcard.POS::before{background:var(--good)}
+.cc-head{padding:16px 18px 6px 22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cc-head .who{font-weight:650}
+.cc-head .meta{color:var(--muted);font-size:13px}
+.cc-body{padding:4px 18px 14px 22px}
+.cc-story{color:var(--ink2);margin:6px 0 12px}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:start;margin-bottom:12px}
+.pbtn{width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.pbtn:hover{filter:brightness(1.08)}
+.pbtn.ghost{background:var(--accent-soft2);color:var(--accent-ink)}
+.pbtn svg{width:16px;height:16px;fill:currentColor}
+.ev .what{font-weight:600;font-size:14.5px}
+.ev .q{margin-top:4px;font-size:13.5px;color:var(--ink2)}
+.ev .q button{border:0;background:var(--low-soft);border-radius:8px;padding:3px 9px;margin:3px 6px 0 0;text-align:left;color:var(--ink);display:inline-flex;gap:7px;align-items:center;max-width:100%}
+.ev .q button:hover{background:var(--accent-soft)}
+.ev .q button span.t{color:var(--accent-ink);font-weight:700;font-size:12px;flex:none}
+.ev .q button span.x{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.how{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:14px;margin-top:6px}
+.how b{font-weight:700}
+.cc-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.trbox{margin-top:12px;border:1px solid var(--grid);border-radius:12px;max-height:340px;overflow:auto;background:var(--bg)}
+.turn{display:grid;grid-template-columns:48px 62px 1fr;gap:8px;padding:6px 10px;font-size:13.5px;border-bottom:1px solid var(--grid);cursor:pointer}
+.turn:hover{background:var(--low-soft)}
+.turn:last-child{border-bottom:0}
+.turn .ts{color:var(--muted);font-variant-numeric:tabular-nums}
+.turn .sp{font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.turn.A .sp{color:var(--accent-ink)}
+.turn.hit{background:var(--norm-soft)}
+.turn.now{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.items{font-size:13px;color:var(--ink2);margin-top:8px}
+.items span{display:inline-block;background:var(--low-soft);border-radius:8px;padding:2px 8px;margin:0 6px 6px 0}
+
+/* player */
+#player{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);transition:transform .25s;width:min(760px,calc(100% - 24px));background:var(--raise);border:1px solid var(--border);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:12px 16px;z-index:50;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+#player.on{transform:translate(-50%,0)}
+#player .pbtn{width:46px;height:46px}
+#player .ttl{font-weight:650;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .scrub{display:flex;align-items:center;gap:10px;margin-top:4px}
+#player input[type=range]{flex:1;accent-color:var(--accent);height:4px}
+#player .tm{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:84px;text-align:right}
+#player .acts{display:flex;gap:6px;align-items:center}
+
+/* drawer */
+#drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--bg);border-left:1px solid var(--border);transform:translateX(102%);transition:transform .25s;z-index:45;overflow:auto;padding:22px}
+body.drawer-on #drawer{transform:none} body.drawer-on #drawer-bg{opacity:1;pointer-events:auto}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.dh h2{font-size:22px}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.statrow .kpi{padding:12px 14px}.statrow .kpi .val{font-size:24px}
+
+#tip{position:fixed;pointer-events:none;z-index:60;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.4;opacity:0;transition:opacity .08s;max-width:280px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#tip b{font-size:14px;font-weight:700;display:block}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.foot{margin-top:28px;color:var(--muted);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}
+.note-banner{background:var(--accent-soft);border:1px solid var(--accent-soft2);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:16px;display:flex;gap:10px;align-items:center}
+
+svg text{font-family:inherit}
+.axis text{fill:var(--muted);font-size:12px}
+.gridl{stroke:var(--grid);stroke-width:1}
+.chart-wrap{position:relative}
+
+@media (max-width:1000px){
+  .verdict,.two,.three,.pbg{grid-template-columns:1fr}
+  .arow{grid-template-columns:30px 1fr auto;grid-template-areas:"r n a" "r s s" "r c c"}
+  .arow>:nth-child(1){grid-area:r;align-self:start}.arow>:nth-child(2){grid-area:n}.arow>:nth-child(3){grid-area:s}.arow>:nth-child(4){grid-area:c}.arow>:nth-child(5){display:none}.arow>:nth-child(6){grid-area:a}
+  .frow{grid-template-columns:110px 1fr 90px}
+}
+@media (max-width:640px){
+  main{padding:16px 12px 30px} .top-in{padding:10px 12px;gap:10px}
+  .tabs{width:100%;overflow:auto} .hero h2{font-size:24px} .hero-fig .big{font-size:44px}
+  .brow{grid-template-columns:minmax(0,1fr) 60px 50px} .brow .track{display:none}
+  .statrow{grid-template-columns:1fr 1fr}
+  #player{grid-template-columns:auto 1fr}#player .acts{grid-column:1/-1;justify-content:flex-end}
+}
+@media print{.top,#player{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><b>Sales coaching</b><span id="brand-sub"></span></div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button class="tab" role="tab" data-tab="coach" aria-selected="false">Who to coach</button>
+    <button class="tab" role="tab" data-tab="agents" aria-selected="false">Agents</button>
+    <button class="tab" role="tab" data-tab="calls" aria-selected="false">Calls<span class="n" id="n-calls"></span></button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="ctl"><label for="period">Orders dispatched</label><select id="period"></select></div>
+</div></header>
+
+<main>
+  <div id="banner"></div>
+  <section id="tab-overview" role="tabpanel"></section>
+  <section id="tab-coach" role="tabpanel" hidden></section>
+  <section id="tab-agents" role="tabpanel" hidden></section>
+  <section id="tab-calls" role="tabpanel" hidden></section>
+  <div class="foot" id="foot"></div>
+</main>
+
+<div id="drawer-bg"></div>
+<aside id="drawer" aria-label="Agent detail"></aside>
+<div id="player" role="region" aria-label="Call player"></div>
+<div id="tip" role="tooltip"></div>
+<audio id="audio" preload="none" controlsList="nodownload"></audio>
+
+<script src="coaching_transcripts.js"></script>
+<script>
+var D = /*__DATA__*/null;
+(function(){
+"use strict";
+var TR = window.__TR__ || {};
+
+/* ------------------------------------------------------------------ helpers */
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function el(tag,props){
+  var n=document.createElement(tag); props=props||{};
+  Object.keys(props).forEach(function(k){
+    if(k==="class")n.className=props[k]; else if(k==="text")n.textContent=props[k];
+    else if(k.slice(0,2)==="on")n.addEventListener(k.slice(2),props[k]);
+    else if(k==="html"){ n.innerHTML=props[k]; }  // only used with static strings below, never with data
+    else n.setAttribute(k,props[k]);
+  });
+  for(var i=2;i<arguments.length;i++){var c=arguments[i]; if(c==null||c===false)continue; n.appendChild(typeof c==="string"?document.createTextNode(c):c);}
+  return n;
+}
+function svg(tag,attrs){var n=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k])});for(var i=2;i<arguments.length;i++){if(arguments[i])n.appendChild(arguments[i])}return n}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function fday(iso,wd){var d=new Date(iso+"T00:00:00");return d.getDate()+" "+MON[d.getMonth()]+(wd?" · "+WD[d.getDay()]:"")}
+function pct(n,d,dp){return d? (100*n/d).toFixed(dp==null?0:dp):"0"}
+function sum(a,f){return a.reduce(function(s,x){return s+(f?f(x):x)},0)}
+function mmss(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function inr(n){return n==null?"":"₹"+Math.round(n).toLocaleString("en-IN")}
+function plural(n,w){return n+" "+w+(n===1?"":"s")}
+function nice(id){return D.agents[id]||id}
+var ICON={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'};
+function icon(name){var s=document.createElement("span");s.style.display="contents";s.innerHTML=ICON[name];return s}
+var SEVW={HIGH:3,NORMAL:2,LOW:1}, SEVL={HIGH:"High",NORMAL:"Normal",LOW:"Low"}, SEVI={HIGH:"▲",NORMAL:"●",LOW:"○"};
+
+/* ------------------------------------------------------------------ content: signal playbook */
+var PB={
+ booked_despite_not_now:{t:"Booked after the farmer said not now",s:"He said later, not yet, or already has it, and the order was booked anyway.",why:"Returns: he refuses the parcel when it arrives.",
+  do:["Treat “not now” as the answer. Offer a call-back day instead of booking.","If he already has the product, ask what is still missing before selling more."],
+  en:"No problem. Shall I call you on the day you plan to spray?",mr:"Thik ahe sir, ghai nahi. Tumhi sangal tya divashi mi call karen."},
+ booked_despite_no_cash:{t:"Booked when the farmer had no money",s:"He said no money now and the order was booked, or sent late.",why:"Holds: the parcel waits at the partner or comes back.",
+  do:["Ask when the money will be there. Book for that week.","Never offer “pay later” to close the order."],
+  en:"When will you have the money? I will book it for that week.",mr:"Paise kevha yetil? Tya aathavdyat mi order lavto."},
+ booked_despite_ask_family:{t:"Booked while the farmer still had to ask family",s:"The caller was not the decision-maker, or said he had to ask.",why:"Returns: the real buyer says no when the parcel comes.",
+  do:["Ask him to talk to the family. Call back at a fixed time.","Book only when the person who pays has agreed."],
+  en:"Please talk to your father. I will call you at 6 pm to confirm.",mr:"Vadilanshi bolun ghya. Mi sandhyakali sahala call karun confirm karen."},
+ order_grew_beyond_ask:{t:"Order grew beyond what the farmer asked",s:"Products were added that he did not ask for and never accepted in his own words.",why:"Returns: he refuses what he did not ask for.",
+  do:["Book exactly what he asked for.","Offer an extra once, as optional. Drop it at the first no."],
+  en:"You asked for 2 kg. I can add one more pack if you want, or keep it at 2 kg.",mr:"Tumhi 2 kilo sangitle. Ajun ek pack pahije asel tar sanga, nahitar 2 kilo thevto."},
+ village_not_served_not_warned:{t:"Village not served and the farmer was not told",s:"No delivery partner in his village; the agent did not say clearly where the parcel goes.",why:"Returns: nobody collects it from the drop point.",
+  do:["Say where the parcel will be left and who will call him.","Check he can collect it from there before you book."],
+  en:"Delivery does not come to your village. It will be left at the shop in the nearby town and the delivery person will call you first. Is that fine?",mr:"Tumchya gavat delivery yet nahi. Order javalchya gavatlya dukanat thevli jail, delivery wala adhi call karel. Chalel ka?"},
+ earlier_order_ignored:{t:"Earlier order problem not addressed",s:"He raised a late, lost or returned order and the agent sold again without dealing with it.",why:"Returns: trust is gone before the new parcel arrives.",
+  do:["Deal with the old problem first: say sorry and say what has changed.","Only then talk about the new order."],
+  en:"I am sorry your last parcel was late. That is fixed now; this one will reach you by the 8th.",mr:"Magchi order late jhali tyabaddal kshama. Ata ti problem solve jhali ahe, hi order 8 tarkhe paryant yeil."},
+ cancel_later_or_refuse_advice:{t:"Told the farmer he can cancel or refuse later",s:"The agent used “you can cancel later” to close the order.",why:"Returns: he does exactly that.",
+  do:["Never offer cancel or refuse as a way to say yes.","If he is unsure, hold the order and call back."],
+  en:"If you are not sure, let us not book today. I will call you tomorrow.",mr:"Khatri nasel tar aaj nako. Mi udya call karto."},
+ delivery_promise_unchecked:{t:"Booked without checking he can receive it",s:"He doubted he would be home, or his last order was returned for that reason.",why:"Returns: nobody is there to take it.",
+  do:["Ask who will be there on the day and which number they will answer."],
+  en:"Who will be at home on the 8th? Which number will they pick up?",mr:"8 tarkhela konala ghari asel? Konta number uchlanar?"},
+ cod_or_kit_not_explained:{t:"Payment or kit not explained",s:"He was unsure about cash on delivery or the 100 rupee kit and the agent did not explain.",why:"Returns: surprise at the door.",
+  do:["One sentence on payment, one on the kit."],
+  en:"You pay when it arrives. The 100 rupee Agro+ coupon gives you 200 off your next order.",mr:"Parcel aalyavar paise dyayche. 100 rupayacha Agro+ coupon pudhchya order var 200 kami karto."},
+ points_burn_call:{t:"Call made to use points, not for his need",s:"The agent called to use expiring points or a coupon, pressed with a month-end or expiry line, and did not ask about the crop first.",why:"Returns: he did not need it.",
+  do:["Start with the crop and the problem. Mention points only after."],
+  en:"How is your crop doing now? Any problem you are seeing?",mr:"Pik kasa ahe ata? Konti samasya disat ahe ka?"},
+ pushed_past_objection:{t:"Pushed past the farmer's objection",s:"He gave a reason to wait; the agent kept pushing and he gave a flat yes.",why:"Returns and holds: a pushed yes is the weakest kind.",
+  do:["Accept the reason. Offer a call-back or a hold.","Book only when the farmer says in his own words that he wants it."],
+  en:"That is fine, no hurry. Shall I call you in two days?",mr:"Thik ahe sir, ghai nahi. Don divasani call karu ka?"},
+ exaggerated_claim:{t:"Gave a guarantee or promise she or he cannot keep",s:"An explicit guarantee, a money-back, a complete cure, or a delivery day with no basis.",why:"Returns and trust: the promise fails and the farmer remembers it.",
+  do:["Promise only what you control: delivery window, price, replacement terms.","Say what the product is meant to do, never that it is guaranteed."],
+  en:"I cannot promise the weather. Spray after the rain for the best result.",mr:"Pavsachi hami deta yet nahi. Paus zalyavar favarni kara."},
+ exaggerated_claim_low:{t:"Quoted a result time or lifespan as a fact",s:"For example “you will see it in 8 days” or “the battery lasts 5 years”.",why:"Trust: if it is late, the farmer feels misled.",
+  do:["Say “usually” and give a range. Tell him to send a photo and call if there is no change."],
+  en:"Most farmers see a change in 8 to 10 days. Send me a photo after that and I will check it.",mr:"Barech shetkari 8 te 10 divasat farak baghtat. Tya nantar photo pathva, mi baghto."},
+ verification_call_scripted:{t:"Scripted the farmer's answers for a verification call",s:"The agent told him what to say so the order passes a check.",why:"Returns: the check exists because these orders come back.",
+  do:["Never tell a farmer what to answer. If he cannot pay the advance, hold the order."],
+  en:"The call will ask if you want the order. Please answer honestly.",mr:"Confirmation call madhe tumhala order pahije ka vicharatil. Khare te sanga."},
+ order_in_name_for_other_buyer:{t:"Booked in the farmer's name for someone else",s:"Commission or referral order where the real buyer is another person.",why:"Returns: the named farmer refuses it.",
+  do:["Book in the name of the person who pays and receives."],
+  en:"Whose order is this? I will book it in their name.",mr:"Hi order konachi ahe? Tyanchya navane lavto."},
+ delivery_date_not_stated:{t:"Did not tell the farmer when it will arrive",s:"The order was confirmed and no delivery day was given. A farmer must always know.",why:"Returns: he plans around nothing and refuses a late parcel.",
+  do:["Say the day before you end the call: “It reaches you in 3 to 4 days, by the 8th.”","Ask him to confirm that day suits him."],
+  en:"It will reach you in 3 to 4 days, by the 8th. Does that suit you?",mr:"Order 3 te 4 divasat, 8 tarkhe paryant yeil. Chalel ka?"},
+ delivery_later_than_need:{t:"Delivery is later than the farmer needs it",s:"He needs it for a spray or sowing date earlier than the delivery date she or he confirmed.",why:"Returns: it arrives after the need has passed.",
+  do:["Ask when he needs it. If delivery is later, say so and offer a choice: wait, a smaller pack, or buy locally this time."],
+  en:"You want to spray tomorrow but this reaches you in 3 days. Shall we wait, or find something nearer?",mr:"Tumhala udya favarni karaychi ahe, pan order 3 divasat yeil. Thambaychay ka?"},
+ delivery_earlier_than_farmer_wants:{t:"Delivery is earlier than the farmer can take it",s:"He is away or plants later; the agent confirmed the earlier date.",why:"Returns: nobody is home.",
+  do:["Ask when he can receive it and book for that date."],
+  en:"You are away till the 15th. I will ask for delivery after the 15th.",mr:"Tumhi 15 paryant baher ahat. Mi 15 nantar delivery sangto."}
+};
+var PBPOS={need_established_first:"Asked about the crop and the need first",honest_timeline:"Gave an honest delivery time or limit",delivery_logistics_confirmed:"Confirmed address and delivery details",
+ payment_explained:"Explained payment clearly",objection_answered:"Answered the farmer's worry",farmer_led_quantity:"Kept the order to what the farmer asked",
+ clean_hold_offered:"Offered a call-back instead of forcing a booking",strong_intent_verified:"Farmer volunteered need and date",replacement_window_explained:"Explained the replacement window",credit_or_coupon_explained:"Explained credit or coupon"};
+var SIGS=Object.keys(PB);
+var SIGTIER={booked_despite_not_now:1,booked_despite_no_cash:1,booked_despite_ask_family:1,village_not_served_not_warned:1,earlier_order_ignored:1,cancel_later_or_refuse_advice:1,verification_call_scripted:1,order_in_name_for_other_buyer:1,order_grew_beyond_ask:1,delivery_promise_unchecked:1,exaggerated_claim:1,exaggerated_claim_low:2,pushed_past_objection:2,points_burn_call:2,delivery_date_not_stated:3,delivery_later_than_need:3,delivery_earlier_than_farmer_wants:3,cod_or_kit_not_explained:3};
+var TIERINFO={1:{n:'Conduct',d:'Needs coaching: booked against the farmer\u2019s word, guarantees, earlier orders ignored.'},2:{n:'Pressure',d:'Selling pressure: pushed past a refusal, points-led calls, results quoted as facts.'},3:{n:'Delivery',d:'Delivery gaps: day not told, or the day does not fit his need.'}};
+var SHORT={exaggerated_claim_low:"Result time as fact",booked_despite_not_now:"Booked after \u2018not now\u2019",booked_despite_no_cash:"Booked, no money",booked_despite_ask_family:"Booked, must ask family",order_grew_beyond_ask:"Order grew",village_not_served_not_warned:"Village not served",earlier_order_ignored:"Earlier order ignored",cancel_later_or_refuse_advice:"Cancel-later advice",delivery_promise_unchecked:"Receiving not checked",cod_or_kit_not_explained:"Payment/kit unclear",points_burn_call:"Points call",pushed_past_objection:"Pushed past objection",exaggerated_claim:"Unknowable promise",verification_call_scripted:"Scripted verification",order_in_name_for_other_buyer:"Other buyer",delivery_date_not_stated:"No delivery day",delivery_later_than_need:"Later than need",delivery_earlier_than_farmer_wants:"Earlier than wanted"};
+function sname(c){return PB[c]?PB[c].t:c}
+
+/* ------------------------------------------------------------------ data & aggregation */
+var calls=D.calls; calls.forEach(function(c){c.flags.forEach(function(f){f.key=(f.code==="exaggerated_claim"&&f.tier===2)?"exaggerated_claim_low":f.code});c.anyflag=c.flags.length>0;c.t1=c.flags.some(function(f){return f.tier===1});c.t2=c.flags.some(function(f){return f.tier===2});c.t3=c.flags.some(function(f){return f.tier===3});c.flagged=c.t1;c.top=c.flags.reduce(function(m,f){return Math.max(m,SEVW[f.sev])},0)});
+var byId={}; calls.forEach(function(c){byId[c.id]=c});
+var S={tab:"overview",period:"all",metric:"calls",tierFilter:"1",sigFilter:"",agentFilter:"",sevFilter:"",showPos:false,expanded:{},open:{},agent:null,sort:"priority",view:"heat",table:false};
+
+function inPeriod(c){return S.period==="all"||c.day===S.period}
+function dayList(){return S.period==="all"?D.days:[S.period]}
+function dispatched(days){return sum(days,function(d){return D.dstats[d].dispatched})}
+function agg(cs){
+  var n=cs.length, fl=sum(cs,function(c){return c.flags.filter(function(f){return f.tier===1}).length}), fc=cs.filter(function(c){return c.flagged}).length, n2=cs.filter(function(c){return c.t2}).length, n3=cs.filter(function(c){return c.t3}).length;
+  return {n:n,flags:fl,fc:fc,n2:n2,n3:n3,t2Pct:n?100*n2/n:0,t3Pct:n?100*n3/n:0,fpc:n?100*fl/n:0,sigPct:n?100*fc/n:0,
+    nodel:n?100*cs.filter(function(c){return c.flags.some(function(f){return f.code==="delivery_date_not_stated"})}).length/n:0,
+    weak:n?100*cs.filter(function(c){return c.intent==="WEAK"||c.intent==="WEAK_PUSHED"}).length/n:0};
+}
+function dayAgg(d){var cs=calls.filter(function(c){return c.day===d});var a=agg(cs);a.day=d;a.st=D.dstats[d];a.sigOfDisp=a.st.dispatched?100*a.fc/a.st.dispatched:0;a.partial=a.st.read<a.st.readable;return a}
+var DAYS=D.days.map(dayAgg);
+var METRICS={
+ calls:{label:"Calls needing coaching (Tier 1)",unit:"%",get:function(a){return a.sigPct},good:"down",hint:"Share of calls read with at least one Tier 1 conduct signal."},
+ t2:{label:"Selling pressure (Tier 2)",unit:"%",get:function(a){return a.t2Pct},good:"down",hint:"Share of calls read where the agent pushed past a refusal or led with points."},
+ t3:{label:"Delivery gaps (Tier 3)",unit:"%",get:function(a){return a.t3Pct},good:"down",hint:"Share of calls read where the delivery day was not told or does not fit his need."},
+ nodel:{label:"Delivery day not told",unit:"%",get:function(a){return a.nodel},good:"down",hint:"Calls where the agent never said when the order will arrive."},
+ weak:{label:"Weak-intent orders",unit:"%",get:function(a){return a.weak},good:"down",hint:"Calls where the farmer said no or only gave a pushed yes."}
+};
+var MINN=50;
+function comparable(){return DAYS.filter(function(a){return a.n>=MINN})}
+function verdict(){
+  var cs=comparable();
+  if(cs.length<3) return {k:"early",title:"Too early to tell",body:(cs.length?"Only "+cs.length+(cs.length===1?" day has":" days have"):"No day has yet")+" enough calls ("+MINN+"+) and a trend needs at least 3 such days. Check back after the next run."};
+  var last=cs[cs.length-1], prev=cs.slice(0,-1), pm=sum(prev,function(a){return a.sigPct})/prev.length, d=last.sigPct-pm, rel=pm?d/pm:0;
+  var early=cs.length<4;
+  if(rel<=-.10) return {k:"good",early:early,title:"Yes, we are improving",body:fday(last.day)+" had "+last.sigPct.toFixed(0)+"% of calls needing coaching, down from "+pm.toFixed(0)+"% on the earlier "+(prev.length>1?"days":"day")+"."+(early?" This compares "+cs.length+" days, so treat it as an early read.":"")};
+  if(rel>=.10) return {k:"bad",early:early,title:"Not yet: signals went up",body:fday(last.day)+" had "+last.sigPct.toFixed(0)+"% of calls needing coaching, up from "+pm.toFixed(0)+"% earlier."+(early?" Early read: "+cs.length+" days only.":"")};
+  return {k:"flat",early:early,title:"No clear change yet",body:fday(last.day)+" is at "+last.sigPct.toFixed(0)+"%, about the same as the "+pm.toFixed(0)+"% before."+(early?" Early read: "+cs.length+" days only.":"")};
+}
+function delta(cur,prev,good){ // good = "down"
+  if(prev==null)return {t:"",c:"flat"}; var d=cur-prev; if(Math.abs(d)<.5)return {t:"no change",c:"flat"};
+  var up=d>0, isGood=(good==="down")?!up:up; return {t:(up?"▲ ":"▼ ")+Math.abs(d).toFixed(0)+" pts",c:isGood?"good":"bad"};
+}
+
+/* ------------------------------------------------------------------ tooltip */
+var tip=$("#tip");
+function showTip(e,html){tip.innerHTML="";tip.appendChild(html);tip.style.opacity=1;moveTip(e)}
+function moveTip(e){var w=tip.offsetWidth,h=tip.offsetHeight,x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.style.opacity=0}
+function tipNode(title,rows){var f=document.createDocumentFragment();f.appendChild(el("b",{text:title}));rows.forEach(function(r){f.appendChild(el("div",{text:r}))});return f}
+function hover(node,fn){
+  node.addEventListener("pointermove",function(e){showTip(e,fn())});node.addEventListener("pointerleave",hideTip);
+  node.addEventListener("focus",function(){var r=node.getBoundingClientRect();showTip({clientX:r.left+r.width/2,clientY:r.top},fn())});node.addEventListener("blur",hideTip);
+}
+
+/* ------------------------------------------------------------------ small charts */
+function spark(vals,w,h,bad){
+  w=w||84;h=h||26; var s=svg("svg",{width:w,height:h,viewBox:"0 0 "+w+" "+h,"aria-hidden":"true"});
+  if(vals.length<2)return s; var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals); if(mx===mn){mx+=1;mn-=1}
+  var pts=vals.map(function(v,i){return [3+i*(w-6)/(vals.length-1),h-4-(v-mn)*(h-8)/(mx-mn)]});
+  s.appendChild(svg("polyline",{points:pts.map(function(p){return p.join(",")}).join(" "),fill:"none",stroke:"var(--axis)","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"}));
+  var l=pts[pts.length-1]; s.appendChild(svg("circle",{cx:l[0],cy:l[1],r:4,fill:"var(--accent)",stroke:"var(--surface)","stroke-width":2}));
+  return s;
+}
+function trendChart(host,metric){
+  host.innerHTML="";
+  var M=METRICS[metric], data=DAYS, W=host.clientWidth||640, H=250, m={l:44,r:44,t:30,b:44};
+  var vals=data.map(M.get), mx=Math.max(10,Math.ceil(Math.max.apply(null,vals)/10)*10), iw=W-m.l-m.r, ih=H-m.t-m.b;
+  var x=function(i){return m.l+(data.length===1?iw/2:i*iw/(data.length-1))}, y=function(v){return m.t+ih-v/mx*ih};
+  var s=svg("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H,role:"img","aria-label":M.label+" by day"}), ax=svg("g",{"class":"axis"});
+  for(var t=0;t<=4;t++){var v=mx*t/4;s.appendChild(svg("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),"class":"gridl"}));var tx=svg("text",{x:m.l-8,y:y(v)+4,"text-anchor":"end"});tx.textContent=Math.round(v)+(M.unit);ax.appendChild(tx)}
+  data.forEach(function(a,i){var tx=svg("text",{x:x(i),y:H-22,"text-anchor":"middle"});tx.textContent=fday(a.day);ax.appendChild(tx);var t2=svg("text",{x:x(i),y:H-8,"text-anchor":"middle"});t2.textContent=WD[new Date(a.day+"T00:00:00").getDay()]+" · "+plural(a.n,"call");ax.appendChild(t2)});
+  s.appendChild(ax);
+  var pts=data.map(function(a,i){return [x(i),y(M.get(a))]}), solid=pts.filter(function(p,i){return data[i].n>=10});
+  if(solid.length>1){
+    s.appendChild(svg("path",{d:"M"+solid.map(function(p){return p.join(",")}).join("L")+"L"+solid[solid.length-1][0]+","+(m.t+ih)+"L"+solid[0][0]+","+(m.t+ih)+"Z",fill:"var(--accent)","fill-opacity":.08}));
+    s.appendChild(svg("polyline",{points:solid.map(function(p){return p.join(",")}).join(" "),fill:"none",stroke:"var(--accent)","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"}));
+  }
+  data.forEach(function(a,i){
+    var tiny=a.n<10, few=a.n<MINN, c=svg("circle",{cx:pts[i][0],cy:pts[i][1],r:tiny?3.5:5,fill:few?"var(--surface)":"var(--accent)",stroke:few?"var(--accent)":"var(--surface)","stroke-width":few?2:2,tabindex:0,"aria-label":fday(a.day)+": "+M.get(a).toFixed(1)+M.unit});
+    s.appendChild(c);
+    if(!tiny){var lab=svg("text",{x:pts[i][0],y:pts[i][1]-12,"text-anchor":"middle","font-weight":700,"font-size":13,fill:"var(--ink)"});lab.textContent=M.get(a).toFixed(0)+M.unit;s.appendChild(lab)}
+    var hit=svg("circle",{cx:pts[i][0],cy:pts[i][1],r:20,fill:"transparent",tabindex:0});s.appendChild(hit);
+    hover(hit,function(){return tipNode(fday(a.day,true),[M.label+": "+M.get(a).toFixed(1)+M.unit,a.n+" calls read of "+a.st.readable+" readable",a.st.dispatched+" orders dispatched"].concat(few?["Few calls: read with care"]:[]).concat(a.partial?["Reading in progress"]:[]))});
+  });
+  host.appendChild(s);
+}
+
+/* ------------------------------------------------------------------ OVERVIEW */
+function renderOverview(){
+  var host=$("#tab-overview");host.innerHTML="";
+  var v=verdict(), cs=calls.filter(inPeriod), A=agg(cs), days=dayList(), disp=dispatched(days);
+  var last=DAYS.length?DAYS[DAYS.length-1]:null, comp=comparable(), cur=comp.length?comp[comp.length-1]:last, prevd=comp.length>1?comp[comp.length-2]:null;
+  var sigOfDisp=disp?100*A.fc/disp:0, rdy=sum(days.map(function(d){return D.dstats[d]}),function(s){return s.readable}), partial=A.n<rdy, proj=(partial&&A.n>=20&&disp)?(A.sigPct/100)*rdy/disp*100:null;
+
+  // hero
+  var pillIcon={good:"▼",bad:"▲",flat:"●",early:"◔"}[v.k]; var pillCls={good:"good",bad:"bad",flat:"flat",early:"early"}[v.k];
+  var hero=el("div",{"class":"card hero"},
+    el("div",{"class":"eyebrow",text:"Are we improving?"}),
+    el("span",{"class":"pill "+pillCls},pillIcon+" "+(v.early&&v.k!=="early"?"Early read":{good:"Improving",bad:"Getting worse",flat:"Steady",early:"Not enough days"}[v.k])),
+    el("h2",{text:v.title}),el("p",{text:v.body}),
+    el("div",{"class":"hero-fig"},el("span",{"class":"big num",text:A.sigPct.toFixed(0)+"%"}),el("span",{"class":"of",text:"of "+A.n+" calls read need coaching (Tier 1)"+(S.period==="all"?" (all days)":" ("+fday(S.period)+")")})));
+  var kp=el("div",{"class":"kpis"});
+  function kpi(label,val,sub,d,series,note){
+    kp.appendChild(el("div",{"class":"kpi"},el("div",{"class":"lab",text:label}),el("div",{"class":"row"},el("div",{"class":"val num",text:val}),spark(series)),
+      el("div",{"class":"row"},el("span",{"class":"delta "+d.c,text:d.t}),el("span",{"class":"note",text:note||""}))));
+  }
+  var ser=function(f){return DAYS.map(f)};
+  kpi("Of all dispatched orders, needing coaching",(proj!=null?"~"+proj.toFixed(0):sigOfDisp.toFixed(0))+"%",null,partial?{t:"estimate",c:"flat"}:delta(cur?cur.sigOfDisp:0,prevd?prevd.sigOfDisp:null,"down"),ser(function(a){return a.sigOfDisp}),partial?"so far "+A.fc+" of "+disp:A.fc+" of "+disp+" orders");
+  kpi("Calls needing coaching (Tier 1)",A.sigPct.toFixed(0)+"%",null,delta(cur?cur.sigPct:0,prevd?prevd.sigPct:null,"down"),ser(function(a){return a.sigPct}),"of calls read");
+  kpi("Selling pressure (Tier 2)",A.t2Pct.toFixed(0)+"%",null,delta(cur?cur.t2Pct:0,prevd?prevd.t2Pct:null,"down"),ser(function(a){return a.t2Pct}),A.n2+" calls");
+  kpi("Delivery gaps (Tier 3)",A.t3Pct.toFixed(0)+"%",null,delta(cur?cur.t3Pct:0,prevd?prevd.t3Pct:null,"down"),ser(function(a){return a.t3Pct}),"day not told must be 0%");
+  host.appendChild(el("div",{"class":"verdict"},hero,kp));
+  var tt=el("div",{"class":"three",style:"margin-top:16px"});
+  [1,2,3].forEach(function(t){var n=cs.filter(function(c){return c["t"+t]}).length;tt.appendChild(el("button",{"class":"card tiercard",onclick:function(){S.tierFilter=String(t);S.sigFilter="";S.agentFilter="";go("calls")}},el("div",{"class":"eyebrow",text:"Tier "+t+" · "+TIERINFO[t].n}),el("div",{"class":"hero-fig"},el("span",{"class":"big num",style:"font-size:36px",text:pct(n,A.n,0)+"%"}),el("span",{"class":"of",text:n+" of "+A.n+" calls"})),el("div",{"class":"sub",text:TIERINFO[t].d})))});
+  host.appendChild(tt);
+
+  // trend + funnel
+  var trend=el("div",{"class":"card"}), seg=el("div",{"class":"seg",role:"group","aria-label":"Metric"});
+  Object.keys(METRICS).forEach(function(k){seg.appendChild(el("button",{"aria-pressed":String(S.metric===k),text:{calls:"Tier 1 conduct",t2:"Tier 2 pressure",t3:"Tier 3 delivery",nodel:"Delivery day not told",weak:"Weak intent"}[k],onclick:function(){S.metric=k;renderOverview()}}))});
+  var tgl=el("button",{"class":"btn small",text:S.table?"Show chart":"View as table",onclick:function(){S.table=!S.table;renderOverview()}});
+  trend.appendChild(el("div",{"class":"card-head"},el("div",{},el("h3",{text:"Day by day"}),el("div",{"class":"sub",text:METRICS[S.metric].hint+" Lower is better. Hollow dots are days with fewer than "+MINN+" calls; days with fewer than 10 are shown as small dots and left out of the line."})),el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},seg,tgl)));
+  var th=el("div",{"class":"chart-wrap"});trend.appendChild(th);
+  var fun=el("div",{"class":"card"});
+  fun.appendChild(el("div",{"class":"card-head"},el("div",{},el("h3",{text:"Where the signals come from"}),el("div",{"class":"sub",text:"Dispatched orders to coaching signals, "+(S.period==="all"?"all days":fday(S.period))}))));
+  var st=days.map(function(d){return D.dstats[d]}), tot=function(k){return sum(st,function(s){return s[k]})};
+  var rows=[["Orders dispatched",disp,"Orders whose first parcel left in this period"],["Call found",tot("matched"),"Sales call matched to the order"],["Call read",A.n,"Transcript read and checked"],["Needs coaching (Tier 1)",A.fc,"At least one conduct signal on the call"]];
+  var fn=el("div",{"class":"funnel"});
+  rows.forEach(function(r,i){fn.appendChild(el("div",{"class":"frow"},el("div",{"class":"fl"},el("b",{text:r[0]}),r[2]),el("div",{"class":"fbar"},el("i",{"class":i===3?"sig":"",style:"width:"+(disp?Math.max(1.5,100*r[1]/disp):0)+"%"})),el("div",{"class":"fv num"},el("b",{text:String(r[1])})," · "+pct(r[1],disp)+"%")))});
+  fun.appendChild(fn);
+  var calloutTxt=(partial?("Among the "+A.n+" calls read so far, "+A.sigPct.toFixed(0)+"% need coaching"+(proj!=null?"; if that holds for all "+rdy+" readable calls, about "+proj.toFixed(0)+"% of dispatched orders will need it (an estimate). ":". ")):" needed coaching (Tier 1). ")+pct(tot("no_call"),disp)+"% of orders had no call we could find and "+pct(tot("probable"),disp)+"% only a probable one, so they are not read. Your base is "+rdy+" readable calls out of "+disp+" orders.";
+  fun.appendChild(el("div",{"class":"callout"},partial?el("b",{text:"Reading is "+pct(A.n,rdy)+"% done. "}):el("b",{text:sigOfDisp.toFixed(0)+"% of dispatched orders"}),document.createTextNode(calloutTxt)));
+  var rd=sum(st,function(s){return s.readable}), done=sum(st,function(s){return s.read});
+  if(done<rd)fun.appendChild(el("div",{"class":"progress"},el("div",{"class":"bar"},el("i",{style:"width:"+pct(done,rd)+"%"})),document.createTextNode("Reading in progress: "+done+" of "+rd+" readable calls done")));
+  host.appendChild(el("div",{"class":"two",style:"margin-top:16px"},trend,fun));
+  if(S.table){th.appendChild(tableView())}else{trendChart(th,S.metric);window.addEventListener("resize",debounce(function(){if(S.tab==="overview"&&!S.table)trendChart(th,S.metric)},150))}
+
+  // signals + positives
+  var sg=el("div",{"class":"card"});
+  sg.appendChild(el("div",{"class":"card-head"},el("div",{},el("h3",{text:"What needs coaching"}),el("div",{"class":"sub",text:"Share of calls read, by tier. Click a row to hear the calls."}))));
+  var cnt={};
+  SIGS.forEach(function(c){cnt[c]=cs.filter(function(x){return x.flags.some(function(f){return f.key===c})})});
+  [1,2,3].forEach(function(t){
+    var keys=SIGS.filter(function(c){return SIGTIER[c]===t&&cnt[c].length}).sort(function(a,b){return cnt[b].length-cnt[a].length}), mx=keys.length?cnt[keys[0]].length:1;
+    sg.appendChild(el("h4",{style:"margin:14px 0 4px;font-size:13px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase",text:"Tier "+t+" · "+TIERINFO[t].n}));
+    var bl=el("div",{"class":"blist"});
+    keys.forEach(function(c){
+      var hi=cnt[c].filter(function(x){return x.flags.some(function(f){return f.key===c&&f.sev==="HIGH"})}).length;
+      var risk=cnt[c][0].flags.filter(function(f){return f.key===c})[0].risk;
+      var row=el("button",{"class":"brow",onclick:function(){S.sigFilter=c;S.tierFilter=String(t);S.agentFilter="";go("calls")}},
+        el("div",{"class":"nm"},sname(c),el("small",{text:(risk==="hold"?"Hold risk":"Return risk")+(hi?" · "+hi+" high":"")})),
+        el("div",{"class":"track"},el("i",{style:"width:"+(100*cnt[c].length/mx)+"%;background:"+(t===1?"var(--crit)":t===2?"var(--norm)":"var(--axis)")})),
+        el("div",{"class":"v num",text:plural(cnt[c].length,"call")}),el("div",{"class":"d num ink2",text:pct(cnt[c].length,A.n,1)+"%"}));
+      hover(row,function(){return tipNode(sname(c),[cnt[c].length+" of "+A.n+" calls ("+pct(cnt[c].length,A.n,1)+"%)",PB[c].why])});
+      bl.appendChild(row);
+    });
+    if(!keys.length)bl.appendChild(el("div",{"class":"empty",text:"None in this period."}));
+    sg.appendChild(bl);
+  });
+  var pg=el("div",{"class":"card"});
+  pg.appendChild(el("div",{"class":"card-head"},el("div",{},el("h3",{text:"What agents do well"}),el("div",{"class":"sub",text:"Share of calls read. Recognise these."}))));
+  var pl=el("div",{"class":"blist"}), pc={};
+  cs.forEach(function(c){var seen={};c.pos.forEach(function(p){if(!seen[p.code]){seen[p.code]=1;pc[p.code]=(pc[p.code]||0)+1}})});
+  var po=Object.keys(pc).sort(function(a,b){return pc[b]-pc[a]}), pmx=po.length?pc[po[0]]:1;
+  po.forEach(function(c){pl.appendChild(el("div",{"class":"brow"},el("div",{"class":"nm"},PBPOS[c]||c),el("div",{"class":"track"},el("i",{style:"width:"+(100*pc[c]/pmx)+"%;background:var(--good)"})),el("div",{"class":"v num",text:plural(pc[c],"call")}),el("div",{"class":"d num ink2",text:pct(pc[c],A.n,0)+"%"})))});
+  pg.appendChild(pl);
+  host.appendChild(el("div",{"class":"two",style:"margin-top:16px"},sg,pg));
+}
+function tableView(){
+  var t=el("table"),h=el("thead",{},el("tr",{},el("th",{text:"Day"}),el("th",{"class":"r",text:"Dispatched"}),el("th",{"class":"r",text:"Calls read"}),el("th",{"class":"r",text:"With signal"}),el("th",{"class":"r",text:"Signals / 100"}),el("th",{"class":"r",text:"No delivery day %"}),el("th",{"class":"r",text:"Weak intent %"})));
+  var b=el("tbody");DAYS.forEach(function(a){b.appendChild(el("tr",{},el("td",{text:fday(a.day,true)}),el("td",{"class":"r num",text:String(a.st.dispatched)}),el("td",{"class":"r num",text:a.n+" / "+a.st.readable}),el("td",{"class":"r num",text:a.sigPct.toFixed(0)+"%"}),el("td",{"class":"r num",text:a.fpc.toFixed(0)}),el("td",{"class":"r num",text:a.nodel.toFixed(0)+"%"}),el("td",{"class":"r num",text:a.weak.toFixed(0)+"%"})))});
+  t.appendChild(h);t.appendChild(b);return el("div",{"class":"tbl-wrap"},t);
+}
+function debounce(f,ms){var t;return function(){clearTimeout(t);t=setTimeout(f,ms)}}
+
+/* ------------------------------------------------------------------ agents model */
+function agentStats(){
+  var m={};calls.filter(inPeriod).forEach(function(c){(m[c.agent]=m[c.agent]||[]).push(c)});
+  return Object.keys(m).map(function(id){
+    var cs=m[id],a=agg(cs),cnt={},days={};
+    cs.forEach(function(c){c.flags.forEach(function(f){cnt[f.key]=(cnt[f.key]||0)+1;(days[f.key]=days[f.key]||{})[c.day]=1})});
+    var score=sum(cs,function(c){return sum(c.flags,function(f){return SEVW[f.sev]*(f.tier===1?3:1)})})/cs.length*100;
+    var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]});
+    var rep=top.filter(function(k){return cnt[k]>=3});
+    var daily=D.days.map(function(d){var x=cs.filter(function(c){return c.day===d});return x.length?100*x.filter(function(c){return c.flagged}).length/x.length:null}).filter(function(v){return v!=null});
+    return {id:id,name:nice(id),cs:cs,a:a,cnt:cnt,top:top,rep:rep,score:score,daily:daily,few:cs.length<10};
+  });
+}
+
+/* ------------------------------------------------------------------ COACH */
+function renderCoach(){
+  var host=$("#tab-coach");host.innerHTML="";
+  var ag=agentStats(), ranked=ag.filter(function(a){return a.a.fc>0}).sort(function(a,b){return (a.few-b.few)||(b.score-a.score)});
+  var head=el("div",{"class":"card",style:"margin-bottom:16px"},el("div",{"class":"card-head",style:"margin:0"},el("div",{},el("h3",{text:"Coach these agents first"}),
+    el("div",{"class":"sub",text:"Ranked by Tier 1 conduct signals first, then pressure and delivery, per call. Agents with fewer than 10 calls are listed last and greyed: too few calls to judge a pattern. A red badge means the same signal on 3 or more calls."}))));
+  var list=el("div",{"class":"alist",style:"margin-top:14px"});
+  ranked.slice(0,12).forEach(function(a,i){
+    var chips=el("div",{"class":"chips"});a.top.slice(0,2).forEach(function(c){chips.appendChild(el("span",{"class":"chip "+(topSev(a,c)),text:SEVI[topSev(a,c)]+" "+sname(c)+" ×"+a.cnt[c]}))});
+    if(a.rep.length)chips.appendChild(el("span",{"class":"chip badge-rep",text:"Repeat"}));
+    list.appendChild(el("div",{"class":"arow"+(a.few?" few":"")},el("div",{"class":"rank",text:String(i+1)}),
+      el("div",{"class":"aname"},a.name,el("small",{text:plural(a.a.n,"call")+" read"+(a.few?" · too few to judge":"")})),
+      el("div",{},el("div",{"class":"rate num"},a.a.sigPct.toFixed(0)+"%",el("small",{text:"need coaching"})),el("div",{"class":"muted",style:"font-size:12.5px"},"Pressure "+a.a.t2Pct.toFixed(0)+"% · Delivery "+a.a.t3Pct.toFixed(0)+"%")),
+      chips,el("div",{},spark(a.daily,100,28)),
+      el("div",{style:"display:flex;gap:6px"},el("button",{"class":"btn small",text:"Details",onclick:function(){openAgent(a.id)}}),el("button",{"class":"btn small primary",text:"Listen",onclick:function(){listenTop(a)}}))));
+  });
+  if(!ranked.length)list.appendChild(el("div",{"class":"empty",text:"No coaching signals in this period."}));
+  head.appendChild(list);host.appendChild(head);
+
+  // recognise
+  var good=ag.filter(function(a){return !a.few&&a.a.fc===0}).concat(ag.filter(function(a){return !a.few&&a.a.fc>0&&a.a.sigPct<=15&&a.a.fc<=1}));
+  var rec=el("div",{"class":"card",style:"margin-bottom:16px"},el("div",{"class":"card-head"},el("div",{},el("h3",{text:"Recognise these agents"}),el("div",{"class":"sub",text:"Ten or more calls, almost no conduct signals. Tell them, and play the call to the team."}))));
+  var rl=el("div",{"class":"alist"});
+  good.sort(function(a,b){return b.a.n-a.a.n}).slice(0,5).forEach(function(a){
+    var best=null;a.cs.forEach(function(c){if(!c.anyflag&&c.pos.length&&c.rp&&(!best||c.pos.length>best.pos.length))best=c});
+    var p=best&&best.pos[0];
+    rl.appendChild(el("div",{"class":"arow",style:"grid-template-columns:minmax(150px,1fr) minmax(200px,2fr) auto"},el("div",{"class":"aname"},a.name,el("small",{text:plural(a.a.n,"call")+" read, "+(a.a.fc?a.a.fc+" with a signal":"no signals")})),
+      el("div",{"class":"ink2",style:"font-size:14px"},p?(PBPOS[p.code]||p.code)+": "+p.did:"Clean calls"),
+      best?el("button",{"class":"pbtn ghost","aria-label":"Play call",onclick:function(){playCall(best.id,p.t,"Recognise: "+a.name)}},icon("play")):el("span")));
+  });
+  if(!good.length)rl.appendChild(el("div",{"class":"empty",text:"No agent has 10 or more calls with almost no conduct signals in this period yet."}));
+  rec.appendChild(rl);host.appendChild(rec);
+
+  // playbook
+  var cs=calls.filter(inPeriod),cnt={};SIGS.forEach(function(c){cnt[c]=cs.filter(function(x){return x.flags.some(function(f){return f.key===c})}).length});
+  var order=SIGS.slice().sort(function(a,b){return cnt[b]-cnt[a]});
+  var pbc=el("div",{"class":"card"},el("div",{"class":"card-head"},el("div",{},el("h3",{text:"How to coach each signal"}),el("div",{"class":"sub",text:"Most common first. Use the same three steps every time."}))));
+  pbc.appendChild(el("div",{"class":"callout",style:"margin:0 0 14px"},el("b",{text:"The 3-step coaching chat (5 minutes): "}),document.createTextNode("1. Play the call at the marked moment, together. 2. Ask: “What did the farmer say here? What did you say next?” 3. Agree one phrase to use tomorrow, and look at this dashboard in 3 days.")));
+  order.forEach(function(c,i){
+    if(!cnt[c]&&i>8)return; var p=PB[c], open=S.open[c]!==undefined?S.open[c]:(i<2&&cnt[c]>0);
+    var box=el("div",{"class":"pb","data-open":String(open)},
+      el("button",{"aria-expanded":String(open),onclick:function(){S.open[c]=!(box.dataset.open==="true");box.dataset.open=String(S.open[c]);this.setAttribute("aria-expanded",String(S.open[c]))}},
+        el("div",{"class":"t"},p.t,el("small",{text:"Tier "+SIGTIER[c]+" · "+p.s})),el("span",{"class":"chip neutral",text:cnt[c]?cnt[c]+(cnt[c]===1?" call":" calls"):"none this period"}),el("span",{"class":"chev",text:"›"})),
+      el("div",{"class":"body"},el("div",{"class":"pbg"},
+        el("div",{},el("h4",{text:"Why it matters"}),el("p",{style:"margin:0;color:var(--ink2);font-size:14px",text:p.why})),
+        el("div",{},el("h4",{text:"What good looks like"}),(function(){var u=el("ul");p.do.forEach(function(x){u.appendChild(el("li",{text:x}))});return u})()),
+        el("div",{},el("h4",{text:"Say it like this"}),el("div",{"class":"say"},el("div",{},el("em",{text:"English"}),p.en),el("div",{},el("em",{text:"Marathi"}),p.mr)))),
+        cnt[c]?el("div",{style:"margin-top:14px"},el("button",{"class":"btn small",text:"Listen to the "+plural(cnt[c],"call"),onclick:function(){S.sigFilter=c;S.agentFilter="";go("calls")}})):null));
+    pbc.appendChild(box);
+  });
+  host.appendChild(pbc);
+}
+function topSev(a,code){var m="LOW";a.cs.forEach(function(c){c.flags.forEach(function(f){if(f.key===code&&SEVW[f.sev]>SEVW[m])m=f.sev})});return m}
+function listenTop(a){
+  var best=null;a.cs.forEach(function(c){c.flags.forEach(function(f){var w=SEVW[f.sev];if(c.rp&&(!best||w>best.w))best={w:w,c:c,f:f}})});
+  if(best)playCall(best.c.id,best.f.tt!=null?best.f.tt:best.f.te,a.name+": "+sname(best.f.key))
+}
+
+/* ------------------------------------------------------------------ AGENTS */
+function renderAgents(){
+  var host=$("#tab-agents");host.innerHTML="";
+  var ag=agentStats();
+  var sorters={priority:function(a,b){return (a.few-b.few)||(b.score-a.score)},calls:function(a,b){return b.a.n-a.a.n},rate:function(a,b){return (a.few-b.few)||(b.a.sigPct-a.a.sigPct)},name:function(a,b){return a.name<b.name?-1:1}};
+  ag.sort(sorters[S.sort]);
+  var sortSel=el("select",{"aria-label":"Sort agents",onchange:function(){S.sort=this.value;renderAgents()}});
+  [["priority","Coach first"],["rate","Highest signal rate"],["calls","Most calls"],["name","Name"]].forEach(function(o){var op=el("option",{value:o[0],text:o[1]});if(S.sort===o[0])op.selected=true;sortSel.appendChild(op)});
+  var card=el("div",{"class":"card"},el("div",{"class":"card-head"},el("div",{},el("h3",{text:"Agent by behaviour"}),el("div",{"class":"sub",text:"Each square is how many calls carried that signal. Darker means more. Click a name for the full picture."})),
+    el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;align-items:center"},el("label",{"class":"muted",style:"font-size:12.5px",text:"Sort by"}),sortSel)));
+  var used=SIGS.filter(function(c){return ag.some(function(a){return a.cnt[c]})});
+  var mx=1;ag.forEach(function(a){used.forEach(function(c){mx=Math.max(mx,a.cnt[c]||0)})});
+  var tbl=el("table",{"class":"heat"}),hr=el("tr",{},el("th",{text:""}),el("th",{"class":"r",text:"Calls"}),el("th",{"class":"r",text:"With signal"}));
+  used.forEach(function(c){hr.appendChild(el("th",{"class":"rot",title:sname(c)},el("div",{text:SHORT[c]||sname(c)})))});
+  tbl.appendChild(el("thead",{},hr));var tb=el("tbody");
+  ag.forEach(function(a){
+    var tr=el("tr",{},el("td",{"class":"name"},el("button",{onclick:function(){openAgent(a.id)},text:a.name})),el("td",{"class":"r num muted",style:"padding:0 8px",text:String(a.a.n)}),el("td",{"class":"r num",style:"padding:0 8px;font-weight:650",text:a.a.sigPct.toFixed(0)+"%"}));
+    used.forEach(function(c){
+      var v=a.cnt[c]||0,cell=el("div",{"class":"cell"+(v?"":" z"),tabindex:v?0:-1,text:v?String(v):""});
+      if(v){var al=.18+.82*v/mx;cell.style.background="color-mix(in srgb,var(--norm) "+Math.round(al*100)+"%,var(--surface))";cell.style.color=al>.55?"#fff":"var(--ink)";
+        hover(cell,function(){return tipNode(a.name,[sname(c),v+" of "+a.a.n+" calls ("+pct(v,a.a.n,0)+"%)"])});cell.addEventListener("click",function(){S.sigFilter=c;S.agentFilter=a.id;go("calls")})}
+      tr.appendChild(el("td",{},cell));
+    });
+    tb.appendChild(tr)});
+  tbl.appendChild(tb);card.appendChild(el("div",{"class":"tbl-wrap"},tbl));
+  card.appendChild(el("div",{"class":"legend",style:"margin-top:12px"},el("span",{text:"Fewer calls"}),el("span",{"class":"sw",style:"background:color-mix(in srgb,var(--norm) 18%,var(--surface))"}),el("span",{"class":"sw",style:"background:color-mix(in srgb,var(--norm) 55%,var(--surface))"}),el("span",{"class":"sw",style:"background:var(--norm)"}),el("span",{text:"More calls"}),el("span",{text:"· Grey = none"})));
+  host.appendChild(card);
+}
+function openAgent(id){
+  var a=agentStats().filter(function(x){return x.id===id})[0]; if(!a)return;
+  var d=$("#drawer");d.innerHTML="";
+  d.appendChild(el("div",{"class":"dh"},el("div",{},el("h2",{text:a.name}),el("div",{"class":"muted",text:plural(a.a.n,"call")+" read · "+(S.period==="all"?"all days":fday(S.period))})),el("button",{"class":"icon-btn","aria-label":"Close",onclick:closeDrawer,text:"✕"})));
+  var team=agg(calls.filter(inPeriod));
+  var sr=el("div",{"class":"statrow"});
+  [["Needs coaching (Tier 1)",a.a.sigPct.toFixed(0)+"%","Team "+team.sigPct.toFixed(0)+"%"],["Pressure (Tier 2)",a.a.t2Pct.toFixed(0)+"%","Team "+team.t2Pct.toFixed(0)+"%"],["Delivery (Tier 3)",a.a.t3Pct.toFixed(0)+"%","Team "+team.t3Pct.toFixed(0)+"%"]].forEach(function(k){sr.appendChild(el("div",{"class":"kpi"},el("div",{"class":"lab",text:k[0]}),el("div",{"class":"val num",text:k[1]}),el("div",{"class":"note",text:k[2]})))});
+  d.appendChild(sr);
+  if(a.few)d.appendChild(el("div",{"class":"note-banner",text:"Only "+plural(a.a.n,"call")+" read. Too few to judge a pattern; use the calls below as examples only."}));
+  // how to coach
+  var hc=el("div",{"class":"card",style:"margin-bottom:14px"},el("h3",{text:"How to coach "+a.name.split(" ")[0]}));
+  if(a.top.length){a.top.slice(0,2).forEach(function(c){var p=PB[c];hc.appendChild(el("div",{style:"margin-top:12px"},el("b",{text:p.t+" ("+a.cnt[c]+(a.cnt[c]===1?" call":" calls")+")"}),el("div",{"class":"ink2",style:"font-size:14px;margin:4px 0",text:p.do[0]}),el("div",{"class":"say"},el("div",{},el("em",{text:"Say it like this"}),p.en),el("div",{},el("em",{text:"Marathi"}),p.mr))))})}
+  else hc.appendChild(el("p",{"class":"ink2",text:"No coaching signals in this period. Recognise the good work."}));
+  d.appendChild(hc);
+  // behaviours vs team
+  var bc=el("div",{"class":"card",style:"margin-bottom:14px"},el("h3",{text:"Behaviour compared with the team"}),el("div",{"class":"sub",text:"Share of this agent's calls, with the team share beside it."}));
+  var bl=el("div",{"class":"blist",style:"margin-top:8px"}),tcs=calls.filter(inPeriod);
+  Object.keys(a.cnt).sort(function(x,y){return a.cnt[y]-a.cnt[x]}).forEach(function(c){
+    var tshare=100*tcs.filter(function(x){return x.flags.some(function(f){return f.key===c})}).length/tcs.length, ash=100*a.cnt[c]/a.a.n;
+    bl.appendChild(el("div",{"class":"brow",style:"cursor:default"},el("div",{"class":"nm"},sname(c)),el("div",{"class":"track"},el("i",{style:"width:"+Math.min(100,ash)+"%;background:var(--norm)"}),el("i",{style:"width:3px;left:"+Math.min(99,tshare)+"%;background:var(--ink);border-radius:2px"})),el("div",{"class":"v num",text:ash.toFixed(0)+"%"}),el("div",{"class":"d num muted",text:"team "+tshare.toFixed(0)+"%"})));
+  });
+  bc.appendChild(bl);d.appendChild(bc);
+  // calls
+  d.appendChild(el("h3",{text:"Calls to listen to",style:"margin:6px 0 10px"}));
+  a.cs.filter(function(c){return c.anyflag}).sort(function(x,y){return (y.t1-x.t1)||(y.top-x.top)}).forEach(function(c){d.appendChild(callCard(c,true))});
+  if(!a.a.fc)d.appendChild(el("div",{"class":"empty",text:"No signals on this agent\u2019s calls."}));
+  document.body.classList.add("drawer-on");d.scrollTop=0;
+}
+function closeDrawer(){document.body.classList.remove("drawer-on")}
+$("#drawer-bg").addEventListener("click",closeDrawer);document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer()});
+
+/* ------------------------------------------------------------------ CALLS */
+function renderCalls(){
+  var host=$("#tab-calls");host.innerHTML="";
+  var f=el("div",{"class":"filters"});
+  function sel(label,val,opts,fn){var s=el("select",{"aria-label":label,onchange:function(){fn(this.value);renderCalls()}});opts.forEach(function(o){var op=el("option",{value:o[0],text:o[1]});if(o[0]===val)op.selected=true;s.appendChild(op)});return el("div",{"class":"f"},el("label",{text:label}),s)}
+  var cs0=calls.filter(inPeriod), sigs=SIGS.filter(function(c){return cs0.some(function(x){return x.flags.some(function(f){return f.key===c&&(S.tierFilter===""||String(f.tier)===S.tierFilter)})})});
+  f.appendChild(sel("Tier",S.tierFilter,[["1","Tier 1 · Conduct"],["2","Tier 2 · Pressure"],["3","Tier 3 · Delivery"],["","All tiers"]],function(v){S.tierFilter=v;S.sigFilter=""}));
+  f.appendChild(sel("Signal",S.sigFilter,[["","All signals"]].concat(sigs.map(function(c){return [c,sname(c)]})),function(v){S.sigFilter=v}));
+  var ags=Object.keys(D.agents).filter(function(a){return cs0.some(function(c){return c.agent===a})}).sort(function(a,b){return nice(a)<nice(b)?-1:1});
+  f.appendChild(sel("Agent",S.agentFilter,[["","All agents"]].concat(ags.map(function(a){return [a,nice(a)]})),function(v){S.agentFilter=v}));
+  f.appendChild(sel("Severity",S.sevFilter,[["","Any"],["HIGH","High"],["NORMAL","Normal"],["LOW","Low"]],function(v){S.sevFilter=v}));
+  f.appendChild(el("div",{"class":"f"},el("label",{text:"Show"}),el("div",{"class":"seg"},el("button",{"aria-pressed":String(!S.showPos),text:"With signals",onclick:function(){S.showPos=false;renderCalls()}}),el("button",{"aria-pressed":String(S.showPos),text:"Done well",onclick:function(){S.showPos=true;renderCalls()}}))));
+  if(S.sigFilter||S.agentFilter||S.sevFilter||S.tierFilter!=="1")f.appendChild(el("div",{"class":"f"},el("label",{html:"&nbsp;"}),el("button",{"class":"btn small",text:"Clear filters",onclick:function(){S.sigFilter=S.agentFilter=S.sevFilter="";S.tierFilter="1";renderCalls()}})));
+  host.appendChild(f);
+  var list=cs0.filter(function(c){
+    if(S.showPos)return !c.anyflag&&c.pos.length&&(!S.agentFilter||c.agent===S.agentFilter);
+    if(!c.anyflag)return false;
+    if(S.tierFilter&&!c.flags.some(function(x){return String(x.tier)===S.tierFilter}))return false;
+    if(S.agentFilter&&c.agent!==S.agentFilter)return false;
+    if(S.sigFilter&&!c.flags.some(function(x){return x.key===S.sigFilter}))return false;
+    if(S.sevFilter&&!c.flags.some(function(x){return x.sev===S.sevFilter}))return false;return true});
+  list.sort(function(a,b){return S.showPos?b.pos.length-a.pos.length:(b.t1-a.t1)||(b.top-a.top)||(a.day<b.day?1:-1)});
+  host.appendChild(el("div",{"class":"muted",style:"margin:0 0 12px;font-size:13.5px",text:plural(list.length,"call")+(S.showPos?" done well":(S.tierFilter?" with Tier "+S.tierFilter+" signals":" with signals"))+(S.sigFilter?" · "+sname(S.sigFilter):"")+" · most serious first"}));
+  var shown=list.slice(0,40);shown.forEach(function(c){host.appendChild(callCard(c))});
+  if(list.length>shown.length)host.appendChild(el("div",{"class":"empty",text:"Showing the first "+shown.length+" of "+list.length+". Use the filters to narrow down."}));
+  if(!list.length)host.appendChild(el("div",{"class":"empty",text:"No calls match."}));
+}
+function callCard(c,compact){
+  var sev=c.anyflag?(c.top===3?"HIGH":c.top===2?"NORMAL":"LOW"):"POS";
+  var card=el("article",{"class":"callcard "+sev,id:"c"+c.id});
+  var head=el("div",{"class":"cc-head"},el("span",{"class":"who",text:nice(c.agent)}),el("span",{"class":"meta num",text:"Order "+c.order+" · "+fday(c.day)+" · "+inr(c.value)+" · "+mmss(c.dur)}),c.cal?el("span",{"class":"chip neutral",text:"calibration read"}):null);
+  var chips=el("div",{"class":"chips",style:"margin-left:auto"});
+  c.flags.forEach(function(f){chips.appendChild(el("span",{"class":"chip t",text:"T"+f.tier}));chips.appendChild(el("span",{"class":"chip "+f.sev,text:SEVI[f.sev]+" "+sname(f.key)}))});
+  if(!c.anyflag)c.pos.slice(0,3).forEach(function(p){chips.appendChild(el("span",{"class":"chip pos",text:"✓ "+(PBPOS[p.code]||p.code)}))});
+  head.appendChild(chips);card.appendChild(head);
+  var body=el("div",{"class":"cc-body"});
+  body.appendChild(el("p",{"class":"cc-story",text:c.story}));
+  var items=c.anyflag?c.flags:c.pos.slice(0,3);
+  items.forEach(function(f){
+    if(f.sev){
+      var q=el("div",{"class":"q"});
+      [["Said",f.trig,f.tt],["Ended",f.end,f.te]].forEach(function(x){if(x[1])q.appendChild(el("button",{title:"Play from here",onclick:function(){playCall(c.id,x[2],nice(c.agent)+" · "+sname(f.key))}},el("span",{"class":"t num",text:x[2]!=null?"▶ "+mmss(x[2]):"▶"}),el("span",{"class":"x",text:"“"+x[1]+"”"})))});
+      body.appendChild(el("div",{"class":"ev"},el("button",{"class":"pbtn","aria-label":"Play call at this moment",onclick:function(){playCall(c.id,f.tt!=null?f.tt:f.te,nice(c.agent)+" · "+sname(f.key))}},icon("play")),
+        el("div",{},el("div",{"class":"what"},el("span",{"class":"chip "+f.sev,text:SEVI[f.sev]+" "+SEVL[f.sev]}),document.createTextNode(" "+sname(f.key))),el("div",{"class":"ink2",style:"font-size:14px;margin-top:3px",text:f.did}),q)));
+    }else{
+      body.appendChild(el("div",{"class":"ev"},el("button",{"class":"pbtn ghost","aria-label":"Play call at this moment",onclick:function(){playCall(c.id,f.t,nice(c.agent)+" · done well")}},icon("play")),
+        el("div",{},el("div",{"class":"what",text:PBPOS[f.code]||f.code}),el("div",{"class":"ink2",style:"font-size:14px;margin-top:3px",text:f.did}),el("div",{"class":"q"},el("button",{onclick:function(){playCall(c.id,f.t,nice(c.agent))}},el("span",{"class":"t num",text:f.t!=null?"▶ "+mmss(f.t):"▶"}),el("span",{"class":"x",text:"“"+f.q+"”"}))))));
+    }
+  });
+  if(c.anyflag&&!compact){var top=c.flags.slice().sort(function(a,b){return (a.tier-b.tier)||(SEVW[b.sev]-SEVW[a.sev])})[0];var p=PB[top.key];
+    body.appendChild(el("div",{"class":"how"},el("b",{text:"How to coach: "}),document.createTextNode(p.do[0]+" Try: “"+p.en+"”")))}
+  if(c.notable&&!compact)body.appendChild(el("div",{"class":"muted",style:"font-size:13px;margin-top:8px",text:"Note: "+c.notable}));
+  if(c.items.length&&!compact){var it=el("div",{"class":"items"});c.items.slice(0,8).forEach(function(i){it.appendChild(el("span",{text:i[1]+" × "+i[0].replace(/\s+/g," ").slice(0,44)+" · "+inr(i[2])}))});body.appendChild(it)}
+  var foot=el("div",{"class":"cc-foot"});
+  foot.appendChild(el("button",{"class":"btn small primary",onclick:function(){playCall(c.id,c.anyflag?(c.flags[0].tt!=null?c.flags[0].tt:c.flags[0].te):0,nice(c.agent))}},"Play call"));
+  foot.appendChild(el("button",{"class":"btn small",text:S.expanded[c.id]?"Hide transcript":"Read transcript",onclick:function(){S.expanded[c.id]=!S.expanded[c.id];var tb=$(".trbox",card);if(tb){tb.remove()}if(S.expanded[c.id]){card.querySelector(".cc-body").insertBefore(transcriptBox(c),foot.nextSibling)}this.textContent=S.expanded[c.id]?"Hide transcript":"Read transcript"}}));
+  body.appendChild(foot);if(S.expanded[c.id])body.appendChild(transcriptBox(c));
+  card.appendChild(body);return card;
+}
+function transcriptBox(c){
+  var box=el("div",{"class":"trbox",role:"list","data-call":c.id}),turns=TR[c.id]||[];
+  var hits={};c.flags.forEach(function(f){hits[f.trig]=1;hits[f.end]=1});c.pos.forEach(function(p){hits[p.q]=1});
+  if(!turns.length)box.appendChild(el("div",{"class":"empty",text:"Transcript not loaded (keep coaching_transcripts.js next to this file)."}));
+  turns.forEach(function(t,i){
+    var hit=Object.keys(hits).some(function(q){return q&&t[1].indexOf(q)>=0});
+    box.appendChild(el("div",{"class":"turn "+t[0]+(hit?" hit":""),"data-t":t[2],"data-i":i,role:"listitem",onclick:function(){if(t[2]!=null)playCall(c.id,t[2],nice(c.agent))}},el("span",{"class":"ts",text:t[2]!=null?mmss(t[2]):""}),el("span",{"class":"sp",text:t[0]==="A"?"Agent":"Farmer"}),el("span",{text:t[1]})));
+  });
+  return box;
+}
+
+/* ------------------------------------------------------------------ audio */
+var HOSTS=["https://pub-5db1b4d0592549d1b0a935551b006fdd.r2.dev/","http://192.168.10.105/Recording/","http://192.168.20.5:8090/Recording/","http://192.168.10.101/Recording/","http://192.168.20.6/Recording/"];
+function recUrl(rp,i){var path=atob(rp).split("").reverse().join("");return HOSTS[i]+path.split("/").map(encodeURIComponent).join("/")}
+var A=$("#audio"), P=$("#player"), cur={id:null,host:0,seek:null};
+function buildPlayer(){
+  P.innerHTML="";
+  var pb=el("button",{"class":"pbtn","aria-label":"Play or pause",id:"p-toggle",onclick:function(){if(A.paused)A.play();else A.pause()}},icon("play"));
+  var mid=el("div",{style:"min-width:0"},el("div",{"class":"ttl",id:"p-ttl"}),el("div",{"class":"sub",id:"p-sub"}),
+    el("div",{"class":"scrub"},el("input",{type:"range",id:"p-range",min:0,max:100,value:0,step:.1,"aria-label":"Seek",oninput:function(){if(A.duration)A.currentTime=this.value/100*A.duration}}),el("span",{"class":"tm",id:"p-tm",text:"0:00 / 0:00"})));
+  var acts=el("div",{"class":"acts"},el("button",{"class":"btn small",text:"−10s",onclick:function(){A.currentTime=Math.max(0,A.currentTime-10)}}),el("button",{"class":"btn small",text:"+10s",onclick:function(){A.currentTime+=10}}),
+    el("button",{"class":"btn small",id:"p-speed",text:"1×",onclick:function(){var r=[1,1.25,1.5,2],i=(r.indexOf(A.playbackRate)+1)%r.length;A.playbackRate=r[i];this.textContent=r[i]+"×"}}),
+    el("button",{"class":"icon-btn","aria-label":"Close player",text:"✕",onclick:function(){A.pause();P.classList.remove("on")}}));
+  P.appendChild(pb);P.appendChild(mid);P.appendChild(acts);
+}
+function setToggle(playing){var b=$("#p-toggle");if(!b)return;b.innerHTML="";b.appendChild(icon(playing?"pause":"play"))}
+function playCall(id,t,title){
+  var c=byId[id];if(!c)return; if(!P.firstChild)buildPlayer();
+  P.classList.add("on");$("#p-ttl").textContent=title||nice(c.agent);$("#p-sub").textContent="Order "+c.order+" · "+fday(c.day);
+  if(!c.rp){$("#p-sub").textContent="No recording on file for this call";return}
+  var seek=(t==null?0:Math.max(0,t-3));
+  if(cur.id!==id){cur={id:id,host:0,seek:seek};A.src=recUrl(c.rp,0);A.load()}else{A.currentTime=seek}
+  var pr=A.play();if(pr&&pr.catch)pr.catch(function(){});
+}
+A.addEventListener("loadedmetadata",function(){if(cur.seek!=null){try{A.currentTime=cur.seek}catch(e){}cur.seek=null}});
+A.addEventListener("play",function(){setToggle(true)});A.addEventListener("pause",function(){setToggle(false)});
+A.addEventListener("error",function(){
+  var c=byId[cur.id];if(!c||!c.rp)return; var i=cur.host+1;
+  if(i>=HOSTS.length){$("#p-sub").textContent="Recording not found. Open this on the office network; recordings older than a few days may have expired.";return}
+  cur.host=i;$("#p-sub").textContent="Trying server "+(i+1)+" of "+HOSTS.length+"…";var s=cur.seek;A.src=recUrl(c.rp,i);A.load();cur.seek=s;var pr=A.play();if(pr&&pr.catch)pr.catch(function(){});
+});
+A.addEventListener("playing",function(){var c=byId[cur.id];if(c)$("#p-sub").textContent="Order "+c.order+" · "+fday(c.day)});
+A.addEventListener("timeupdate",function(){
+  var r=$("#p-range"),tm=$("#p-tm");if(!r)return;if(A.duration){r.value=100*A.currentTime/A.duration;tm.textContent=mmss(A.currentTime)+" / "+mmss(A.duration)}
+  var box=$('.trbox[data-call="'+cur.id+'"]');if(box){var rows=$$(".turn",box),act=null;rows.forEach(function(t){if(t.dataset.t!==""&&+t.dataset.t<=A.currentTime)act=t;t.classList.remove("now")});if(act){act.classList.add("now")}}
+});
+
+/* ------------------------------------------------------------------ shell */
+function go(tab){
+  S.tab=tab;$$(".tab").forEach(function(t){t.setAttribute("aria-selected",String(t.dataset.tab===tab))});
+  $$("main section").forEach(function(s){s.hidden=s.id!=="tab-"+tab});closeDrawer();render();window.scrollTo({top:0})
+}
+function render(){
+  $("#n-calls").textContent=String(calls.filter(inPeriod).filter(function(c){return c.flagged}).length);
+  ({overview:renderOverview,coach:renderCoach,agents:renderAgents,calls:renderCalls})[S.tab]();
+  var rd=sum(D.days,function(d){return D.dstats[d].readable}),done=sum(D.days,function(d){return D.dstats[d].read});
+  $("#banner").innerHTML="";
+  if(done<rd)$("#banner").appendChild(el("div",{"class":"note-banner"},el("span",{text:"◔"}),el("span",{text:"Reading in progress: "+done+" of "+rd+" readable calls are done. Numbers will change as more calls are read."})));
+}
+$$(".tab").forEach(function(t){t.addEventListener("click",function(){go(t.dataset.tab)})});
+var ps=$("#period");ps.appendChild(el("option",{value:"all",text:"All days"}));D.days.forEach(function(d){ps.appendChild(el("option",{value:d,text:fday(d,true)}))});
+ps.addEventListener("change",function(){S.period=this.value;render()});
+$("#brand-sub").textContent=D.state+" · call-centre orders ("+D.sources.join(", ")+") · read prompt "+D.version;
+$("#foot").appendChild(el("span",{text:"Signals come from a read of each call transcript with a fixed prompt ("+D.version+"). Tier 1 conduct is what needs coaching; Tier 2 and 3 are shown so nothing is hidden. v1.0 reads were audited against v1.1 on 7 Oct (about 60 calls re-read in full). Listen to the call before you coach."}));
+$("#foot").appendChild(el("span",{text:"Built "+D.generated.replace("T"," ")}));
+var h=(location.hash||"").replace("#","");if(["coach","agents","calls"].indexOf(h)>=0)go(h);else render();
+})();
+</script>
+</body>
+</html>

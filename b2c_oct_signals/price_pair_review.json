@@ -1,0 +1,219 @@
+[
+ {
+  "call_id": "7478087440",
+  "kind": "expected",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7479217092",
+  "kind": "expected",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7479245157",
+  "kind": "expected",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7483073985",
+  "kind": "expected",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7482353839",
+  "kind": "expected",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "A dispute about an earlier bill (3,000 said, 3,300 billed), not a price the farmer wants or was told for a new order"
+ },
+ {
+  "call_id": "7487125978",
+  "kind": "expected",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "Different pack: the farmer's price is for a 50 kg bag and the agent's for a 5 kg bag"
+ },
+ {
+  "call_id": "7510279631",
+  "kind": "expected",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7512304837",
+  "kind": "expected",
+  "item": 1,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7511340330",
+  "kind": "expected",
+  "item": 1,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7511936078",
+  "kind": "expected",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7522496500",
+  "kind": "expected",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7522890782",
+  "kind": "expected",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "The farmer's number is above the agent's quote, which looks like a misheard number"
+ },
+ {
+  "call_id": "7527438904",
+  "kind": "expected",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7527107358",
+  "kind": "expected",
+  "item": 1,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7478865744",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7478802840",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7483523868",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7491842061",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "Different pack and brand: 25 kg bag against the farmer's 20 kg bag of another brand"
+ },
+ {
+  "call_id": "7492993226",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "Different product: the farmer compared a 160-170 per kg local variety with a 1,200 per kg hybrid seed"
+ },
+ {
+  "call_id": "7497993902",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7503974445",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7503949091",
+  "kind": "other_seller",
+  "item": 1,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7504163627",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "Different pack: 20 kg against a 40 kg packet from the block"
+ },
+ {
+  "call_id": "7515292518",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "Different product: the farmer said a similar torch costs 250, not the same torch"
+ },
+ {
+  "call_id": "7516204900",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7522249226",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "Different product: a double motor pump against the agent's triple motor pump"
+ },
+ {
+  "call_id": "7526567588",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ },
+ {
+  "call_id": "7526554417",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "The pack of the farmer's price is not stated; the agent's price is for a 3 kg pack"
+ },
+ {
+  "call_id": "7527159702",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "Not a seller's price: the farmer's own home-grown seed"
+ },
+ {
+  "call_id": "7526569781",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "exclude",
+  "reason": "The farmer's words about the market price are garbled"
+ },
+ {
+  "call_id": "7527386754",
+  "kind": "other_seller",
+  "item": 0,
+  "decision": "include",
+  "reason": "Same product and pack, both prices clearly said, checked against the quotes"
+ }
+]

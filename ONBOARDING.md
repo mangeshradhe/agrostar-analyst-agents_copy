@@ -22,6 +22,9 @@ These are pre-built specialist agents for specific domains — each knows its ow
 | `/b2b-ledger` | B2B credit ledger — partner collections, settlements, credit limits, overdue/interest. |
 | `/coco-analyst` | COCO (Company Owned Company Operated) stores — POS sales, inventory, fulfillment, reconciliation. |
 | `/store-visit` | Field team visit activity, store coverage, collection follow-ups, expansion pipeline. |
+| `/farmer-app` | Farmer App (the B2C app farmers use) behavioural events — active farmers (DAU/WAU/MAU), installs and onboarding, quiz, product views, order requests, and joins to farmers, orders and calls. Starter queries in `farmer_app_analysis/`. |
+| `/b2c-sales-calls` | B2C call-centre sales calls read in full by Claude — how to find calls and transcripts, match a call to its order, coach agents (`b2c_sales_coaching/`) or report what farmers said and why a sale did or did not happen (`b2c_oct_signals/`). |
+| `/coach-daily` | Daily B2C sales-coaching run for Maharashtra call-centre orders dispatched two days ago: reads every matched sales call with a frozen prompt and builds the coaching brief. Heavy (2.5 to 4 million tokens on a weekday). |
 | `/saathi-app` | Saathi-APP (B2B partner mobile app) behavioural events — login, browsing, ordering, payments, farmer leads. |
 | `/product-guy` | Product/design thinking partner for Saathi APP features (currently: Field Visit Planner). |
 | `/return-ai-analysis` | Predicting and preventing B2C order returns (RTO) — understanding delivery-failure causes, not just post-hoc return stats. |
@@ -43,4 +46,6 @@ New commands get added over time — run `/capabilities` for the live list with 
 - "Which state has the highest return rate?"
 - "Show me daily GMV trend for the last 30 days"
 - "What's the B2B call sentiment and key products discussed in the last week?" (routes to `/call-insights`)
+- "How many farmers opened the app each day last week, and how many answered a quiz?" (routes to `/farmer-app`)
+- "Read 100 farmer sales calls from yesterday: what stopped the sale?" (routes to `/b2c-sales-calls`)
 - "On LMD delivery calls last week, how often did the farmer say yes but the order was still returned?" (routes to `/dvs-analyst`, Section 14)

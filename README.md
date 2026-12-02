@@ -10,6 +10,8 @@ Each analyst is a slash command (`/analyst-name`) that gives Claude deep domain 
 
 | Command | Domain | Owner |
 |---------|--------|-------|
+| `/farmer-app` | Farmer App (B2C) behavioural events from CleverTap — active farmers, installs, onboarding, quiz, shopping funnel (folder `farmer_app_analysis/`) | Product / Growth |
+| `/b2c-sales-calls`, `/coach-daily` | B2C call-centre sales calls read in full — agent coaching (folder `b2c_sales_coaching/`) and what farmers said (folder `b2c_oct_signals/`) | Sales / CC |
 | `/dvs-analyst` | DVS (Direct from Village Store) program — demand funnel, SLA tracking, LMD performance, store health, LMD partner↔farmer call analysis (FC + DVS; Section 14, folder `lmd_delivery_call_analysis/`) | Program Team |
 
 ---
