@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bad Inventory Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one column, filters on top, summary → state/event → facility → documents */
+:root {
+  --bg: #f6f7f4; --panel: #ffffff; --fg: #1d2420; --muted: #5f6b63; --line: #dfe4de;
+  --accent: #2f6b3f; --accent-soft: #e4efe6; --track: #eef1ed;
+  --ev-expiry: #b5452f; --ev-return: #d08a2b; --ev-reclass: #6b5fb5; --ev-transfer: #2f7fa8;
+  --ev-vendor: #3f9a8a; --ev-oqc: #c0558a; --ev-bin: #8a8f3a; --ev-adj: #7a6a55; --ev-none: #9aa39d; --ev-other: #c4c9c4;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a201c; --fg: #e6ebe7; --muted: #9aa69e; --line: #2c342f;
+    --accent: #7cc28c; --accent-soft: #223328; --track: #242b26;
+    --ev-expiry: #e0735c; --ev-return: #e5a54f; --ev-reclass: #998ee0; --ev-transfer: #5eaed6;
+    --ev-vendor: #66c2b1; --ev-oqc: #e07fae; --ev-bin: #b7bc5c; --ev-adj: #ab9a82; --ev-none: #6f7a73; --ev-other: #4a524d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a201c; --fg: #e6ebe7; --muted: #9aa69e; --line: #2c342f;
+  --accent: #7cc28c; --accent-soft: #223328; --track: #242b26;
+  --ev-expiry: #e0735c; --ev-return: #e5a54f; --ev-reclass: #998ee0; --ev-transfer: #5eaed6;
+  --ev-vendor: #66c2b1; --ev-oqc: #e07fae; --ev-bin: #b7bc5c; --ev-adj: #ab9a82; --ev-none: #6f7a73; --ev-other: #4a524d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--font-body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 30px; margin: 0; letter-spacing: -.01em; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 19px; margin: 0; text-wrap: balance; }
+.lede { margin: 8px 0 0; max-width: 78ch; font-size: 15px; }
+.lede b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.asof { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+select, input[type=search] { font: 14px var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; min-width: 180px; }
+select:focus-visible, input:focus-visible, button:focus-visible, .bar:focus-visible, tr.click:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: 500 13px var(--font-body); color: var(--accent); background: var(--accent-soft); border: 1px solid transparent; border-radius: 7px; padding: 8px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.card .lbl { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.card .val { font-family: var(--font-display); font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.card .note { font-size: 12.5px; color: var(--muted); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sub { margin: 0; color: var(--muted); font-size: 13px; max-width: 80ch; }
+.bars { position: relative; display: flex; flex-direction: column; gap: 5px; }
+.bar { display: grid; grid-template-columns: minmax(96px, 160px) 1fr 160px; gap: 10px; align-items: center; padding: 2px 0; border-radius: 4px; }
+.bar .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .tr { height: 16px; background: var(--track); border-radius: 3px; overflow: hidden; display: flex; }
+.bar .tr span { display: block; height: 100%; }
+.bar .vl { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.bar .vl small { color: var(--muted); font-size: 12px; }
+.tip { position: absolute; z-index: 10; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.14); border-radius: 8px; padding: 9px 11px; font-size: 12.5px; min-width: 210px; }
+.tip strong { display: block; margin-bottom: 4px; }
+.tip div { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.tip i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.scroll { overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tall { max-height: 560px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 500; font-size: 12px; cursor: pointer; user-select: none; z-index: 1; }
+th[data-sort]::after { content: " ↕"; opacity: .35; }
+th.asc::after { content: " ↑"; opacity: .9; } th.desc::after { content: " ↓"; opacity: .9; }
+td.n, th.n { text-align: right; }
+td.z { color: var(--muted); opacity: .6; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--accent-soft); }
+tr.sel td { background: var(--accent-soft); }
+.mix { display: flex; width: 140px; height: 10px; border-radius: 3px; overflow: hidden; background: var(--track); }
+.mix span { display: block; height: 100%; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; border: 1px solid var(--line); color: var(--muted); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; }
+.count { color: var(--muted); font-size: 12.5px; margin: 0; }
+details { color: var(--muted); font-size: 13px; }
+details summary { cursor: pointer; color: var(--fg); font-weight: 500; }
+details li { margin-bottom: 4px; max-width: 90ch; }
+@media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } .bar { grid-template-columns: 92px 1fr; } .bar .vl { grid-column: 1 / -1; text-align: left; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .bar .tr span { transition: width .35s ease; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Bad Inventory Tracker</h1>
+    <p class="lede" id="lede">Loading…</p>
+    <p class="asof" id="asof"></p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <label for="f-state">State<select id="f-state"></select></label>
+    <label for="f-type">Facility type<select id="f-type">
+      <option value="">All facilities</option>
+      <option value="Warehouse (FC)">Warehouses (FC)</option>
+      <option value="COCO store">COCO stores</option>
+    </select></label>
+    <label for="f-fac">Facility<select id="f-fac"></select></label>
+    <button id="f-reset" type="button">Clear filters</button>
+  </div>
+
+  <div class="kpis">
+    <div class="card"><span class="lbl">Bad barcodes</span><span class="val" id="k-bc">—</span><span class="note">Units in REJECT bins</span></div>
+    <div class="card"><span class="lbl">Value at MRP</span><span class="val" id="k-mrp">—</span><span class="note">Sum of each barcode's MRP</span></div>
+    <div class="card"><span class="lbl">Facilities</span><span class="val" id="k-fac">—</span><span class="note" id="k-fac-note">—</span></div>
+    <div class="card"><span class="lbl">States</span><span class="val" id="k-st">—</span><span class="note">With at least one bad barcode</span></div>
+  </div>
+
+  <div class="grid2">
+    <section class="panel" id="by-state">
+      <h2>Bad barcodes by state</h2>
+      <p class="sub">Bars are split by the last event that moved the stock to bad. Hover for details, click to filter.</p>
+      <div class="bars" id="state-bars" role="img" aria-label="Bad barcodes by state"></div>
+    </section>
+    <section class="panel" id="by-event">
+      <h2>What made it bad: the last event</h2>
+      <p class="sub">The last WMS document that moved each barcode into the REJECT bin it sits in now.</p>
+      <div class="bars" id="event-bars" role="img" aria-label="Bad barcodes by last event"></div>
+    </section>
+  </div>
+  <div class="legend" id="legend"></div>
+
+  <section class="panel" id="by-facility">
+    <div class="row"><h2>Bad barcodes by facility</h2><p class="count" id="fac-count"></p></div>
+    <p class="sub">Click a facility to see its documents below. Click a column heading to sort.</p>
+    <div class="scroll tall">
+      <table id="fac-table">
+        <thead><tr>
+          <th data-sort="facility">Facility</th><th data-sort="facility_name">Name</th><th data-sort="facility_type">Type</th><th data-sort="state">State</th>
+          <th class="n" data-sort="barcodes">Bad barcodes</th><th class="n" data-sort="skus">SKUs</th><th class="n" data-sort="mrp_value">Value at MRP</th>
+          <th>Last event mix</th><th data-sort="top_event">Biggest last event</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="state-event">
+    <h2>Last event by state</h2>
+    <div class="scroll">
+      <table id="se-table"><thead><tr id="se-head"></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel" id="process">
+    <div class="row"><h2>Which process made it bad</h2><p class="count" id="pr-count"></p></div>
+    <p class="sub">The process during which each barcode was declared bad. For stock moved again after that (REJECT to REJECT, or a bad transfer), we use the earlier step where it was first declared bad. Stock transfer covers rejects at transfer receipt (TGRN) and stock that FC staff moved to bad with a stock-transfer label.</p>
+    <div class="kpis">
+      <div class="card"><span class="lbl">Stock transfer</span><span class="val" id="pr-to">—</span><span class="note" id="pr-to-n">—</span></div>
+      <div class="card"><span class="lbl">B2B return GRN</span><span class="val" id="pr-b2b">—</span><span class="note" id="pr-b2b-n">—</span></div>
+      <div class="card"><span class="lbl">Expiry (system or staff)</span><span class="val" id="pr-exp">—</span><span class="note" id="pr-exp-n">—</span></div>
+      <div class="card"><span class="lbl">Everything else</span><span class="val" id="pr-oth">—</span><span class="note" id="pr-oth-n">—</span></div>
+    </div>
+    <div class="scroll">
+      <table id="pr-table">
+        <thead><tr>
+          <th data-sort="process">Process</th><th class="n" data-sort="barcodes">Bad barcodes</th><th data-sort="barcodes">Share</th>
+          <th class="n" data-sort="mrp_value">Value at MRP</th><th class="n" data-sort="facilities">Facilities</th><th>Top reasons selected</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h2 style="margin-top:8px">How the bad stock had arrived at its FC</h2>
+    <p class="sub">The last inward into the FC before the stock went bad. This is history, not the cause: stock that came in good through a transfer and expired months later shows under "Stock transfer from another FC" here, but under "Expiry" above.</p>
+    <div class="scroll">
+      <table id="av-table">
+        <thead><tr id="av-head"></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="reasons">
+    <div class="row"><h2>Reasons selected when moving stock to bad</h2><p class="count" id="rs-count"></p></div>
+    <p class="sub">The reason picked on the document that declared each barcode bad. If the stock was only moved later (for example REJECT to REJECT, or a bad transfer to another FC), the reason comes from the earlier step where it was first declared bad. "System" means the expiry job set it.</p>
+    <div class="kpis" id="rs-kpis">
+      <div class="card"><span class="lbl">Selected by FC staff</span><span class="val" id="rs-staff">—</span><span class="note" id="rs-staff-n">—</span></div>
+      <div class="card"><span class="lbl">Set by system (expiry job)</span><span class="val" id="rs-sys">—</span><span class="note" id="rs-sys-n">—</span></div>
+      <div class="card"><span class="lbl">No reason recorded</span><span class="val" id="rs-none">—</span><span class="note" id="rs-none-n">—</span></div>
+    </div>
+    <div class="filters" style="padding:0;border:0;background:none">
+      <label for="r-by">Selected by<select id="r-by">
+        <option value="">Everyone</option>
+        <option value="FC staff">FC staff</option>
+        <option value="System">System</option>
+        <option value="Inferred (expiry date passed)">Inferred from expiry date</option>
+        <option value="Not recorded">Not recorded</option>
+      </select></label>
+      <label for="r-proc">Process<select id="r-proc"></select></label>
+      <label for="r-event">Last event<select id="r-event"></select></label>
+      <label for="r-q">Search<input id="r-q" type="search" placeholder="Reason text"></label>
+    </div>
+    <div class="scroll tall">
+      <table id="rs-table">
+        <thead><tr>
+          <th data-sort="reason">Reason</th><th data-sort="selected_by">Selected by</th>
+          <th class="n" data-sort="barcodes">Bad barcodes</th><th data-sort="barcodes">Share</th><th class="n" data-sort="mrp_value">Value at MRP</th>
+          <th class="n" data-sort="facilities">Facilities</th><th data-sort="top_facility">Most at</th><th>Last event mix</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="documents">
+    <div class="row"><h2>Documents that moved stock to bad</h2><button id="dl" type="button">Download these rows (CSV)</button></div>
+    <div class="filters" style="padding:0;border:0;background:none">
+      <label for="d-event">Last event<select id="d-event"></select></label>
+      <label for="d-q">Search<input id="d-q" type="search" placeholder="Document no. or user"></label>
+    </div>
+    <p class="count" id="doc-count"></p>
+    <div class="scroll tall">
+      <table id="doc-table">
+        <thead><tr>
+          <th data-sort="document_no">Document</th><th data-sort="event">Last event</th><th data-sort="facility">Facility</th><th data-sort="state">State</th>
+          <th data-sort="last_moved_on">Moved on</th><th data-sort="moved_by">Moved by</th><th class="n" data-sort="barcodes">Bad barcodes</th><th class="n" data-sort="mrp_value">Value at MRP</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details>
+    <summary>How these numbers are worked out</summary>
+    <ul>
+      <li><b>Bad barcode:</b> a serial in the WMS (item_serial_inventory) with is_used = 0, sitting in a bin whose bin type is REJECT. NON SALEABLE, CANCEL and NF bins are not counted.</li>
+      <li><b>Value at MRP:</b> the sum of the MRP stored on each barcode. It is not cost or selling price.</li>
+      <li><b>Last event:</b> the latest stock-ledger entry that put the barcode into its current REJECT bin. Expiry job = nightly system job for expired stock. Customer return GRN = rejected when a return was received. Reclass by FC staff = moved to bad by the FC team. Stock transfer receipt QC = rejected when stock arrived from another FC (TGRN). Vendor GRN QC = rejected at inward from a vendor. Packing QC = rejected at outbound packing. No ledger record = no ledger entry exists for the barcode's current bin.</li>
+      <li><b>Reason:</b> the reject reason on the document that declared the barcode bad (return GRN line, transfer receipt line, vendor GRN serial, reclass, bin-to-bin, adjustment, or packing QC line; reason codes are mapped to their text). If the last move carried no reason, we go back through the barcode's history, across FCs, to the latest step with a specific reason since it was last in a sellable bin. "BAD INVENTORY TRANSFER" is shown as selected when no earlier reason exists. Hover a reason row to see how it was found.</li>
+      <li>This is the <b>last</b> event, not always the root cause. Stock returned damaged and later reclassed to another REJECT bin shows as "Reclass by FC staff".</li>
+      <li><b>State:</b> from the WMS location master. Numbered locations are COCO stores.</li>
+      <li>Numbers are a snapshot taken at the time shown at the top. Re-run <code>bad_inventory/build_dashboard.py</code> to refresh.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const EVENTS = [
+  ['Expiry job (system)', '--ev-expiry'], ['Customer return GRN', '--ev-return'], ['Reclass by FC staff', '--ev-reclass'],
+  ['Stock transfer receipt QC', '--ev-transfer'], ['Vendor GRN QC', '--ev-vendor'], ['Packing QC reject (OQC)', '--ev-oqc'],
+  ['Bin-to-bin move', '--ev-bin'], ['Manual adjustment', '--ev-adj'], ['No ledger record', '--ev-none'],
+];
+const EV_NAMES = EVENTS.map((e) => e[0]);
+const evColor = (name) => { const e = EVENTS.find((x) => x[0] === name); return `var(${e ? e[1] : '--ev-other'})`; };
+const nf = new Intl.NumberFormat('en-IN');
+const N = (v) => nf.format(Math.round(+v || 0));
+const R = (v) => '₹' + nf.format(Math.round(+v || 0));
+const P = (a, b) => (b ? (100 * a / b).toFixed(1) : '0.0') + '%';
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
+const sum = (a, f) => a.reduce((s, r) => s + (+f(r) || 0), 0);
+
+const F = { state: '', type: '', facility: '', event: '', q: '' };
+const sortState = { fac: { key: 'barcodes', dir: -1 }, doc: { key: 'barcodes', dir: -1 }, rs: { key: 'barcodes', dir: -1 } };
+const RF = { by: '', event: '', q: '', proc: '' };
+sortState.pr = { key: 'barcodes', dir: -1 };
+const PROC_GROUP = {
+  'Stock transfer receipt': 'to', 'Stock transfer (label set by FC staff)': 'to', 'B2B return GRN': 'b2b',
+  'Expiry (system job)': 'exp', 'Expiry (moved by FC staff)': 'exp', 'Expiry (date passed, no record)': 'exp',
+};
+const AV_ORDER = ['Stock transfer from another FC', 'B2B return GRN', 'B2C return / RTO', 'Vendor GRN', 'Other inward', 'No inward record at this FC'];
+
+const facPass = (r) => (!F.state || r.state === F.state) && (!F.type || r.facility_type === F.type) && (!F.facility || r.facility === F.facility);
+
+function groupEvents(rows) {
+  const m = new Map();
+  rows.forEach((r) => m.set(r.event, (m.get(r.event) || 0) + (+r.barcodes)));
+  return m;
+}
+
+function bars(host, items) {
+  host.replaceChildren();
+  const max = Math.max(1, ...items.map((i) => i.total));
+  const tip = el('div', { className: 'tip', hidden: true });
+  items.forEach((it) => {
+    const tr = el('span', { className: 'tr' });
+    it.parts.forEach(([name, v]) => { const s = el('span'); s.style.width = (100 * v / max) + '%'; s.style.background = evColor(name); tr.append(s); });
+    const row = el('div', { className: 'bar', tabIndex: 0 }, [
+      el('span', { className: 'nm', textContent: it.name }), tr,
+      el('span', { className: 'vl' }, [N(it.total) + ' ', el('small', { textContent: it.sub })]),
+    ]);
+    const show = () => {
+      tip.replaceChildren(el('strong', { textContent: it.name }));
+      it.tip.forEach(([k, v, c]) => { const lab = el('span'); if (c) lab.append(el('i', { style: `background:${c}` })); lab.append(k); tip.append(el('div', {}, [lab, el('span', { textContent: v })])); });
+      tip.hidden = false;
+      tip.style.top = (row.offsetTop + row.offsetHeight + 4) + 'px';
+      tip.style.left = Math.max(0, Math.min(tr.offsetLeft, host.clientWidth - 230)) + 'px';
+    };
+    row.addEventListener('mouseenter', show); row.addEventListener('focus', show);
+    row.addEventListener('mouseleave', () => { tip.hidden = true; }); row.addEventListener('blur', () => { tip.hidden = true; });
+    if (it.onClick) { row.style.cursor = 'pointer'; row.addEventListener('click', it.onClick); row.addEventListener('keydown', (e) => { if (e.key === 'Enter') it.onClick(); }); }
+    host.append(row);
+  });
+  if (!items.length) host.append(el('p', { className: 'sub', textContent: 'Nothing matches these filters.' }));
+  host.append(tip);
+}
+
+function sortRows(rows, s) {
+  return rows.slice().sort((a, b) => {
+    const x = a[s.key], y = b[s.key];
+    const c = (typeof x === 'number' || typeof y === 'number') ? (+x || 0) - (+y || 0) : String(x ?? '').localeCompare(String(y ?? ''));
+    return c * s.dir;
+  });
+}
+function markSort(table, s) {
+  table.querySelectorAll('th[data-sort]').forEach((th) => { th.classList.toggle('asc', th.dataset.sort === s.key && s.dir === 1); th.classList.toggle('desc', th.dataset.sort === s.key && s.dir === -1); });
+}
+function hookSort(tableId, which) {
+  $(tableId).querySelectorAll('th[data-sort]').forEach((th) => th.addEventListener('click', () => {
+    const s = sortState[which];
+    if (s.key === th.dataset.sort) s.dir *= -1; else { s.key = th.dataset.sort; s.dir = ['barcodes', 'skus', 'mrp_value', 'last_moved_on'].includes(s.key) ? -1 : 1; }
+    render();
+  }));
+}
+
+function render() {
+  const facs = DATA.facilities.filter(facPass);
+  const docs = DATA.documents.filter(facPass);
+  const allBc = sum(DATA.facilities, (r) => r.barcodes);
+  const bc = sum(facs, (r) => r.barcodes);
+  const mrp = sum(facs, (r) => r.mrp_value);
+  const states = [...new Set(facs.map((r) => r.state))];
+  const evAll = groupEvents(docs);
+  const docBc = sum(docs, (r) => r.barcodes) || 1;
+
+  // Summary
+  $('k-bc').textContent = N(bc); $('k-mrp').textContent = R(mrp); $('k-fac').textContent = N(facs.length); $('k-st').textContent = N(states.length);
+  $('k-fac-note').textContent = `${N(facs.filter((r) => r.facility_type === 'Warehouse (FC)').length)} warehouses, ${N(facs.filter((r) => r.facility_type === 'COCO store').length)} COCO stores`;
+
+  const stateRows = states.map((s) => {
+    const f = facs.filter((r) => r.state === s); const d = docs.filter((r) => r.state === s);
+    return { state: s, facilities: f.length, barcodes: sum(f, (r) => r.barcodes), mrp: sum(f, (r) => r.mrp_value), ev: groupEvents(d) };
+  }).sort((a, b) => b.barcodes - a.barcodes);
+  const topEv = [...evAll.entries()].sort((a, b) => b[1] - a[1])[0];
+  const scope = F.facility ? 'this facility' : F.state ? F.state : F.type ? (F.type === 'COCO store' ? 'COCO stores' : 'warehouses') : '';
+  const lede = $('lede'); lede.replaceChildren();
+  const b = (t) => el('b', { textContent: t });
+  lede.append(b(N(bc)), ' barcodes worth ', b(R(mrp)), ' at MRP are sitting in REJECT bins across ', b(N(facs.length)), facs.length === 1 ? ' facility' : ' facilities', scope ? ` (${scope}).` : '.');
+  if (stateRows.length > 1) lede.append(' ', b(stateRows[0].state), ' holds the most, ', b(P(stateRows[0].barcodes, bc)), ' of them.');
+  if (topEv) lede.append(' The most common last event is ', b(topEv[0].toLowerCase()), ', at ', b(P(topEv[1], docBc)), '.');
+
+  // State bars
+  bars($('state-bars'), stateRows.map((s) => ({
+    name: s.state, total: s.barcodes, sub: '· ' + R(s.mrp),
+    parts: EV_NAMES.map((e) => [e, s.ev.get(e) || 0]).concat([...s.ev.entries()].filter(([e]) => !EV_NAMES.includes(e))),
+    tip: [['Bad barcodes', N(s.barcodes)], ['Share', P(s.barcodes, allBc) + ' of all'], ['Value at MRP', R(s.mrp)], ['Facilities', N(s.facilities)]]
+      .concat([...s.ev.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([e, v]) => [e, N(v), evColor(e)])),
+    onClick: () => { F.state = F.state === s.state ? '' : s.state; F.facility = ''; syncFilters(); render(); },
+  })));
+
+  // Event bars
+  const evRows = [...evAll.entries()].sort((a, b) => b[1] - a[1]);
+  bars($('event-bars'), evRows.map(([e, v]) => {
+    const d = docs.filter((r) => r.event === e);
+    return {
+      name: e, total: v, sub: '· ' + P(v, docBc), parts: [[e, v]],
+      tip: [['Bad barcodes', N(v)], ['Share', P(v, docBc)], ['Value at MRP', R(sum(d, (r) => r.mrp_value))], ['Documents', N(d.length)]],
+      onClick: () => { F.event = F.event === e ? '' : e; $('d-event').value = F.event; renderDocs(); $('documents').scrollIntoView({ behavior: 'smooth' }); },
+    };
+  }));
+
+  // Facility table
+  const evByFac = new Map();
+  docs.forEach((r) => { if (!evByFac.has(r.facility)) evByFac.set(r.facility, new Map()); const m = evByFac.get(r.facility); m.set(r.event, (m.get(r.event) || 0) + (+r.barcodes)); });
+  const facRows = sortRows(facs.map((r) => {
+    const m = evByFac.get(r.facility) || new Map();
+    const top = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
+    return { ...r, ev: m, top_event: top ? top[0] : '' , top_n: top ? top[1] : 0 };
+  }), sortState.fac);
+  markSort($('fac-table'), sortState.fac);
+  $('fac-count').textContent = `${N(facRows.length)} facilities`;
+  $('fac-table').tBodies[0].replaceChildren(...facRows.map((r) => {
+    const mix = el('span', { className: 'mix' });
+    const tot = sum([...r.ev.values()], (x) => x) || 1;
+    [...r.ev.entries()].sort((a, b) => b[1] - a[1]).forEach(([e, v]) => { const s = el('span', { title: `${e}: ${N(v)}` }); s.style.width = (100 * v / tot) + '%'; s.style.background = evColor(e); mix.append(s); });
+    const topCell = el('td');
+    if (r.top_event) { const d = el('span', { className: 'dot' }); d.style.background = evColor(r.top_event); topCell.append(d, `${r.top_event} (${P(r.top_n, tot)})`); }
+    const tr = el('tr', { className: 'click' + (F.facility === r.facility ? ' sel' : ''), tabIndex: 0 }, [
+      el('td', { textContent: r.facility }), el('td', { textContent: r.facility_name }), el('td', {}, [el('span', { className: 'pill', textContent: r.facility_type })]),
+      el('td', { textContent: r.state }), el('td', { className: 'n', textContent: N(r.barcodes) }), el('td', { className: 'n', textContent: N(r.skus) }),
+      el('td', { className: 'n', textContent: R(r.mrp_value) }), el('td', {}, [mix]), topCell,
+    ]);
+    const pick = () => { F.facility = F.facility === r.facility ? '' : r.facility; syncFilters(); render(); if (F.facility) $('documents').scrollIntoView({ behavior: 'smooth' }); };
+    tr.addEventListener('click', pick); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(); });
+    return tr;
+  }));
+
+  // State × event table
+  const cols = EV_NAMES.filter((e) => docs.some((r) => r.event === e)).concat([...new Set(docs.map((r) => r.event))].filter((e) => !EV_NAMES.includes(e)));
+  $('se-head').replaceChildren(el('th', { textContent: 'State' }), el('th', { className: 'n', textContent: 'Total' }), ...cols.map((c) => {
+    const th = el('th', { className: 'n' }); const d = el('span', { className: 'dot' }); d.style.background = evColor(c); th.append(d, c); return th;
+  }));
+  const seRows = stateRows.map((s) => el('tr', {}, [
+    el('td', { textContent: s.state }), el('td', { className: 'n', textContent: N(sum([...s.ev.values()], (x) => x)) }),
+    ...cols.map((c) => { const v = s.ev.get(c) || 0; return el('td', { className: v ? 'n' : 'n z', textContent: N(v) }); }),
+  ]));
+  if (stateRows.length > 1) {
+    seRows.push(el('tr', {}, [el('td', {}, [b('Total')]), el('td', { className: 'n' }, [b(N(docBc))]), ...cols.map((c) => el('td', { className: 'n' }, [b(N(evAll.get(c) || 0))]))]));
+  }
+  $('se-table').tBodies[0].replaceChildren(...seRows);
+
+  renderProcess();
+  renderReasons();
+  renderDocs();
+}
+
+function renderProcess() {
+  const base = (DATA.reasons || []).filter(facPass);
+  const tot = sum(base, (r) => r.barcodes) || 1;
+  const g = { to: [0, 0], b2b: [0, 0], exp: [0, 0], oth: [0, 0] };
+  base.forEach((r) => { const k = PROC_GROUP[r.process] || 'oth'; g[k][0] += +r.barcodes; g[k][1] += +r.mrp_value; });
+  [['to', 'pr-to'], ['b2b', 'pr-b2b'], ['exp', 'pr-exp'], ['oth', 'pr-oth']].forEach(([k, id]) => {
+    $(id).textContent = N(g[k][0]); $(id + '-n').textContent = `${P(g[k][0], tot)} of bad barcodes · ${R(g[k][1])}`;
+  });
+  $('pr-count').textContent = `Stock transfer + B2B return together: ${N(g.to[0] + g.b2b[0])} barcodes (${P(g.to[0] + g.b2b[0], tot)}), ${R(g.to[1] + g.b2b[1])}`;
+  const m = new Map();
+  base.forEach((r) => {
+    if (!m.has(r.process)) m.set(r.process, { process: r.process, barcodes: 0, mrp_value: 0, fac: new Set(), rs: new Map() });
+    const o = m.get(r.process); o.barcodes += +r.barcodes; o.mrp_value += +r.mrp_value; o.fac.add(r.facility);
+    o.rs.set(r.reason, (o.rs.get(r.reason) || 0) + (+r.barcodes));
+  });
+  const rows = sortRows([...m.values()].map((o) => ({ ...o, facilities: o.fac.size })), sortState.pr);
+  markSort($('pr-table'), sortState.pr);
+  const max = Math.max(1, ...rows.map((r) => r.barcodes));
+  $('pr-table').tBodies[0].replaceChildren(...rows.map((r) => {
+    const share = el('td'); const bar = el('span', { className: 'mix' }); bar.style.cssText = 'width:90px;display:inline-flex;margin-right:8px;vertical-align:middle';
+    const f = el('span'); f.style.width = (100 * r.barcodes / max) + '%';
+    f.style.background = { to: 'var(--ev-transfer)', b2b: 'var(--ev-return)', exp: 'var(--ev-expiry)' }[PROC_GROUP[r.process]] || 'var(--ev-none)';
+    bar.append(f); share.append(bar, P(r.barcodes, tot));
+    const top = [...r.rs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${N(v)})`).join(', ');
+    const pick = () => { RF.proc = RF.proc === r.process ? '' : r.process; $('r-proc').value = RF.proc; renderReasons(); $('reasons').scrollIntoView({ behavior: 'smooth' }); };
+    const tr = el('tr', { className: 'click', tabIndex: 0, title: 'Click to see every reason for this process' }, [
+      el('td', { textContent: r.process }), el('td', { className: 'n', textContent: N(r.barcodes) }), share,
+      el('td', { className: 'n', textContent: R(r.mrp_value) }), el('td', { className: 'n', textContent: N(r.facilities) }),
+      el('td', { textContent: top, style: 'white-space:normal;min-width:280px' }),
+    ]);
+    tr.addEventListener('click', pick); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(); });
+    return tr;
+  }));
+  // Arrived-via cross table
+  const cols = [['Total bad', () => true], ['Went bad by expiry', (r) => PROC_GROUP[r.process] === 'exp'], ['Went bad in stock transfer', (r) => PROC_GROUP[r.process] === 'to'], ['Went bad in B2B return', (r) => PROC_GROUP[r.process] === 'b2b'], ['Other', (r) => !PROC_GROUP[r.process]]];
+  $('av-head').replaceChildren(el('th', { textContent: 'Arrived at the FC via' }), ...cols.map(([c]) => el('th', { className: 'n', textContent: c })), el('th', { className: 'n', textContent: 'Share of bad' }));
+  const avs = AV_ORDER.filter((a) => base.some((r) => r.arrived_via === a)).concat([...new Set(base.map((r) => r.arrived_via))].filter((a) => !AV_ORDER.includes(a)));
+  $('av-table').tBodies[0].replaceChildren(...avs.map((a) => {
+    const rs = base.filter((r) => r.arrived_via === a);
+    const vals = cols.map(([, f]) => sum(rs.filter(f), (r) => r.barcodes));
+    return el('tr', {}, [el('td', { textContent: a }), ...vals.map((v) => el('td', { className: v ? 'n' : 'n z', textContent: N(v) })), el('td', { className: 'n', textContent: P(vals[0], tot) })]);
+  }));
+}
+
+function renderReasons() {
+  const base = (DATA.reasons || []).filter(facPass);
+  const tot = sum(base, (r) => r.barcodes) || 1;
+  const by = (k) => sum(base.filter((r) => r.selected_by === k), (r) => r.barcodes);
+  const card = (id, v) => { $(id).textContent = N(v); $(id + '-n').textContent = P(v, tot) + ' of bad barcodes'; };
+  card('rs-staff', by('FC staff')); card('rs-sys', by('System')); card('rs-none', by('Not recorded'));
+  const q = RF.q.trim().toLowerCase();
+  const rows = base.filter((r) => (!RF.by || r.selected_by === RF.by) && (!RF.proc || r.process === RF.proc) && (!RF.event || r.event === RF.event) && (!q || String(r.reason).toLowerCase().includes(q)));
+  const m = new Map();
+  rows.forEach((r) => {
+    const k = r.reason + '\u0000' + r.selected_by;
+    if (!m.has(k)) m.set(k, { reason: r.reason, selected_by: r.selected_by, barcodes: 0, mrp_value: 0, fac: new Map(), ev: new Map(), how: new Map() });
+    const o = m.get(k); const n = +r.barcodes;
+    o.barcodes += n; o.mrp_value += +r.mrp_value;
+    o.fac.set(r.facility, (o.fac.get(r.facility) || 0) + n);
+    o.ev.set(r.event, (o.ev.get(r.event) || 0) + n);
+    o.how.set(r.found_from, (o.how.get(r.found_from) || 0) + n);
+  });
+  const facName = new Map(DATA.facilities.map((f) => [f.facility, f.facility_name]));
+  const agg = [...m.values()].map((o) => {
+    const top = [...o.fac.entries()].sort((a, b) => b[1] - a[1])[0];
+    return { ...o, facilities: o.fac.size, top_facility: top ? `${facName.get(top[0]) || top[0]} (${N(top[1])})` : '' };
+  });
+  const shown = sum(agg, (r) => r.barcodes);
+  $('rs-count').textContent = `${N(agg.length)} reasons, covering ${N(shown)} bad barcodes`;
+  const maxShare = Math.max(1, ...agg.map((r) => r.barcodes));
+  const sorted = sortRows(agg, sortState.rs);
+  markSort($('rs-table'), sortState.rs);
+  const byPill = { 'FC staff': 'var(--ev-reclass)', 'System': 'var(--ev-expiry)', 'Inferred (expiry date passed)': 'var(--ev-return)', 'Not recorded': 'var(--ev-none)' };
+  $('rs-table').tBodies[0].replaceChildren(...sorted.map((r) => {
+    const mix = el('span', { className: 'mix' });
+    [...r.ev.entries()].sort((a, b) => b[1] - a[1]).forEach(([e, v]) => { const s = el('span', { title: `${e}: ${N(v)}` }); s.style.width = (100 * v / r.barcodes) + '%'; s.style.background = evColor(e); mix.append(s); });
+    const shareCell = el('td');
+    const bar = el('span', { className: 'mix' }); bar.style.width = '90px'; bar.style.display = 'inline-flex'; bar.style.marginRight = '8px'; bar.style.verticalAlign = 'middle';
+    const fill = el('span'); fill.style.width = (100 * r.barcodes / maxShare) + '%'; fill.style.background = 'var(--accent)'; bar.append(fill);
+    shareCell.append(bar, P(r.barcodes, tot));
+    const byCell = el('td'); const d = el('span', { className: 'dot' }); d.style.background = byPill[r.selected_by] || 'var(--ev-other)'; byCell.append(d, r.selected_by);
+    const how = [...r.how.entries()].sort((a, b) => b[1] - a[1]).map(([h, v]) => `${h}: ${N(v)}`).join('\n');
+    return el('tr', { title: 'How the reason was found\n' + how }, [
+      el('td', { textContent: r.reason }), byCell, el('td', { className: 'n', textContent: N(r.barcodes) }), shareCell,
+      el('td', { className: 'n', textContent: R(r.mrp_value) }), el('td', { className: 'n', textContent: N(r.facilities) }),
+      el('td', { textContent: r.top_facility }), el('td', {}, [mix]),
+    ]);
+  }));
+  if (!sorted.length) $('rs-table').tBodies[0].replaceChildren(el('tr', {}, [el('td', { colSpan: 8, textContent: 'No reasons match these filters.' })]));
+}
+
+const DOC_LIMIT = 500;
+function filteredDocs() {
+  const q = F.q.trim().toLowerCase();
+  return DATA.documents.filter((r) => facPass(r) && (!F.event || r.event === F.event) &&
+    (!q || String(r.document_no).toLowerCase().includes(q) || String(r.moved_by || '').toLowerCase().includes(q)));
+}
+function renderDocs() {
+  const rows = sortRows(filteredDocs(), sortState.doc);
+  markSort($('doc-table'), sortState.doc);
+  $('doc-count').textContent = `${rows.length > DOC_LIMIT ? `Showing the first ${N(DOC_LIMIT)} of ` : 'Showing '}${N(rows.length)} documents, covering ${N(sum(rows, (r) => r.barcodes))} bad barcodes.`;
+  $('doc-table').tBodies[0].replaceChildren(...rows.slice(0, DOC_LIMIT).map((r) => {
+    const ev = el('td'); const d = el('span', { className: 'dot' }); d.style.background = evColor(r.event); ev.append(d, r.event);
+    return el('tr', {}, [
+      el('td', { textContent: r.document_no }), ev, el('td', { textContent: `${r.facility_name} (${r.facility})` }), el('td', { textContent: r.state }),
+      el('td', { textContent: r.last_moved_on || '—' }), el('td', { textContent: r.moved_by || '—' }),
+      el('td', { className: 'n', textContent: N(r.barcodes) }), el('td', { className: 'n', textContent: R(r.mrp_value) }),
+    ]);
+  }));
+  if (!rows.length) $('doc-table').tBodies[0].replaceChildren(el('tr', {}, [el('td', { colSpan: 8, textContent: 'No documents match these filters.' })]));
+}
+
+function syncFilters() {
+  const facs = DATA.facilities.filter((r) => (!F.state || r.state === F.state) && (!F.type || r.facility_type === F.type))
+    .sort((a, b) => String(a.facility_name).localeCompare(String(b.facility_name)));
+  if (F.facility && !facs.some((r) => r.facility === F.facility)) F.facility = '';
+  $('f-fac').replaceChildren(new Option('All facilities', ''), ...facs.map((r) => new Option(`${r.facility_name} (${r.facility})`, r.facility)));
+  $('f-state').value = F.state; $('f-type').value = F.type; $('f-fac').value = F.facility;
+}
+
+function init() {
+  $('asof').textContent = `Snapshot from the WMS taken ${DATA.as_of}. A barcode counts as bad while it is unused and sitting in a REJECT bin.`;
+  const states = [...new Set(DATA.facilities.map((r) => r.state))].sort();
+  $('f-state').replaceChildren(new Option('All states', ''), ...states.map((s) => new Option(s, s)));
+  const evs = EV_NAMES.filter((e) => DATA.documents.some((r) => r.event === e)).concat([...new Set(DATA.documents.map((r) => r.event))].filter((e) => !EV_NAMES.includes(e)));
+  $('d-event').replaceChildren(new Option('All events', ''), ...evs.map((e) => new Option(e, e)));
+  $('legend').replaceChildren(...evs.map((e) => { const s = el('span'); const i = el('i'); i.style.background = evColor(e); s.append(i, e); return s; }));
+  $('f-state').addEventListener('change', (e) => { F.state = e.target.value; F.facility = ''; syncFilters(); render(); });
+  $('f-type').addEventListener('change', (e) => { F.type = e.target.value; syncFilters(); render(); });
+  $('f-fac').addEventListener('change', (e) => { F.facility = e.target.value; render(); });
+  $('f-reset').addEventListener('click', () => { Object.assign(F, { state: '', type: '', facility: '', event: '', q: '' }); $('d-event').value = ''; $('d-q').value = ''; syncFilters(); render(); });
+  $('d-event').addEventListener('change', (e) => { F.event = e.target.value; renderDocs(); });
+  $('d-q').addEventListener('input', (e) => { F.q = e.target.value; renderDocs(); });
+  hookSort('fac-table', 'fac'); hookSort('doc-table', 'doc'); hookSort('rs-table', 'rs'); hookSort('pr-table', 'pr');
+  const procs = [...new Set((DATA.reasons || []).map((r) => r.process))].sort();
+  $('r-proc').replaceChildren(new Option('All processes', ''), ...procs.map((p) => new Option(p, p)));
+  $('r-proc').addEventListener('change', (e) => { RF.proc = e.target.value; renderReasons(); });
+  const facInfo = new Map(DATA.facilities.map((f) => [f.facility, f]));
+  (DATA.reasons || []).forEach((r) => { const f = facInfo.get(r.facility) || {}; r.state = f.state || 'Unknown'; r.facility_type = f.facility_type || ''; });
+  $('r-event').replaceChildren(new Option('All events', ''), ...evs.map((e) => new Option(e, e)));
+  $('r-by').addEventListener('change', (e) => { RF.by = e.target.value; renderReasons(); });
+  $('r-event').addEventListener('change', (e) => { RF.event = e.target.value; renderReasons(); });
+  $('r-q').addEventListener('input', (e) => { RF.q = e.target.value; renderReasons(); });
+  $('dl').addEventListener('click', () => {
+    const rows = sortRows(filteredDocs(), sortState.doc);
+    const head = ['document_no', 'event', 'wms_document_type', 'facility', 'facility_name', 'facility_type', 'state', 'last_moved_on', 'moved_by', 'barcodes', 'mrp_value'];
+    const esc = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const csv = [head.join(',')].concat(rows.map((r) => head.map((h) => esc(r[h])).join(','))).join('\n');
+    const a = el('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'bad_inventory_documents.csv' });
+    document.body.append(a); a.click(); a.remove();
+  });
+  syncFilters(); render();
+}
+if (DATA) init(); else $('lede').textContent = 'No data embedded. Run bad_inventory/build_dashboard.py to build this page.';
+</script>
+</body>
+</html>

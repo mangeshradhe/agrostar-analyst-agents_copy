@@ -19,6 +19,12 @@ through delivery_payment / delivery_lppostpaidtransaction, not this ledger,
 and would otherwise show up as a 100%-missing false positive on every COCO
 order.
 
+DVS package rule (2026-12-10): only packages coded STORE_<unicommerce_id> are
+DVS. A retail_store_code on the order is not enough — old CSR support order
+10310587 (Apr 2024, Rs 2) carries a Saathi store code, and its unicommerce_id
+matched an FC package (UIMHP3-27-13219, PNQ01, Dec 2026), so it was flagged as
+a missing-ledger DVS order. Jul-Dec 2026: 55,486 STORE_ packages vs 1 non-STORE_.
+
 Guardrails 2 (zone match) and 3 (LMD partner assignment) were removed on
 2026-10-31 at the user's request — not needed for now. See git history
 (commit before "DVS alerts: ledger only") to restore them.
@@ -100,6 +106,10 @@ reconciled_pkgs AS (
   FROM `{PROJECT}.prod_db_views.delivery_shippingpackagereconciliationstatushistory`
   WHERE reconciliation_status = 'reconciliation_done'
     AND DATE(created_on, 'Asia/Kolkata') BETWEEN '{{start_date}}' AND '{{end_date}}'
+    -- DVS (store-fulfilled) packages are always coded STORE_<unicommerce_id>.
+    -- Without this, an FC package whose order_id collides with an old order
+    -- carrying a Saathi retail_store_code gets flagged (order 10310587, 2026-12-10).
+    AND STARTS_WITH(package_id, 'STORE_')
   GROUP BY 1
 ),
 dvs_orders AS (

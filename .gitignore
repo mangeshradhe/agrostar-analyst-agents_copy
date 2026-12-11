@@ -29,3 +29,6 @@ b2c_sales_coaching/dashboard/coaching_transcripts.js
 b2c_sales_coaching/agent_map.csv
 b2c_oct_signals/output/
 b2c_oct_signals/dashboard/farmer_voice_dashboard.html
+
+# Bad inventory dashboard: rendered output, rebuild with bad_inventory/build_dashboard.py
+bad_inventory/bad_inventory_dashboard.html
