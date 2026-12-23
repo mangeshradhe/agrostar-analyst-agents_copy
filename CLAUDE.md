@@ -57,6 +57,9 @@ Use this to quickly decide which table to query:
 | LMD delivery calls (partner↔farmer): outcome, audit, transcript, call log | `prod_agroex_db_views.lmd_call_audits` + `llm_transcripts.lmd_transcription_data` — see `/dvs-analyst` Section 14 and `lmd_delivery_call_analysis/CLAUDE.md` |
 | Farmer App (B2C) usage: active farmers, installs, onboarding, quiz, product views, order requests | `clevertap_views.<event>` (one view per event; always filter `clevertap_time_stamp`) — see `/farmer-app` and `farmer_app_analysis/CLAUDE.md`. Not `saathi_clevertap_views` (that is the Saathi app). |
 | B2C sales-call transcripts: agent coaching, what farmers said, why a sale did or did not happen | `genesys_db_views.disposition_data` + `prod_db_views.call_transcription_data` (one row per call, turns nested in `transcription`) — see `/b2c-sales-calls`, `b2c_sales_coaching/`, `b2c_oct_signals/` |
+| Farmer referral reward (Farmer A gets 100 points): earned, used, revenue | `prod_db.referral_refereefarmertransaction` + `prod_db.wallet_cashbacktransaction` — see `farmer_referral_points/CLAUDE.md` ("referee" = the referrer) |
+| AgroEx staff users, who can log in to CRM and AgroEx | `auth_user`, `delivery_userinformation`, `agro_user_userdata` — see `agroex_crm_user_access/CLAUDE.md` |
+| Credit limit changes through the framework | `wallet_creditwallettransaction` — see `credit_limit_framework/README.md` |
 | Older app-side tables (sessions, stats, posts, quiz) | `farmer_app_views.sessionLog`, `farmer_app_views.app_user_stat` (check freshness first; `farmer_app_views.app_user` is frozen at 2024-06-16) |
 
 ---
